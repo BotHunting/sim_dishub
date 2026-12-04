@@ -1,0 +1,16 @@
+# Environment & secrets
+.env
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
+
+# Logs & cache
+*.log
+error_log
+
+# Backup & dump lokal (jangan commit dump besar)
+*.sql.gz
+*-backup*

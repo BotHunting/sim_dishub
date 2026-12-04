@@ -16,5 +16,9 @@
             "username": "root",
             "password": ""
         }
-    ]
+    ],
+    "devin.defaultModel": "adaptive",
+    "devin.defaultThoughtLevel": "",
+    "devin.defaultSpeed": "standard",
+    "devin.defaultMode": "bypass"
 }

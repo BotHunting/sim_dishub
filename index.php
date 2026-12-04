@@ -7,9 +7,9 @@ $logout_button = '';
 
 // Cek apakah pengguna sudah login atau belum
 if (isset($_SESSION['username'])) {
-    $logout_button = '<a class="btn-getstarted" href="logout.php">Logout</a>';
+    $logout_button = '<a class="btn-getstarted" href="modules/auth/logout.php">Logout</a>';
 } else {
-    $logout_button = '<a class="btn-getstarted" href="login.php">Login</a>';
+    $logout_button = '<a class="btn-getstarted" href="modules/auth/login.php">Login</a>';
 }
 
 $query = "SELECT COUNT(*) AS total_pegawai FROM pegawai";
@@ -51,9 +51,7 @@ if ($result_jumlah_inventaris && mysqli_num_rows($result_jumlah_inventaris) > 0)
     $jumlah_inventaris = $row_jumlah_inventaris['jumlah'];
 }
 ?>
-
-
-<?php include("header.php"); ?>
+<?php include("views/layouts/header.php"); ?>
 <main class="main">
 
     <!-- Hero Section -->
@@ -67,7 +65,7 @@ if ($result_jumlah_inventaris && mysqli_num_rows($result_jumlah_inventaris) > 0)
             <p data-aos="fade-up" data-aos-delay="200">Menuju Fakfak yang Terhubung dan Nyaman: Bersinergi Mewujudkan
                 Sistem Transportasi yang Aman, Efisien, dan Berkelanjutan</p>
             <div class="d-flex mt-4" data-aos="fade-up" data-aos-delay="300">
-                <a href="umum/index.php" class="btn-get-started">Get Started</a>
+                <a href="modules/umum/index.php" class="btn-get-started">Get Started</a>
             </div>
         </div>
 
@@ -229,7 +227,7 @@ if ($result_jumlah_inventaris && mysqli_num_rows($result_jumlah_inventaris) > 0)
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
                     <div class="features-item">
                         <i class="bi bi-building" style="color: #2980b9;"></i>
-                        <h3><a href="umum/" class="stretched-link">Pelayanan Umum</a></h3>
+                        <h3><a href="modules/umum/" class="stretched-link">Pelayanan Umum</a></h3>
                         <p>Layanan administrasi, surat menyurat, dan informasi umum</p>
                     </div>
                 </div>
@@ -238,7 +236,7 @@ if ($result_jumlah_inventaris && mysqli_num_rows($result_jumlah_inventaris) > 0)
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
                     <div class="features-item">
                         <i class="bi bi-truck" style="color: #27ae60;"></i>
-                        <h3><a href="terminal/" class="stretched-link">Terminal</a></h3>
+                        <h3><a href="modules/terminal/" class="stretched-link">Terminal</a></h3>
                         <p>Layanan terminal, retribusi, dan manajemen angkutan</p>
                     </div>
                 </div>
@@ -247,7 +245,7 @@ if ($result_jumlah_inventaris && mysqli_num_rows($result_jumlah_inventaris) > 0)
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
                     <div class="features-item">
                         <i class="bi bi-p-square" style="color: #f39c12;"></i>
-                        <h3><a href="parkir/" class="stretched-link">Perparkiran</a></h3>
+                        <h3><a href="modules/parkir/" class="stretched-link">Perparkiran</a></h3>
                         <p>Layanan parkir, retribusi, dan manajemen area parkir</p>
                     </div>
                 </div>
@@ -256,7 +254,7 @@ if ($result_jumlah_inventaris && mysqli_num_rows($result_jumlah_inventaris) > 0)
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
                     <div class="features-item">
                         <i class="bi bi-clipboard-check" style="color: #e74c3c;"></i>
-                        <h3><a href="pkb/" class="stretched-link">Pengujian Kendaraan</a></h3>
+                        <h3><a href="modules/pkb/" class="stretched-link">Pengujian Kendaraan</a></h3>
                         <p>Layanan uji berkala, numpang uji, dan mutasi kendaraan</p>
                     </div>
                 </div>
@@ -265,7 +263,7 @@ if ($result_jumlah_inventaris && mysqli_num_rows($result_jumlah_inventaris) > 0)
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
                     <div class="features-item">
                         <i class="bi bi-signpost-split" style="color: #8e44ad;"></i>
-                        <h3><a href="lalin/" class="stretched-link">Lalu Lintas</a></h3>
+                        <h3><a href="modules/lalin/" class="stretched-link">Lalu Lintas</a></h3>
                         <p>Manajemen lalu lintas dan rekayasa jalan</p>
                     </div>
                 </div>
@@ -384,4 +382,4 @@ if ($result_jumlah_inventaris && mysqli_num_rows($result_jumlah_inventaris) > 0)
     </section><!-- /Trainers Index Section -->
 
 </main>
-<?php include("footer.php"); ?>
+<?php include("views/layouts/footer.php"); ?>

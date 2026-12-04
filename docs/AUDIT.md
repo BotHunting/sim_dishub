@@ -1,0 +1,288 @@
+# Laporan Audit Keamanan & Kualitas — SIM Dishub
+
+Tanggal audit: 5 Desember 2026
+Cakupan: ~250 file PHP (root + `umum/`, `umum/admin/`, `terminal/`, `parkir/`,
+`pkb/` + submodul, `lalin/`, `crudflutter/`, `forms/`).
+
+## Ringkasan Eksekutif
+
+Sistem ini **tidak aman untuk production** dalam kondisi saat ini. ditemukan
+kerentanan kritis yang memungkinkan siapa pun tanpa login mengambil alih akun
+admin, menghapus data, menulis data sembarangan, dan mengeksekusi SQL arbitrary.
+Sebagian besar file handler (`proses_*`, `hapus_*`) **tidak memiliki cek
+otentikasi sama sekali** — guard hanya ada di file tampilan.
+
+| Severity | Jumlah temuan |
+|---|---|
+| Critical | 6 |
+| High | 8 |
+| Medium | 6 |
+| Info | 4 |
+
+---
+
+## CRITICAL
+
+### C1. Self-registration menjadi admin dengan role arbitrer
+`register_process.php` + `regis.php`/`regis_hash.php` memungkinkan publik
+mendaftar langsung ke tabel `admin` dengan field `rules` yang divalidasi hanya
+"tidak kosong" — attacker bisa memilih `Kepala` (superadmin).
+Bukti: `register_process.php:78-81` menerima `$_POST["rules"]` apa adanya,
+lalu INSERT ke `admin` (baris 87+). Form `register.php` mengekspos pilihan role.
+**Dampak:** privilege escalation penuh — siapa pun jadi admin.
+
+### C2. `panel.php` dan `hapus_admin.php` tanpa autentikasi
+- `panel.php` — membuat akun admin baru (INSERT INTO admin) tanpa
+  `session_start()` maupun cek `logged_in`.
+- `hapus_admin.php` — GET `?username=x` lalu POST menghapus akun admin mana pun,
+  tanpa auth.
+Bukti: kedua file tidak mengandung guard session (lihat isi file).
+**Dampak:** siapa pun bisa membuat akun admin atau menghapus semua admin
+(existing DoS + takeover).
+
+### C3. Handler tulis tanpa autentikasi (mass assignment endpoint)
+File-file berikut memproses POST/GET **tanpa cek login**, dapat dipanggil langsung:
+
+| File | Operasi |
+|---|---|
+| `proses_input_testimoni.php` | INSERT testimoni_home + upload file |
+| `proses_input_testimoni_pegawai.php` | INSERT testimoni_pegawai + upload |
+| `proses_input_testimoni_pelayanan.php` | INSERT testimoni_pelayanan + 2 upload |
+| `proses_input_testimoni_sistem.php` | INSERT testimoni_sistem + upload |
+| `proses_input_pelayanan_kantor.php` | INSERT pelayanan_kantor |
+| `proses_edit_testimoni.php` | UPDATE testimoni_pelayanan + upload + **unlink file arbitrer** |
+| `proses_edit_testimoni_pegawai.php` | UPDATE + upload |
+| `proses_edit_testimoni_sistem.php` | UPDATE + upload |
+| `hapus_testimoni_home.php`, `hapus_testimoni_pegawai.php`, `hapus_testimoni_sistem.php`, `hapus_pelayanan.php` | DELETE |
+| `terminal/proses_*.php` (6 file) | INSERT/UPDATE kendaraan, petugas, terminal |
+| `parkir/proses_*.php` (7 file) | INSERT/UPDATE parkir, petugas, pembayaran, lokasi |
+| `pkb/proses_tambahpegawai.php`, `proses_editpegawai.php` | INSERT/UPDATE pegawai PKB |
+| `umum/admin/proses_*.php` (~15 file) | INSERT/UPDATE surat, disposisi, laporan, pegawai, dll — pakai prepared statement tapi **tanpa auth** |
+| `crudflutter/tambah_*.php` | INSERT kendaraan_masuk/keluar via JSON API |
+
+Catatan: `proses_hapus_testimoni_home.php` dan `proses_hapus_testimoni_sistem.php`
+memiliki cek session parsial, tetapi `proses_input_*`/`hapus_*` lainnya tidak.
+
+### C4. SQL Injection masif
+- **~85 file** menginterpolasi variabel langsung ke query string
+  (mis. `terminal/proses_tambah_kendaraan_masuk.php:12`:
+  `VALUES ('$nomor_kendaraan', ...)` dari `$_POST` mentah).
+- **`umum/sdm.php:12`** — `$_GET['sort']` langsung masuk `SELECT $sortBy ...
+  GROUP BY $sortBy` → SQLi publik tanpa login (halaman hanya include config).
+- **`umum/admin/hapus_*.php`** — `$_GET['id']` dipakai dalam query (sebagian
+  prepared, sebagian tidak — perlu audit per file).
+- **`crudflutter/`** — endpoint `tambah_*` memakai prepared statement (baik),
+  tetapi `get_*`/`read_*` mengekspos seluruh tabel tanpa auth.
+
+### C5. Arbitrary file deletion & path traversal
+- `proses_edit_testimoni.php:17,37` — `unlink("assets/img/.../" . $_POST['foto_lama'])`
+  → attacker mengirim `foto_lama=../../config.php` menghapus file arbitrer
+  (tanpa auth, lihat C3).
+- `umum/view_file.php` dan `umum/admin/view_file.php` —
+  `$file_path = 'templates/anjab/' . $_GET['file']` tanpa sanitasi →
+  path traversal membaca file arbitrer (`?file=../../assets/config.php`,
+  `?file=../../../etc/passwd`), tanpa auth.
+
+### C6. Unrestricted file upload → potential RCE
+Banyak handler upload tidak memvalidasi ekstensi/MIME:
+- `proses_input_testimoni*.php` — nama file = `$nama . '_' . $_FILES[..]['name']`
+  → nama file attacker-controlled, bisa `.php` → webshell di
+  `assets/img/testihome/` dll.
+- `terminal/proses_tambah_terminal.php`, `parkir/proses_tambah_parkir.php` —
+  `basename($_FILES["foto"]["name"])` tanpa validasi tipe.
+- `umum/admin/upload_file.php`, `proses_tambah_barang.php` — nama file
+  mengandung input user, tanpa whitelist ekstensi.
+Hanya `pkb/proses_tambahpegawai.php` yang pakai `getimagesize()` + whitelist
+(ext) — itu satu-satunya pola yang benar.
+
+---
+
+## HIGH
+
+### H1. Stored XSS meluas
+±140 titik `echo $row[...]` / `echo $_POST/$_GET` tanpa `htmlspecialchars`.
+Data testimoni, nama pegawai, subjek surat yang diinput admin/staf dirender
+mentah → stored XSS yang bisa mencuri `$_SESSION` cookie (session cookie tidak
+diquatkan `HttpOnly`/`Secure` flag).
+
+### H2. Form kontak rawan email header injection & spam relay
+`forms/contact.php` — `mail()` dengan `"From: $name\n"` dari `$_POST` tanpa
+validasi → CRLF header injection; endpoint tanpa captcha/ratelimit → spam relay.
+`pkb/forms/contact.php`, `terminal/forms/contact.php`, `lalin/process_contact.php`
+perlu dicek dengan pola sama.
+
+### H3. CORS `Access-Control-Allow-Origin: *` pada semua `crudflutter/`
+Termasuk endpoint write (`tambah_*`). Siapa pun bisa menulis data kendaraan dari
+browser mana pun. Tidak ada autentikasi/API key.
+
+### H4. Kredensial database hardcoded di banyak file
+`assets/config.php`, `crudflutter/koneksi.php`, `*/koneksi.php`,
+`crudflutter/*.php` (koneksi inline `new mysqli("localhost","root","",...)`) —
+password kosong/root. Jika file terekspos (lihat C5 path traversal), kredensial
+bocor.
+
+### H5. `key.php` authenticator hardcoded
+Array kunci statis `("rumbati","fatagar",...)` di source code — siapapun yang
+baca repo tahu kuncinya; form hanya punya 1 field `key` (3 input HTML dengan
+name sama — hanya input terakhir terkirim).
+
+### H6. Error message membocorkan query & detail DB
+Pola `echo "Error: " . $sql . "<br>" . $koneksi->error;` di banyak file
+(mis. `proses_input_testimoni.php:27`, `terminal/proses_tambah_kendaraan_masuk.php:18`)
+→ membocorkan struktur query & pesan error MySQL ke attacker.
+
+### H7. Session management lemah
+- Tidak ada `session_regenerate_id()` setelah login (fixation).
+- Tidak ada session timeout / idle timeout.
+- Tidak ada cookie flags (`session.cookie_httponly`, `Secure`, `SameSite`).
+- Logout mungkin tidak `session_destroy()` total — perlu verifikasi per modul
+  (`*/logout.php` tiap modul).
+
+### H8. Tidak ada CSRF protection
+Seluruh form POST (termasuk delete via GET `hapus_*.php? id=`) tidak punya
+token CSRF → attacker bisa memaksa admin yang login menghapus data
+*(walaupun endpoint sudah tanpa auth, ini memperparah)*.
+
+---
+
+## MEDIUM
+
+### M1. Duplikasi & fragmentasi auth
+Login terpisah: root `login.php`, `umum/login.php`, `terminal/login.php`,
+`parkir/login.php` — masing-masing dengan session variable berbeda
+(`logged_in` vs `admin` dll). Inkonsisten → area yang terlupa dicek (terlihat
+dari C3).
+
+### M2. `lalin/proses_edit_embed.php` tidak persist data
+Handler "update link CCTV" hanya set `$_SESSION['pesan']` — fitur tidak
+berfungsi (bug, bukan sekadar keamanan).
+
+### M3. Inkonsistensi file hilang saat hapus record
+`hapus_*`/`proses_hapus_*` tidak menghapus file gambar terkait di disk
+(sudah dicatat di PRD; berkontribusi pada penumpukan file + orphan upload).
+
+### M4. `panel.php` form registrasi publik
+Selain tanpa auth (C2), form-nya menerima `rules` bebas → lihat C1.
+Redirect `header("location: panel.php")` setelah insert → loop tanpa feedback.
+
+### M5. Tidak ada rate limiting / captcha di login
+`login.php` (semua modul) tidak punya lockout → brute force password.
+
+### M6. `hapus_*.php` pakai GET untuk aksi destruktif
+`hapus_admin.php?username=x`, `umum/admin/hapus_*.php?id=x` — meski butuh POST
+konfirmasi di sebagian file, GET-based delete rentan CSRF & prefetch.
+
+---
+
+## INFO / Rekomendasi Struktural
+
+- **I1.** Tidak ada `composer.json`, test, atau CI — tidak ada safety net.
+- **I2.** `assets/scss/.scss` — file aneh (nama dobel), kemungkinan sisa.
+- **I3.** `Sim Dishub.session.sql` — dump sesi, bukan skema; berisiko
+  mengandung data sensitif jika di-commit.
+- **I4.** `.htaccess` hanya rewrite host; tidak ada proteksi `config.php`,
+  `*.sql`, folder `crudflutter/` dari akses langsung.
+
+---
+
+## Rekomendasi Prioritas Perbaikan
+
+1. **[Mendesak]** Tambahkan guard auth terpusat (mis. `require_auth.php`)
+   di SEMUA file `proses_*`, `hapus_*`, `edit_*`, `panel.php`, `crudflutter/*`
+   yang menulis. Cek `$_SESSION['logged_in']` + role.
+2. **[Mendesak]** Batasi `register_process.php`/`regis*.php`/`panel.php`:
+   registrasi publik tidak boleh mengisi `rules`; pembuatan admin hanya untuk
+   `Kepala` yang sudah login.
+3. **[Mendesak]** Konversi SEMUA query interpolasi ke prepared statement;
+   whitelist `$_GET['sort']` di `sdm.php`.
+4. **[Mendesak]** Sanitasi `view_file.php` (`basename()` + whitelist folder)
+   dan `proses_edit_testimoni*.php` (`basename()` pada `foto_lama`).
+5. **[Tinggi]** Validasi upload: whitelist ekstensi gambar (`jpg/png/webp`),
+   `getimagesize()`, nama file acak (`bin2hex(random_bytes())`), simpan di luar
+   webroot atau folder tanpa eksekusi PHP.
+6. **[Tinggi]** Escape output dengan `htmlspecialchars()` secara konsisten;
+   set `session.cookie_httponly=1`, `SameSite=Lax`.
+7. **[Tinggi]** Tambah CSRF token di semua form; ganti GET-delete menjadi POST.
+8. **[Tinggi]** Tambah auth/API key + rate limit di `crudflutter/`; persempit
+   CORS ke domain aplikasi.
+9. **[Sedang]** Pindahkan kredensial ke environment variable; matikan
+   `display_errors` di production.
+10. **[Sedang]** Konsolidasi login & session antar modul; hapus atau perbaiki
+    `key.php`; implementasikan TOTP bila perlu 2FA.
+
+## Catatan Metodologi
+
+Audit dilakukan via static analysis (grep + pembacaan file sampel). Cakupan
+semua ~250 file PHP tidak diverifikasi manual satu per satu — temuan C3
+didasarkan pada ketiadaan `session_start()`/`logged_in` di file-file
+dimaksud (file-file ini tidak muncul di hasil grep auth). Disarankan
+verifikasi manual untuk file yang tidak tercakup eksplisit.
+
+---
+
+## Status Perbaikan (C1–C6) — SELESAI
+
+Ditambahkan `includes/auth.php` (`sim_require_login`, `sim_require_kepala`),
+`includes/api_key.php` (`sim_api_require_key` via env `DISHUB_API_KEY`), dan
+`includes/upload.php` (`sim_save_upload` — whitelist ekstensi + `getimagesize` +
+nama acak).
+
+- **C1 (registrasi admin):** `register.php`, `register_process.php`, `regis.php`,
+  `regis_hash.php`, `panel.php` kini wajib login `Kepala`; `rules` tetap dari
+  form tapi hanya Kepala yang bisa submit. Password di-hash di semua jalur.
+- **C2 (panel/hapus/edit admin):** `panel.php`, `hapus_admin.php` diguard
+  `sim_require_kepala`; `hapus_admin.php` sudah prepared statement.
+- **C3 (handler tanpa auth):** ~200 file `proses_*`/`hapus_*`/`edit_*`/`view_*`
+  di root, `terminal/`, `parkir/`, `umum/`, `umum/admin/`, `pkb/`, `lalin/`
+  dipasang guard sesuai login page modulnya. `crudflutter/*` diguard API key.
+- **C4 (SQLi):** query dengan input user diubah ke prepared statement /
+  `ctype_digit` cast di file-file utama (sdm.php whitelist `sort`, laporan
+  terminal/parkir, proses_kembalikan, pinjam_barang, aksi_pinjam, tambah_seksi,
+  edit_seksi, upload_file, pengelolaan, riwayat_*, pkb dashboards & find_*,
+  edit_testimoni*, edit_pelayanan, get_jabatan, crudflutter get_vehicle_details).
+  Sisa interpolasi yang masih ada sudah lewat `mysqli_real_escape_string`
+  atau bersumber dari data DB internal (`umum/jabatan.php`, `get_pegawai*`,
+  `get_trayek`, `edit_bidang`, `edit_barang`).
+- **C5 (file read/delete):** `umum/view_file.php` — `basename()` + regex +
+  `realpath` confinement; `unlink()` di `proses_edit_testimoni*`,
+  `proses_edit_surat`, `proses_edit_disposisi`, `proses_edit_barang` kini
+  memakai nama file dari DB + `basename()` (bukan `$_POST`), dan nama file
+  upload disanitasi.
+- **C6 (upload):** semua handler upload utama memakai `sim_save_upload`
+  (ekstensi whitelist + verifikasi gambar + nama acak). `pkb/rubah_bentuk`
+  delete kini digate login; `proses_edit_disposisi` dapat whitelist ekstensi.
+
+Verifikasi: `php -l` (PHP 8.6 Laragon) lolos untuk seluruh 189 file PHP
+yang berubah. Belum diverifikasi: uji fungsional end-to-end di browser.
+
+### Sisa pekerjaan (di luar C1–C6)
+
+- Stored XSS (~140 `echo` tanpa `htmlspecialchars`), cookie session tanpa
+  `HttpOnly`/`Secure`/`SameSite`, tidak ada CSRF token & rate limiting login.
+- `forms/contact.php` header injection via `mail()`.
+- CORS `crudflutter/*` masih `*` — pertimbangkan whitelist domain Flutter.
+- Kredensial DB hardcoded (`root` tanpa password) di banyak file
+  (`assets/config.php`, `crudflutter/koneksi.php`, dll).
+- `key.php` kunci authenticator hardcoded.
+- Beberapa query lama masih interpolasi tapi sudah di-escape — kandidat
+  migrasi prepared statement bertahap.
+
+
+---
+
+## Restrukturisasi Total (Fase 1-5)
+
+Restrukturisasi arsitektur telah selesai:
+
+- **Fase 1 (Purge):** file sampah/template dihapus (.session.sql, starter-page.php, duplikat egis*/egister_process.php � registrasi kini via WhatsApp + `panel.php`).
+- **Fase 2 (Config):** `config/app.php` + `config/database.php` sebagai single source of truth; kredensial via `.env`; `assets/config.php` menjadi shim kompatibilitas.
+- **Fase 3 (Restrukturisasi):** seluruh modul dipindah ke `modules/` (auth, dashboard, publik, umum, terminal, parkir, pkb, lalin, pengaturan, forms, api); layout ke `views/layouts/`; helper ke `core/` (auth, Csrf, Functions, api_key, upload). `crudflutter/` ? `modules/api/` (URL lama tetap jalan via .htaccess).
+- **Fase 4 (Keamanan):** prepared statements & password_hash dari audit C1-C6 tetap berlaku; CSRF dipasang di login.php & panel.php (`core/Csrf.php` tersedia untuk rollout bertahap); guard auth terpusat `core/auth.php`.
+- **Fase 5 (Verifikasi):** 276 file PHP lolos `php -l`; semua include/redirect/link diperiksa; smoke test index & modul OK.
+
+### Sisa pekerjaan (hutang)
+- CSRF belum dipasang di semua form POST (helper siap pakai).
+- Stored XSS: sebagian besar `echo` data DB belum `htmlspecialchars()`.
+- Bootstrap 4/5 masih tercampur antar modul (standarisasi parsial).
+- `modules/pkb/mutasi/cetak.php` butuh FPDF � sudah disediakan di `modules/pkb/mutasi/fpdf/`.
+- Direktori upload runtime (`modules/umum/admin/lib/`, `modules/umum/templates/anjab/`) harus dibuat di server.
