@@ -82,7 +82,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $koneksi->close();
 }
 ?>
-<?php include("../../views/layouts/header.php"); ?>
+<?php include("../../views/layouts/admin_header.php"); ?>
 <main class="main">
 
     <!-- Page Title -->
@@ -181,7 +181,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         echo "<td>" . $row['username'] . "</td>";
                         echo "<td>" . $row['rules'] . "</td>";
                         echo "<td>";
-                        echo "<a href='edit_admin.php?username=" . $row['username'] . "' class='btn btn-primary'>Edit</a> | <a href='hapus_admin.php?username=" . $row['username'] . "' class='btn btn-danger ml-2' onclick='return confirm(\"Apakah Anda yakin ingin menghapus akun ini?\")'>Hapus</a>";
+                        echo "<a href='edit_admin.php?username=" . $row['username'] . "' class='btn btn-primary'>Edit</a> | <a href='hapus_admin.php?csrf_token=" . csrf_token() . "&username=" . $row['username'] . "' class='btn btn-danger ms-2' onclick='return confirm(\"Apakah Anda yakin ingin menghapus akun ini?\")'>Hapus</a>";
                         echo "</td>";
                         echo "</tr>";
                     }
@@ -196,4 +196,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 </main>
 
-<?php include("../../views/layouts/footer.php"); ?>
+<?php include("../../views/layouts/admin_footer.php"); ?>

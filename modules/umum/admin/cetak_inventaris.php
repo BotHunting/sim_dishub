@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 require_once '../../../assets/config.php'; // Update to use config.php
 
 // Memeriksa apakah ada data yang dikirimkan melalui metode POST
@@ -180,14 +182,14 @@ function getLaporanInventaris($start_date, $end_date)
                 </tbody>
             </table>
             <div class="ttd">
-                <p><?php echo strtoupper($jabatan); ?></p>
+                <p><?php echo e(strtoupper($jabatan)); ?></p>
                 <p>DINAS PERHUBUNGAN KABUPATEN FAKFAK</p>
                 <br>
                 <br>
                 <br>
-                <p><?php echo $nama; ?></p>
-                <p><?php echo $pangkat; ?></p>
-                <p>NIP. <?php echo $nip; ?></p>
+                <p><?php echo e($nama); ?></p>
+                <p><?php echo e($pangkat); ?></p>
+                <p>NIP. <?php echo e($nip); ?></p>
             </div>
         </div>
         <div class="text-center mt-4">

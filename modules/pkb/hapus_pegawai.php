@@ -1,7 +1,7 @@
 <?php
-require_once '../../core/auth.php';
+require_once __DIR__ . '/_init.php';
 sim_require_login('../auth/login.php');
-include("header.php"); // Includes session and DB connection from ../assets/config.php
+csrf_verify_request();
 
 // Check if ID is provided and is a number
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
@@ -87,7 +87,7 @@ $koneksi->close();
             <h2>Konfirmasi Hapus</h2>
             <p>Apakah Anda yakin ingin menghapus data pegawai: <strong><?php echo $pegawai_nama; ?></strong>?</p>
             <p>Tindakan ini tidak dapat dibatalkan.</p>
-            <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>?id=<?php echo $id; ?>" method="post">
+            <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>?id=<?php echo $id; ?>" method="post"><?php echo csrf_field(); ?>
                 <input type="hidden" name="confirm_delete" value="1">
                 <button type="submit" class="btn btn-danger">Ya, Hapus</button>
                 <a href="trainers.php" class="btn btn-secondary">Batal</a>
@@ -96,4 +96,4 @@ $koneksi->close();
     </div>
 </main>
 
-<?php include("footer.php"); ?>
+<?php include '../../views/layouts/admin_footer.php'; ?>

@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_kepala('../auth/login.php');
+require_once '../../core/Csrf.php';
+csrf_verify_request();
 // Sertakan file koneksi.php
 include_once '../../assets/config.php';
 
@@ -74,11 +76,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $koneksi->close();
 }
 ?>
-<?php include("../../views/layouts/header.php"); ?>
+<?php include("../../views/layouts/admin_header.php"); ?>
 <div class="container">
     <h2>Hapus Admin</h2>
     <p>Apakah Anda yakin ingin menghapus admin dengan username: <strong><?php echo $username; ?></strong>?</p>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
         <input type="hidden" name="username" value="<?php echo $username; ?>">
         <div class="form-group">
             <input type="submit" class="btn btn-danger" value="Hapus">
@@ -86,4 +88,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
     </form>
 </div>
-<?php include("../../views/layouts/footer.php"); ?>
+<?php include("../../views/layouts/admin_footer.php"); ?>

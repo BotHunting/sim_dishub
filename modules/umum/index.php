@@ -1,5 +1,5 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 require_once __DIR__ . '/../../assets/config.php';
 // Inisialisasi variabel $logout_button
@@ -62,7 +62,7 @@ if ($result_jumlah_inventaris && mysqli_num_rows($result_jumlah_inventaris) > 0)
         <img src="assets/img/hero-bg.jpg" alt="" data-aos="fade-in">
 
         <div class="container">
-            <h2 data-aos="fade-up" data-aos-delay="100" class="">Selamat datang di website Tata Usaha,<br>Dinas Perhubungan Kabupten Fakfak</h2>
+            <h2 data-aos="fade-up" data-aos-delay="100" class="">Selamat datang di website Tata Usaha,<br>Dinas Perhubungan Kabupaten Fakfak</h2>
             <p data-aos="fade-up" data-aos-delay="200">Website ini dibuat untuk memberikan informasi dan layanan kepada masyarakat terkait dengan tugas dan fungsi Dinas Perhubungan Kabupaten Fakfak</p>
             <div class="d-flex mt-4" data-aos="fade-up" data-aos-delay="300">
                 <a href="pelayanan.php" class="btn-get-started">Pelayanan Masyarakat</a>

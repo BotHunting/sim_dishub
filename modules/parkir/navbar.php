@@ -16,5 +16,6 @@ $nav_links = [
     <?php foreach ($nav_links as $href => $label): ?>
         <a href="<?php echo $href; ?>" style="color:#fff;text-decoration:none;margin-right:12px;"><?php echo $label; ?></a>
     <?php endforeach; ?>
+    <a href="../dashboard/index.php" style="color:#fff;text-decoration:none;margin-left:15px;">Admin Workspace</a>
     <a href="../auth/logout.php" style="color:#fff;text-decoration:none;margin-left:15px;">Logout</a>
 </nav>

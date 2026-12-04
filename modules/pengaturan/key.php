@@ -1,5 +1,7 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
 // Cek apakah pengguna sudah login, jika belum redirect ke halaman login
 if (!isset($_SESSION["logged_in"]) || $_SESSION["logged_in"] !== true) {
@@ -26,7 +28,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 ?>
-<?php include("../../views/layouts/header.php"); ?>
+<?php include("../../views/layouts/admin_header.php"); ?>
 <div class="container">
     <h2>Set Authenticator Key</h2>
     <?php if (!empty($error_message)) : ?>
@@ -35,7 +37,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
     <?php endif; ?>
     <p>Masukkan kunci dari aplikasi autentikasi:</p>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="key1">Key 1:</label>
             <input type="text" class="form-control" id="key1" name="key" value="">
@@ -54,4 +56,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div><br>
     </form>
 </div>
-<?php include("../../views/layouts/footer.php"); ?>
+<?php include("../../views/layouts/admin_footer.php"); ?>

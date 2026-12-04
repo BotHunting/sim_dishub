@@ -1,4 +1,6 @@
 <?php
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 // Tetapkan alamat email penerima
 $receiving_email_address = 'dishubfakfak@mailnesia.com';
 

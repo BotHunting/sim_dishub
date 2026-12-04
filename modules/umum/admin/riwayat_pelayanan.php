@@ -29,7 +29,7 @@ $result_pelayananumum = $stmt->get_result();
 <div class="container mt-5">
     <h2>Riwayat Pelayanan</h2>
     <form action="" method="get" class="mb-3">
-        <div class="form-row">
+        <div class="row">
             <div class="col-auto">
                 <label for="month">Pilih Bulan:</label>
                 <select name="month" id="month" class="form-control" onchange="this.form.submit()">
@@ -71,7 +71,7 @@ $result_pelayananumum = $stmt->get_result();
                             <td><?php echo htmlspecialchars($row['status']); ?></td>
                             <td>
                                 <a href="edit_layanan.php?id=<?php echo htmlspecialchars($row['id']); ?>" class="btn btn-sm btn-warning">Edit</a>
-                                <a href="hapus_layanan.php?id=<?php echo htmlspecialchars($row['id']); ?>" class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus data ini?')">Hapus</a>
+                                <a href="hapus_layanan.php?csrf_token=<?php echo csrf_token(); ?>&id=<?php echo htmlspecialchars($row['id']); ?>" class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus data ini?')">Hapus</a>
                             </td>
                         </tr>
                     <?php endwhile; ?>
@@ -88,6 +88,5 @@ $result_pelayananumum = $stmt->get_result();
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

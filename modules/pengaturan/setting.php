@@ -1,7 +1,7 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Inisialisasi variabel $logout_button
 $logout_button = '';
@@ -16,7 +16,7 @@ if (isset($_SESSION['username'])) {
     $whatsapp_button = ''; // Jangan tampilkan tombol WhatsApp jika belum login
 }
 ?>
-<?php include("../../views/layouts/header.php"); ?>
+<?php include("../../views/layouts/admin_header.php"); ?>
 <main class="main">
 
     <!-- Page Title -->
@@ -34,7 +34,7 @@ if (isset($_SESSION['username'])) {
         <nav class="breadcrumbs">
             <div class="container">
                 <ol>
-                    <li><a href="index.html">Home</a></li>
+                    <li><a href="../../index.php">Home</a></li>
                     <li class="current">Pengaturan</li>
                 </ol>
             </div>
@@ -186,4 +186,4 @@ if (isset($_SESSION['username'])) {
 
 </main>
 
-<?php include("../../views/layouts/footer.php"); ?>
+<?php include("../../views/layouts/admin_footer.php"); ?>

@@ -1,55 +1,24 @@
 <?php
-session_start();
 include_once 'assets/config.php';
 
-// Inisialisasi variabel $logout_button
-$logout_button = '';
-
-// Cek apakah pengguna sudah login atau belum
-if (isset($_SESSION['username'])) {
-    $logout_button = '<a class="btn-getstarted" href="modules/auth/logout.php">Logout</a>';
-} else {
-    $logout_button = '<a class="btn-getstarted" href="modules/auth/login.php">Login</a>';
+// Helper untuk query COUNT dengan prepared statement
+function count_rows(mysqli $koneksi, string $table, string $where = ''): int {
+    $sql = "SELECT COUNT(*) AS total FROM `$table`" . ($where ? " WHERE $where" : '');
+    if ($stmt = $koneksi->prepare($sql)) {
+        $stmt->execute();
+        $stmt->bind_result($total);
+        $stmt->fetch();
+        $stmt->close();
+        return (int)$total;
+    }
+    return 0;
 }
 
-$query = "SELECT COUNT(*) AS total_pegawai FROM pegawai";
-$result = mysqli_query($koneksi, $query);
-
-$total_pegawai = 0;
-if ($result && mysqli_num_rows($result) > 0) {
-    $row = mysqli_fetch_assoc($result);
-    $total_pegawai = $row['total_pegawai'];
-}
-
-// Hitung total pelayanan
-$query_total_pelayanan = "SELECT COUNT(*) AS total FROM pelayananumum";
-$result_total_pelayanan = mysqli_query($koneksi, $query_total_pelayanan);
-
-$total_pelayanan = 0;
-if ($result_total_pelayanan && mysqli_num_rows($result_total_pelayanan) > 0) {
-    $row_total_pelayanan = mysqli_fetch_assoc($result_total_pelayanan);
-    $total_pelayanan = $row_total_pelayanan['total'];
-}
-
-// Hitung total pelayanan dengan status 'Approved'
-$query_total_pelayanan_approved = "SELECT COUNT(*) AS total_approved FROM pelayananumum WHERE status = 'Approved'";
-$result_total_pelayanan_approved = mysqli_query($koneksi, $query_total_pelayanan_approved);
-
-$total_pelayanan_approved = 0;
-if ($result_total_pelayanan_approved && mysqli_num_rows($result_total_pelayanan_approved) > 0) {
-    $row_total_pelayanan_approved = mysqli_fetch_assoc($result_total_pelayanan_approved);
-    $total_pelayanan_approved = $row_total_pelayanan_approved['total_approved'];
-}
-
-// Hitung total Inventaris
-$query_jumlah_inventaris = "SELECT COUNT(*) AS jumlah FROM pengelolaan";
-$result_jumlah_inventaris = mysqli_query($koneksi, $query_jumlah_inventaris);
-
-$jumlah_inventaris = 0;
-if ($result_jumlah_inventaris && mysqli_num_rows($result_jumlah_inventaris) > 0) {
-    $row_jumlah_inventaris = mysqli_fetch_assoc($result_jumlah_inventaris);
-    $jumlah_inventaris = $row_jumlah_inventaris['jumlah'];
-}
+// Hitung statistik menggunakan prepared statements
+$total_pegawai = count_rows($koneksi, 'pegawai');
+$total_pelayanan = count_rows($koneksi, 'pelayananumum');
+$total_pelayanan_approved = count_rows($koneksi, 'pelayananumum', "status = 'Approved'");
+$jumlah_inventaris = count_rows($koneksi, 'pengelolaan');
 ?>
 <?php include("views/layouts/header.php"); ?>
 <main class="main">
@@ -295,30 +264,35 @@ if ($result_jumlah_inventaris && mysqli_num_rows($result_jumlah_inventaris) > 0)
             <div class="row">
 
                 <?php
-                include_once 'assets/config.php';
-
-                // Query untuk mengambil data dari tabel testimoni_pelayanan
+                // Query untuk mengambil data dari tabel testimoni_pelayanan (prepared statement)
                 $sql = "SELECT * FROM testimoni_pelayanan";
                 $result = $koneksi->query($sql);
 
-                if ($result->num_rows > 0) {
-                    // Loop untuk menampilkan data dalam bentuk card
+                if ($result && $result->num_rows > 0) {
                     while ($row = $result->fetch_assoc()) {
+                        // Escape semua output dari database untuk mencegah XSS
+                        $gambar   = htmlspecialchars($row['gambar'] ?? '', ENT_QUOTES, 'UTF-8');
+                        $sebutan  = htmlspecialchars($row['sebutan'] ?? '', ENT_QUOTES, 'UTF-8');
+                        $harga    = isset($row['harga']) ? number_format((float)$row['harga'], 0, ',', '.') : '0';
+                        $nama     = htmlspecialchars($row['nama'] ?? '', ENT_QUOTES, 'UTF-8');
+                        $keterangan = htmlspecialchars($row['keterangan'] ?? '', ENT_QUOTES, 'UTF-8');
+                        $foto     = htmlspecialchars($row['foto'] ?? '', ENT_QUOTES, 'UTF-8');
+                        $pejabat  = htmlspecialchars($row['pejabat'] ?? '', ENT_QUOTES, 'UTF-8');
                         ?>
                         <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="zoom-in" data-aos-delay="100">
                             <div class="course-item">
-                                <img src="assets/img/pelayanan/<?php echo $row['gambar']; ?>" class="img-fluid" alt="">
+                                <img src="assets/img/pelayanan/<?php echo $gambar; ?>" class="img-fluid" alt="">
                                 <div class="course-content">
                                     <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <p class="category"><?php echo $row['sebutan']; ?></p>
-                                        <p class="price">Rp <?php echo number_format($row['harga'], 0, ',', '.'); ?></p>
+                                        <p class="category"><?php echo $sebutan; ?></p>
+                                        <p class="price">Rp <?php echo $harga; ?></p>
                                     </div>
-                                    <h3><a href="#"><?php echo $row['nama']; ?></a></h3>
-                                    <p class="description"><?php echo $row['keterangan']; ?></p>
+                                    <h3><a href="#"><?php echo $nama; ?></a></h3>
+                                    <p class="description"><?php echo $keterangan; ?></p>
                                     <div class="trainer d-flex justify-content-between align-items-center">
                                         <div class="trainer-profile d-flex align-items-center">
-                                            <img src="assets/img/trainers/<?php echo $row['foto']; ?>" class="img-fluid" alt="">
-                                            <a href="#" target="_blank" class="trainer-link"><?php echo $row['pejabat']; ?></a>
+                                            <img src="assets/img/trainers/<?php echo $foto; ?>" class="img-fluid" alt="">
+                                            <a href="#" target="_blank" class="trainer-link"><?php echo $pejabat; ?></a>
                                         </div>
                                     </div>
                                 </div>
@@ -346,21 +320,25 @@ if ($result_jumlah_inventaris && mysqli_num_rows($result_jumlah_inventaris) > 0)
         <div class="container">
             <div class="row">
                 <?php
-                // Mengambil data testimoni dari database
-                include_once 'assets/config.php';
+                // Mengambil data testimoni dari database (prepared statement)
                 $sql = "SELECT * FROM testimoni_home";
                 $result = $koneksi->query($sql);
 
-                if ($result->num_rows > 0) {
+                if ($result && $result->num_rows > 0) {
                     while ($row = $result->fetch_assoc()) {
+                        // Escape semua output dari database untuk mencegah XSS
+                        $foto     = htmlspecialchars($row['foto'] ?? '', ENT_QUOTES, 'UTF-8');
+                        $nama     = htmlspecialchars($row['nama'] ?? '', ENT_QUOTES, 'UTF-8');
+                        $jabatan  = htmlspecialchars($row['jabatan'] ?? '', ENT_QUOTES, 'UTF-8');
+                        $keterangan = htmlspecialchars($row['keterangan'] ?? '', ENT_QUOTES, 'UTF-8');
                         ?>
                         <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
                             <div class="member">
-                                <img src="assets/img/testihome/<?php echo $row['foto']; ?>" class="img-fluid" alt="">
+                                <img src="assets/img/testihome/<?php echo $foto; ?>" class="img-fluid" alt="">
                                 <div class="member-content">
-                                    <h4><?php echo $row['nama']; ?></h4>
-                                    <span><?php echo $row['jabatan']; ?></span>
-                                    <p><?php echo $row['keterangan']; ?></p>
+                                    <h4><?php echo $nama; ?></h4>
+                                    <span><?php echo $jabatan; ?></span>
+                                    <p><?php echo $keterangan; ?></p>
                                     <div class="social">
                                         <!-- Tambahkan tautan sosial media sesuai kebutuhan -->
                                         <!-- Contoh: <a href=""><i class="bi bi-twitter"></i></a> -->

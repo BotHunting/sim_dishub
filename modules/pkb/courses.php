@@ -8,7 +8,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Pelayanan Rekomendasi</h1>
-                        <p class="mb-0">UPT PKB Gresik menyediakan layanan rekomendasi untuk memudahkan masyarakat dalam mengurus pengujian kendaraan bermotor. Layanan ini membantu Anda untuk mendapatkan informasi yang akurat tentang persyaratan, prosedur, dan biaya pengujian kendaraan bermotor.</p>
+                        <p class="mb-0">UPT PKB Fakfak menyediakan layanan rekomendasi untuk memudahkan masyarakat dalam mengurus pengujian kendaraan bermotor. Layanan ini membantu Anda untuk mendapatkan informasi yang akurat tentang persyaratan, prosedur, dan biaya pengujian kendaraan bermotor.</p>
                     </div>
                 </div>
             </div>
@@ -45,7 +45,7 @@
                                 <p class="category">Mutasi</p>
                             </div>
 
-                            <h3><a href="mutasi/">Mutasi Kendaraan Bermotor</a></h3>
+                            <h3><a href="pengajuan.php">Mutasi Kendaraan Bermotor</a></h3>
                             <p class="description">Kami siap membantu Anda dalam mengurus semua dokumen yang diperlukan untuk mutasi kendaraan.</p>
                             <div class="trainer d-flex justify-content-between align-items-center">
                                 <div class="trainer-profile d-flex align-items-center">
@@ -70,7 +70,7 @@
                                 <p class="category">Numpang Uji</p>
                             </div>
 
-                            <h3><a href="numpanguji/">Numpang Uji Kendaraan Bermotor</a></h3>
+                            <h3><a href="pengajuan.php">Numpang Uji Kendaraan Bermotor</a></h3>
                             <p class="description">Manfaatkan layanan numpang uji kendaraan kami untuk menghemat waktu dan tenaga Anda.</p>
                             <div class="trainer d-flex justify-content-between align-items-center">
                                 <div class="trainer-profile d-flex align-items-center">
@@ -95,7 +95,7 @@
                                 <p class="category">Rubah Bentuk</p>
                             </div>
 
-                            <h3><a href="rubah_bentuk/">Rubah Bentuk Kendaraan Bermotor</a></h3>
+                            <h3><a href="pengajuan.php">Rubah Bentuk Kendaraan Bermotor</a></h3>
                             <p class="description">Kami siap membantu Anda dalam mengurus semua dokumen yang diperlukan untuk rubah bentuk kendaraan.</p>
                             <div class="trainer d-flex justify-content-between align-items-center">
                                 <div class="trainer-profile d-flex align-items-center">

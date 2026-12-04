@@ -98,7 +98,7 @@ sim_require_kepala('login.php');
             <img src="../../assets/img/favicon.png" alt="Logo">
         </div>
         <h1>Pendaftaran</h1>
-        <form action="javascript:void(0)" method="post">
+        <form action="javascript:void(0)" method="post"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="nama">Nama Lengkap</label>
                 <input type="text" id="nama" name="nama" required>

@@ -1,5 +1,5 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Inisialisasi variabel $logout_button
 include_once '../../assets/config.php'; // Added this line as it was missing from the original context, but likely needed for $koneksi if any DB operations were here.
@@ -67,7 +67,7 @@ if (isset($_SESSION['username'])) {
                     </div><!-- End Info Item -->
                 </div>
                 <div class="col-lg-8">
-                    <form action="../forms/contact.php" method="post" class="php-email-form" data-aos="fade-up" data-aos-delay="200">
+                    <form action="../forms/contact.php" method="post" class="php-email-form" data-aos="fade-up" data-aos-delay="200"><?php echo csrf_field(); ?>
                         <div class="row gy-4">
                             <div class="col-md-6">
                                 <input type="text" name="name" class="form-control" placeholder="Your Name" required="">

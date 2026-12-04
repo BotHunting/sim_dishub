@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_kepala('../auth/login.php');
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 include_once '../../assets/config.php';
 
 $nip = $nama = $username = $password = $rules = '';
@@ -56,10 +58,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $koneksi->close();
 }
 ?>
-<?php include("../../views/layouts/header.php"); ?>
+<?php include("../../views/layouts/admin_header.php"); ?>
 <div class="container">
     <h2>Edit Admin</h2>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]) . '?username=' . $_GET['username']; ?>" method="post">
+    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]) . '?username=' . $_GET['username']; ?>" method="post"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="nip">NIP:</label>
             <input type="text" id="nip" class="form-control" name="nip" value="<?php echo $nip; ?>">
@@ -95,4 +97,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
     </form>
 </div>
-<?php include("../../views/layouts/footer.php"); ?>
+<?php include("../../views/layouts/admin_footer.php"); ?>

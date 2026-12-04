@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
 // Simulasi update ke database atau file
 $index = $_POST['index'] ?? '';

@@ -1,42 +1,20 @@
 <?php
-require_once __DIR__ . '/../../assets/config.php';
+require_once __DIR__ . '/_init.php';
+// Statistik dashboard — COUNT(*) via helper pkb_count() (prepared & whitelist tabel)
+$total_pegawai        = pkb_count($koneksi, 'pegawai_pkb');
+$total_mutasi         = pkb_count($koneksi, 'mutasi_masuk') + pkb_count($koneksi, 'mutasi_keluar');
+$total_numpanguji     = pkb_count($koneksi, 'numpanguji_masuk') + pkb_count($koneksi, 'numpanguji_keluar');
+$total_rubah_bentuk   = pkb_count($koneksi, 'rubah_bentuk');
+$total_rubah_sifat    = pkb_count($koneksi, 'rubah_sifat');
 
-// Helper function to get count from a table
-function get_count($koneksi, $query)
-{
-    $result = $koneksi->query($query);
-    if ($result) {
-        $row = $result->fetch_assoc();
-        return (int)($row['total'] ?? 0);
-    }
-    return 0;
+// "Tidak Aktif" = kendaraan yang sudah keluar (status Keluar)
+$stmt_aktif = $koneksi->prepare("SELECT COUNT(*) AS total FROM kendaraan WHERE status = 'Keluar'");
+$total_tidak_aktif = 0;
+if ($stmt_aktif) {
+    $stmt_aktif->execute();
+    $total_tidak_aktif = (int) ($stmt_aktif->get_result()->fetch_assoc()['total'] ?? 0);
+    $stmt_aktif->close();
 }
-
-// Query untuk menghitung jumlah pegawai
-$total_pegawai = get_count($koneksi, "SELECT COUNT(*) AS total FROM pegawai_pkb");
-
-// Query untuk menghitung jumlah mutasi masuk dan mutasi keluar
-$total_mutasi_masuk = get_count($koneksi, "SELECT COUNT(*) AS total FROM mutasi_masuk");
-$total_mutasi_keluar = get_count($koneksi, "SELECT COUNT(*) AS total FROM mutasi_keluar");
-// Menjumlahkan mutasi masuk dan mutasi keluar
-$total_mutasi = $total_mutasi_masuk + $total_mutasi_keluar;
-
-// Query untuk menghitung jumlah numpang uji masuk dan keluar
-$total_numpanguji_masuk = get_count($koneksi, "SELECT COUNT(*) AS total FROM numpanguji_masuk");
-$total_numpanguji_keluar = get_count($koneksi, "SELECT COUNT(*) AS total FROM numpanguji_keluar");
-// Menjumlahkan numpang uji masuk dan keluar
-$total_numpanguji = $total_numpanguji_masuk + $total_numpanguji_keluar;
-
-// Query untuk menghitung jumlah Rubah Bentuk
-$total_rubah_bentuk = get_count($koneksi, "SELECT COUNT(*) AS total FROM rubah_bentuk");
-
-// Query untuk menghitung jumlah Rubah Sifat
-$total_rubah_sifat = get_count($koneksi, "SELECT COUNT(*) AS total FROM rubah_sifat");
-
-// Query untuk menghitung jumlah Tidak Aktif
-$total_tidak_aktif = get_count($koneksi, "SELECT COUNT(*) AS total FROM kendaraan WHERE status = 'Keluar'");
-
-$koneksi->close();
 ?><?php include("header.php"); ?>
 <main class="main">
 
@@ -44,11 +22,11 @@ $koneksi->close();
     <section id="hero" class="hero section dark-background">
         <img src="assets/img/hero-bg.jpg" alt="" data-aos="fade-in">
         <div class="container">
-            <h2 data-aos="fade-up" data-aos-delay="100">Unit Pelaksana Teknis<br>Pengujian Kendaraan Bermotor Gresik
+            <h2 data-aos="fade-up" data-aos-delay="100">Unit Pelaksana Teknis<br>Pengujian Kendaraan Bermotor
             </h2>
             <p data-aos="fade-up" data-aos-delay="200">Selamat datang di website pengurusan rekomendasi seputar pengujian kendaraan bermotor!</p>
             <div class="d-flex mt-4" data-aos="fade-up" data-aos-delay="300">
-                <a href="courses.php" class="btn-get-started">Get Started</a>
+                <a href="pengajuan.php" class="btn-get-started">Ajukan Rekomendasi</a>
             </div>
         </div>
 
@@ -72,14 +50,10 @@ $koneksi->close();
                         menyediakan fitur-fitur unggulan seperti:
                     </p>
                     <ul>
-                        <li><i class="bi bi-check-circle"></i> <span>Pencarian bengkel dan tempat pengujian kendaraan
-                                bermotor berdasarkan lokasi dan jenis pengujian.</span></li>
-                        <li><i class="bi bi-check-circle"></i> <span>Perkiraan biaya pengujian kendaraan
-                                bermotor.</span></li>
-                        <li><i class="bi bi-check-circle"></i> <span>Tips dan trik untuk mempersiapkan kendaraan Anda
-                                sebelum pengujian.</span></li>
-                        <li><i class="bi bi-check-circle"></i> <span>Informasi terbaru tentang peraturan dan kebijakan
-                                pengujian kendaraan bermotor.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span><strong>Mutasi Kendaraan Bermotor</strong> — rekomendasi mutasi masuk dan keluar daerah.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span><strong>Numpang Uji</strong> — rekomendasi uji kendaraan di luar daerah asal.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span><strong>Rubah Bentuk &amp; Sifat</strong> — rekomendasi perubahan bentuk atau sifat kendaraan.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span><strong>Cek Status Berkas</strong> — lacak pengajuan Anda cukup dengan Nomor Uji.</span></li>
                     </ul>
                     <a href="#" class="read-more"><span>Read More</span><i class="bi bi-arrow-right"></i></a>
                 </div>
@@ -167,7 +141,7 @@ $koneksi->close();
 
                 <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
                     <div class="why-box">
-                        <h3>Selamat datang di website PKB Gresik</h3>
+                        <h3>Selamat datang di website PKB</h3>
                         <p>
                             Di website ini, Anda dapat menemukan informasi lengkap tentang berbagai jenis pengujian
                             kendaraan bermotor, seperti pengujian emisi, pengujian KIR, dan pengujian laik jalan. Kami
@@ -229,43 +203,35 @@ $koneksi->close();
                 <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="100">
                     <div class="features-item">
                         <i class="bi bi-calendar-check" style="color: #ffbb2c;"></i>
-                        <h3><a href="https://play.google.com/store/apps/details?id=com.inotafstudio.kirgresik&pcampaignid=web_share"
-                                class="stretched-link">Uji Berkala</a></h3>
+                        <h3><a href="pengajuan.php" class="stretched-link">Rekomendasi Online</a></h3>
                     </div>
                 </div><!-- End Feature Item -->
 
                 <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="200">
                     <div class="features-item">
                         <i class="bi bi-truck" style="color: #5578ff;"></i>
-                        <h3><a href="numpanguji/" class="stretched-link">Numpang Uji</a></h3>
+                        <h3><a href="pengajuan.php" class="stretched-link">Numpang Uji</a></h3>
                     </div>
                 </div><!-- End Feature Item -->
 
                 <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="300">
                     <div class="features-item">
                         <i class="bi bi-arrow-left-right" style="color: #e80368;"></i>
-                        <h3><a href="mutasi/" class="stretched-link">Mutasi</a></h3>
+                        <h3><a href="pengajuan.php" class="stretched-link">Mutasi</a></h3>
                     </div>
                 </div><!-- End Feature Item -->
 
                 <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="400">
                     <div class="features-item">
                         <i class="bi bi-tools" style="color: #e361ff;"></i>
-                        <h3><a href="rubah_bentuk/" class="stretched-link">Rubah Bentuk</a></h3>
+                        <h3><a href="pengajuan.php" class="stretched-link">Rubah Bentuk</a></h3>
                     </div>
                 </div><!-- End Feature Item -->
 
                 <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="500">
                     <div class="features-item">
                         <i class="bi bi-gear" style="color: #47aeff;"></i>
-                        <h3><a href="rubah_sifat/" class="stretched-link">Rubah Sifat</a></h3>
-                    </div>
-                </div><!-- End Feature Item -->
-
-                <div class="col-lg-3 col-md-4" data-aos="fade-up" data-aos-delay="700">
-                    <div class="features-item">
-                        <i class="bi bi-camera-video" style="color: #ffbb2c;"></i>
-                        <h3><a href="cctv/" class="stretched-link">CCTV</a></h3>
+                        <h3><a href="pengajuan.php" class="stretched-link">Rubah Sifat</a></h3>
                     </div>
                 </div><!-- End Feature Item -->
 
@@ -297,7 +263,7 @@ $koneksi->close();
                                 <p class="price">$</p>
                             </div>
 
-                            <h3><a href="mutasi/">Mutasi Kendaraan Bermotor</a></h3>
+                            <h3><a href="pengajuan.php">Mutasi Kendaraan Bermotor</a></h3>
                             <p class="description">Kami siap membantu Anda dalam mengurus semua dokumen yang diperlukan
                                 untuk mutasi kendaraan.</p>
                             <div class="trainer d-flex justify-content-between align-items-center">
@@ -325,7 +291,7 @@ $koneksi->close();
                                 <p class="price">$</p>
                             </div>
 
-                            <h3><a href="unmpanguji/">Numpang Uji Kendaraan Bermotor</a></h3>
+                            <h3><a href="pengajuan.php">Numpang Uji Kendaraan Bermotor</a></h3>
                             <p class="description">Manfaatkan layanan numpang uji kendaraan kami untuk menghemat waktu
                                 dan tenaga Anda.</p>
                             <div class="trainer d-flex justify-content-between align-items-center">
@@ -353,7 +319,7 @@ $koneksi->close();
                                 <p class="price">$</p>
                             </div>
 
-                            <h3><a href="rubah_bentuk/">Rubah Bentuk Kendaraan Bermotor</a></h3>
+                            <h3><a href="pengajuan.php">Rubah Bentuk Kendaraan Bermotor</a></h3>
                             <p class="description">Kami siap membantu Anda dalam mengurus semua dokumen yang diperlukan
                                 untuk rubah bentuk kendaraan.</p>
                             <div class="trainer d-flex justify-content-between align-items-center">

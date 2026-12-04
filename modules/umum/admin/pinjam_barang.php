@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 include_once 'header.php';
 require_once '../../../assets/config.php';
 
@@ -21,8 +23,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Simpan data peminjaman ke dalam tabel pinjaman
     $sql_insert = "INSERT INTO pinjaman (id_barang, id_pegawai) VALUES (?, ?)";
     if ($stmt = $koneksi->prepare($sql_insert)) {
-        $stmt->bind_param("ii", $id_barang, $id_pegawai);
-        echo "<script>alert('" . ($stmt->execute() ? 'Peminjaman berhasil disimpan' : 'Gagal menyimpan peminjaman') . "');</script>";
+        if ($stmt->bind_param("ii", $id_barang, $id_pegawai) && $stmt->execute()) {
+            echo "<script>alert('Peminjaman berhasil disimpan'); window.location.href='peminjaman.php';</script>";
+        } else {
+            echo "<script>alert('Gagal menyimpan peminjaman');</script>";
+        }
         $stmt->close();
     }
 }
@@ -36,7 +41,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     <h3 class="card-title">Pinjam Barang</h3>
                 </div>
                 <div class="card-body">
-                    <form method="POST" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>">
+                    <form method="POST" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>"><?php echo csrf_field(); ?>
                         <div class="mb-3">
                             <label for="id_barang" class="form-label">Pilih Barang:</label>
                             <select class="form-control" id="id_barang" name="id_barang">
@@ -75,3 +80,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
     </div>
 </div>
+
+<?php include_once 'footer.php'; ?>

@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 require_once '../../../assets/config.php'; // Update to use config.php
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['tanggal'])) {
     $tanggal = $_POST['tanggal'];
@@ -29,7 +31,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['tanggal'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cetak Absensi</title>
     <link rel="icon" href="img/logo.png" type="image/png">
-    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../../../assets/vendor/bootstrap/css/bootstrap.min.css">
     <style>
         @page {
             size: A4;
@@ -142,20 +144,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['tanggal'])) {
                 <tr>
                     <td><?php echo $no_absen++; ?></td>
                     <td>
-                        <?php echo $row['nama']; ?><br>
+                        <?php echo e($row['nama']); ?><br>
                         <?php echo isset($row['pangkat']) ? $row['pangkat'] : ''; ?><br>
                         NIP. <?php echo isset($row['nip']) ? $row['nip'] : ''; ?>
                     </td>
-                    <td><?php echo $row['jabatan']; ?></td>
-                    <td><?php echo $row['bidang']; ?></td>
+                    <td><?php echo e($row['jabatan']); ?></td>
+                    <td><?php echo e($row['bidang']); ?></td>
                     <td>
                         <?php if ($row['keterangan'] === 'hadir') : ?>
                             <input type="checkbox" class="paraf-checkbox" name="hadir[]" checked disabled>
                         <?php endif; ?>
                     </td>
-                    <td><?php echo $row['waktu_pagi']; ?></td>
-                    <td><?php echo $row['waktu_sore']; ?></td>
-                    <td><?php echo $row['keterangan']; ?></td>
+                    <td><?php echo e($row['waktu_pagi']); ?></td>
+                    <td><?php echo e($row['waktu_sore']); ?></td>
+                    <td><?php echo e($row['keterangan']); ?></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>

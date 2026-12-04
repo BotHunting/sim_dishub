@@ -24,7 +24,7 @@ $stmt->close();
 $sql_petugas = "SELECT * FROM petugas_parkir";
 $result_petugas = $koneksi->query($sql_petugas);
 ?>
-<?php include("header.php"); ?>
+<?php include '../../views/layouts/admin_header.php'; ?>
 <header class="text-center">
     <h1>Laporan Bulanan</h1>
 </header>
@@ -140,4 +140,4 @@ $result_petugas = $koneksi->query($sql_petugas);
     </div>
 </form>
 </div>
-<?php include("footer.php"); ?>
+<?php include '../../views/layouts/admin_footer.php'; ?>

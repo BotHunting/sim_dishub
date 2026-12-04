@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+csrf_verify_request();
 // Include file koneksi database
 include_once '../../../assets/config.php';
 

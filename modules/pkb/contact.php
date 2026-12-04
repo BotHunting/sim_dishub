@@ -8,7 +8,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Contact</h1>
-                        <p class="mb-0">UPT PKB Gresik selalu berusaha untuk memberikan pelayanan terbaik bagi masyarakat. Kami menyediakan berbagai kanal komunikasi untuk memudahkan Anda dalam menghubungi kami.</p>
+                        <p class="mb-0">UPT PKB Fakfak selalu berusaha untuk memberikan pelayanan terbaik bagi masyarakat. Kami menyediakan berbagai kanal komunikasi untuk memudahkan Anda dalam menghubungi kami.</p>
                     </div>
                 </div>
             </div>
@@ -27,7 +27,7 @@
     <section id="contact" class="contact section">
 
         <div class="mb-5" data-aos="fade-up" data-aos-delay="200">
-            <iframe style="border:0; width: 100%; height: 300px;" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3958.2550599425804!2d112.56915807574296!3d-7.2117177708061435!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e780156b04382cf%3A0xfa7755d435604d4f!2sUPT%20Pengujian%20Kendaraan%20Bermotor%20Kabupaten%20Gresik!5e0!3m2!1sid!2sid!4v1720000566683!5m2!1sid!2sid" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <iframe style="border:0; width: 100%; height: 300px;" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3958.2550599425804!2d112.56915807574296!3d-7.2117177708061435!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e780156b04382cf%3A0xfa7755d435604d4f!2sUPT%20Pengujian%20Kendaraan%20Bermotor%20Kabupaten%20Fakfak!5e0!3m2!1sid!2sid!4v1720000566683!5m2!1sid!2sid" frameborder="0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div><!-- End Google Maps -->
 
         <div class="container" data-aos="fade-up" data-aos-delay="100">
@@ -39,7 +39,7 @@
                         <i class="bi bi-geo-alt flex-shrink-0"></i>
                         <div>
                             <h3>Address</h3>
-                            <p>Jalan Raya Cerme Lor, Banjarsari, Cerme, Gresik Regency, East Java 61171</p>
+                            <p>Jalan Raya Cerme Lor, Banjarsari, Cerme, Fakfak Regency, East Java 61171</p>
                         </div>
                     </div><!-- End Info Item -->
 
@@ -55,17 +55,17 @@
                         <i class="bi bi-envelope flex-shrink-0"></i>
                         <div>
                             <h3>Email Us</h3>
-                            <p>uptpkbgresik@gmail.com</p>
+                            <p>uptpkbfakfak@gmail.com</p>
                         </div>
                     </div><!-- End Info Item -->
 
                     <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="600">
                         <i class="bi bi-google-play flex-shrink-0"></i>
                         <div>
-                            <h3>Siap Kir Gresik</h3>
+                            <h3>Siap Kir Fakfak</h3>
                             <p>
-                                Download aplikasi resmi Siap Kir Gresik untuk kemudahan layanan pengujian kendaraan bermotor.
-                                <a href="https://play.google.com/store/apps/details?id=com.inotafstudio.kirgresik&pcampaignid=web_share" target="_blank">Klik di sini untuk mengunduh</a>.
+                                Download aplikasi resmi Siap Kir Fakfak untuk kemudahan layanan pengujian kendaraan bermotor.
+                                <a href="https://play.google.com/store/apps/details?id=com.inotafstudio.kirfakfak&pcampaignid=web_share" target="_blank">Klik di sini untuk mengunduh</a>.
                             </p>
                         </div>
                     </div><!-- End Info Item -->
@@ -73,7 +73,7 @@
 
 
                 <div class="col-lg-8">
-                    <form action="forms/contact.php" method="post" class="php-email-form" data-aos="fade-up" data-aos-delay="200">
+                    <form action="forms/contact.php" method="post" class="php-email-form" data-aos="fade-up" data-aos-delay="200"><?php echo csrf_field(); ?>
                         <div class="row gy-4">
 
                             <div class="col-md-6">

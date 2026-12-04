@@ -1,5 +1,7 @@
 <?php
-include "header.php";
+include '../../views/layouts/admin_header.php';
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
 // Cek login, hanya admin yang bisa edit video
 if (!$logged_in) {
@@ -77,7 +79,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
             <?php endif; ?>
 
-            <form method="POST" action="">
+            <form method="POST" action=""><?php echo csrf_field(); ?>
                 <div class="mb-3">
                     <label for="lokasi" class="form-label">Lokasi</label>
                     <input type="text" name="lokasi" id="lokasi" class="form-control"
@@ -146,4 +148,4 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     });
 </script>
 
-<?php include "footer.php"; ?>
+<?php include '../../views/layouts/admin_footer.php'; ?>

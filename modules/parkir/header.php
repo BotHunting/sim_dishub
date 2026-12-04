@@ -1,5 +1,5 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once('../../assets/config.php');
 ?>
 <!DOCTYPE html>
@@ -61,7 +61,14 @@ require_once('../../assets/config.php');
                         echo '<li class="nav-item"><a class="nav-link" href="daftar_kendaraan.php">Daftar Kendaraan</a></li>';
                     }
                     ?>
-                    <a class="btn-getstarted" href="../../index.php">Home</a>
+                    <?php
+                    $pk_login = isset($_SESSION["logged_in"]) && $_SESSION["logged_in"] === true;
+                    if ($pk_login): ?>
+                        <a class="btn-getstarted" href="../dashboard/index.php">Admin Workspace</a>
+                        <a class="btn-getstarted" href="../../index.php">Beranda</a>
+                    <?php else: ?>
+                        <a class="btn-getstarted" href="../../index.php">Beranda</a>
+                    <?php endif; ?>
                 </ul>
                 <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
             </nav>

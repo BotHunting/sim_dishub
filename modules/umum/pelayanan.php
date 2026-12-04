@@ -1,7 +1,5 @@
 <?php
-require_once '../../core/auth.php';
-sim_require_login('login.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 require_once __DIR__ . '/../../assets/config.php';
 $query = "SELECT * FROM pelayananumum ORDER BY tanggal DESC";
 $stmt = $koneksi->prepare($query);

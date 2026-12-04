@@ -1,7 +1,7 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Inisialisasi variabel $logout_button
 $logout_button = '';
@@ -19,7 +19,7 @@ if (isset($_SESSION['username'])) {
     $whatsapp_button = ''; // Jangan tampilkan tombol WhatsApp jika belum login
 }
 ?>
-<?php include("../../views/layouts/header.php"); ?>
+<?php include("../../views/layouts/admin_header.php"); ?>
 <main class="main">
 
     <!-- Page Title -->
@@ -46,7 +46,7 @@ if (isset($_SESSION['username'])) {
 
     <div class="container mt-5">
         <h2>Form Pelayanan Kantor</h2>
-        <form action="proses_input_pelayanan_kantor.php" method="POST" enctype="multipart/form-data">
+        <form action="proses_input_pelayanan_kantor.php" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="nama">Nama Layanan:</label><br>
                 <input type="text" class="form-control" id="nama" name="nama" required><br><br>
@@ -93,16 +93,16 @@ if (isset($_SESSION['username'])) {
                         <div class="col-md-6 d-flex align-items-stretch">
                             <div class="card">
                                 <div class="card-img">
-                                    <img src="../../assets/img/servis/<?php echo $row['foto']; ?>" alt="...">
+                                    <img src="../../assets/img/servis/<?php echo e($row['foto']); ?>" alt="...">
                                 </div>
                                 <div class="card-body">
-                                    <h5 class="card-title"><a href=""><?php echo $row['nama']; ?></a></h5>
-                                    <p class="fst-italic text-center"><?php echo $row['jadwal']; ?></p>
-                                    <p class="card-text"><?php echo $row['keterangan']; ?></p>
+                                    <h5 class="card-title"><a href=""><?php echo e($row['nama']); ?></a></h5>
+                                    <p class="fst-italic text-center"><?php echo e($row['jadwal']); ?></p>
+                                    <p class="card-text"><?php echo e($row['keterangan']); ?></p>
                                     <!-- Tombol Aksi -->
                                     <div class="d-flex justify-content-between">
-                                        <a href="edit_pelayanan.php?id=<?php echo $row['id']; ?>" class="btn btn-primary">Edit</a>
-                                        <a href="hapus_pelayanan.php?id=<?php echo $row['id']; ?>" class="btn btn-danger">Hapus</a>
+                                        <a href="edit_pelayanan.php?id=<?php echo e($row['id']); ?>" class="btn btn-primary">Edit</a>
+                                        <a href="hapus_pelayanan.php?csrf_token=<?php echo csrf_token(); ?>&id=<?php echo e($row['id']); ?>" class="btn btn-danger">Hapus</a>
                                     </div>
                                 </div>
                             </div>
@@ -122,4 +122,4 @@ if (isset($_SESSION['username'])) {
 
 </main>
 
-<?php include("../../views/layouts/footer.php"); ?>
+<?php include("../../views/layouts/admin_footer.php"); ?>

@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('login.php');
+require_once '../../core/Csrf.php';
+csrf_verify_request();
 // Periksa apakah ada pengiriman data melalui metode GET dan apakah ID petugas telah dikirim
 if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['id'])) {
     // Sertakan file koneksi.php

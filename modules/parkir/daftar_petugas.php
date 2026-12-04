@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('login.php');
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 require_once('../../assets/config.php');
 $nama = $jabatan = $nip = $jadwal_kerja = $telepon = '';
 $nama_err = $jabatan_err = $nip_err = $jadwal_kerja_err = $telepon_err = '';
@@ -80,7 +82,7 @@ $no = 1;
 $sql = "SELECT * FROM petugas";
 $result = $koneksi->query($sql);
 ?>
-<?php include("header.php"); ?>
+<?php include '../../views/layouts/admin_header.php'; ?>
 <header>
     <h1>Daftar dan Tambah Petugas Baru</h1>
 </header>
@@ -88,7 +90,7 @@ $result = $koneksi->query($sql);
     <?php if (!empty($success_message)) : ?>
         <div class="success-message"><?php echo $success_message; ?></div>
     <?php endif; ?>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
         <div class="form-group <?php echo (!empty($nama_err)) ? 'has-error' : ''; ?>">
             <label>Nama Petugas</label>
             <input type="text" name="nama" value="<?php echo $nama; ?>">
@@ -146,7 +148,7 @@ $result = $koneksi->query($sql);
                 echo '<td class="aksi">';
                 echo '<a href="edit_petugas.php?id=' . $row["id"] . '">Edit</a>';
                 echo ' | ';
-                echo '<a href="hapus_petugas.php?id=' . $row["id"] . '">Hapus</a>';
+                echo '<a href="hapus_petugas.php?csrf_token=' . csrf_token() . '&id=' . $row["id"] . '">Hapus</a>';
                 echo '</td>';
                 echo "</tr>";
             }
@@ -156,4 +158,4 @@ $result = $koneksi->query($sql);
         ?>
     </table>
 </div>
-<?php include("footer.php"); ?>
+<?php include '../../views/layouts/admin_footer.php'; ?>

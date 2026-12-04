@@ -5,7 +5,7 @@ sim_require_login('../login.php'); include_once 'header.php'; ?>
     <h1 class="mt-5">Tambah Barang</h1>
     <div class="row mt-4">
         <div class="col-md-6">
-            <form action="proses_tambah_barang.php" method="POST" enctype="multipart/form-data">
+            <form action="proses_tambah_barang.php" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
                 <div class="form-group">
                     <label for="nomor_inventaris">Nomor Inventaris:</label>
                     <input type="text" class="form-control" id="nomor_inventaris" name="nomor_inventaris" required>
@@ -32,7 +32,7 @@ sim_require_login('../login.php'); include_once 'header.php'; ?>
                 </div>
                 <div class="form-group">
                     <label for="foto">Foto:</label>
-                    <input type="file" class="form-control-file" id="foto" name="foto">
+                    <input type="file" class="form-control" id="foto" name="foto">
                 </div>
                 <button type="submit" class="btn btn-primary">Tambah</button>
                 <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
@@ -43,7 +43,5 @@ sim_require_login('../login.php'); include_once 'header.php'; ?>
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

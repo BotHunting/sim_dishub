@@ -1,6 +1,6 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once 'header.php'; ?>
+sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
 <div class="container">
     <h1>Kendaraan Masuk</h1>
     <div class="table-responsive">
@@ -64,4 +64,4 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
     // Memanggil fungsi updateData untuk pertama kali
     updateData();
 </script>
-<?php include_once 'footer.php'; ?>
+<?php include_once '../../views/layouts/admin_footer.php'; ?>

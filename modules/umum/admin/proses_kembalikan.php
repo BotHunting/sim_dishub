@@ -1,7 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
-include_once 'header.php'; // This file includes config.php, so no direct change here.
+require_once '../../../core/Csrf.php';
+csrf_verify_request();
 require_once '../../../assets/config.php';
 
 // Ambil id pinjaman dari URL

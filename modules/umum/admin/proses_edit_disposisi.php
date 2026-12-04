@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 include_once '../../../assets/config.php'; // This file includes config.php, so no direct change here.
 
 // Inisialisasi variabel
@@ -35,35 +37,35 @@ if (isset($_POST['id_disposisi']) && !empty(trim($_POST['id_disposisi']))) {
 
             // Direktori tujuan untuk menyimpan file
             $target_dir = "lib/disposisi/";
+            if (!is_dir($target_dir)) {
+                mkdir($target_dir, 0755, true);
+            }
 
             // Membuat nama file baru dengan tambahan "ACC" (sanitasi pengirim agar aman untuk nama file)
             $pengirim_safe = preg_replace('/[^\w\-]/', '_', $pengirim);
             $new_file_name = $pengirim_safe . "_" . $id_disposisi . "_ACC." . pathinfo($file_name, PATHINFO_EXTENSION);
             $target_file = $target_dir . $new_file_name;
 
-            // Hapus file sebelumnya jika ada
-            if (!empty($_POST['file_upload'])) {
-                // Ambil nama file lama dari database, bukan dari POST
-                $stmt_old = $koneksi->prepare("SELECT file_upload FROM disposisi WHERE id_disposisi = ?");
-                $stmt_old->bind_param("i", $id_disposisi);
-                $stmt_old->execute();
-                $stmt_old->bind_result($file_lama_db);
-                $stmt_old->fetch();
-                $stmt_old->close();
+            // Hapus file sebelumnya jika ada (ambil nama file lama dari database)
+            $stmt_old = $koneksi->prepare("SELECT file_google_drive FROM disposisi WHERE id = ?");
+            $stmt_old->bind_param("i", $id_disposisi);
+            $stmt_old->execute();
+            $stmt_old->bind_result($file_lama_db);
+            $stmt_old->fetch();
+            $stmt_old->close();
 
-                if (!empty($file_lama_db)) {
-                    $path_lama = "lib/disposisi/" . basename($file_lama_db);
-                    if (is_file($path_lama)) {
-                        unlink($path_lama);
-                    }
+            if (!empty($file_lama_db)) {
+                $path_lama = "lib/disposisi/" . basename($file_lama_db);
+                if (is_file($path_lama)) {
+                    unlink($path_lama);
                 }
-
-                // Update data disposisi tanpa file_upload lama
-                $stmt_clear = $koneksi->prepare("UPDATE disposisi SET file_upload = NULL WHERE id_disposisi = ?");
-                $stmt_clear->bind_param("i", $id_disposisi);
-                $stmt_clear->execute();
-                $stmt_clear->close();
             }
+
+            // Update data disposisi tanpa file lama
+            $stmt_clear = $koneksi->prepare("UPDATE disposisi SET file_google_drive = NULL WHERE id = ?");
+            $stmt_clear->bind_param("i", $id_disposisi);
+            $stmt_clear->execute();
+            $stmt_clear->close();
 
             // Batasi ekstensi file yang diizinkan
             $ext_izin = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png'];
@@ -72,7 +74,7 @@ if (isset($_POST['id_disposisi']) && !empty(trim($_POST['id_disposisi']))) {
                 $error = "Ekstensi file tidak diizinkan.";
             } elseif (move_uploaded_file($file_temp, $target_file)) {
                 // Persiapkan statement SQL untuk mengupdate informasi barang dalam database, termasuk foto baru
-                $query = "UPDATE disposisi SET tanggal=?, pengirim=?, penerima=?, judul=?, isi=?, file_upload=?, status=? WHERE id_disposisi=?";
+                $query = "UPDATE disposisi SET tanggal=?, pengirim=?, penerima=?, judul=?, isi=?, file_google_drive=?, status=? WHERE id=?";
                 $stmt = $koneksi->prepare($query);
                 $stmt->bind_param("sssssssi", $tanggal, $pengirim, $penerima, $judul, $isi, $new_file_name, $status, $id_disposisi);
                 if ($stmt->execute()) {
@@ -86,8 +88,8 @@ if (isset($_POST['id_disposisi']) && !empty(trim($_POST['id_disposisi']))) {
                 $error = "Terjadi kesalahan saat mengupload file.";
             }
         } else {
-            // Update data ke database tanpa mengubah file_upload
-            $query = "UPDATE disposisi SET tanggal=?, pengirim=?, penerima=?, judul=?, isi=?, status=? WHERE id_disposisi=?";
+            // Update data ke database tanpa mengubah file
+            $query = "UPDATE disposisi SET tanggal=?, pengirim=?, penerima=?, judul=?, isi=?, status=? WHERE id=?";
             $stmt = $koneksi->prepare($query);
             $stmt->bind_param("ssssssi", $tanggal, $pengirim, $penerima, $judul, $isi, $status, $id_disposisi);
             if ($stmt->execute()) {

@@ -1,7 +1,9 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
-session_start();
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once '../../../assets/config.php';
 
 // Fungsi untuk mengacak waktu pagi
@@ -99,7 +101,7 @@ if ($result_pegawai && $result_pegawai->num_rows > 0) {
 <?php include_once 'header.php'; ?>
 <div class="container mt-5">
     <h1 class="mb-4">Absensi Pegawai</h1>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="tanggal">Tanggal:</label>
             <input type="date" class="form-control" id="tanggal" name="tanggal" required>
@@ -130,7 +132,7 @@ if ($result_pegawai && $result_pegawai->num_rows > 0) {
             </div>
         </div>
         <button type="submit" class="btn btn-primary" name="simpan">Simpan</button>
-        <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#hapusModal">Hapus</button>
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#hapusModal">Hapus</button>
         <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
     </form>
 </div>
@@ -141,18 +143,18 @@ if ($result_pegawai && $result_pegawai->num_rows > 0) {
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="hapusModalLabel">Hapus Data Absen</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+            <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
                 <div class="modal-body">
                     <label for="tanggal_hapus">Tanggal untuk Menghapus Data:</label>
                     <input type="date" class="form-control" id="tanggal_hapus" name="tanggal_hapus" required>
                     <p>Apakah Anda yakin ingin menghapus semua data absensi untuk tanggal tersebut?</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                     <button type="submit" class="btn btn-danger" name="hapus">Hapus</button>
                 </div>
             </form>
@@ -180,7 +182,5 @@ if ($result_pegawai && $result_pegawai->num_rows > 0) {
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

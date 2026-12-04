@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+csrf_verify_request();
 // Include file koneksi database
 include_once '../../../assets/config.php';
 
@@ -13,10 +15,10 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
     $ok = $stmt->execute();
     $stmt->close();
 
-    header("Location: pengelolaan.php?status=" . ($ok ? "success" : "error"));
+    header("Location: laporan.php?status=" . ($ok ? "success" : "error"));
 } else {
-    // Jika tidak ada ID yang diterima, redirect kembali ke halaman pengelolaan laporan dengan pesan error
-    header("Location: pengelolaan.php?status=error");
+    // Jika tidak ada ID yang diterima, redirect kembali ke halaman laporan dengan pesan error
+    header("Location: laporan.php?status=error");
 }
 
 // Tutup koneksi database

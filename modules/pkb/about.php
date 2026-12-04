@@ -8,7 +8,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>About Us<br></h1>
-                        <p class="mb-0">UPT PKB Gresik adalah unit pelaksana teknis di bawah naungan Dinas Perhubungan Kabupaten Gresik yang bertugas menyelenggarakan pengujian kendaraan bermotor. Kami berkomitmen untuk memberikan pelayanan pengujian kendaraan bermotor yang profesional, berkualitas, dan akuntabel.</p>
+                        <p class="mb-0">UPT PKB Fakfak adalah unit pelaksana teknis di bawah naungan Dinas Perhubungan Kabupaten Fakfak yang bertugas menyelenggarakan pengujian kendaraan bermotor. Kami berkomitmen untuk memberikan pelayanan pengujian kendaraan bermotor yang profesional, berkualitas, dan akuntabel.</p>
                     </div>
                 </div>
             </div>
@@ -35,13 +35,13 @@
                 </div>
 
                 <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
-                    <h3>Pengujian Kendaraan Bermotor Gresik</h3>
+                    <h3>Pengujian Kendaraan Bermotor Fakfak</h3>
                     <p class="fst-italic">
                     Melayani Pengujian Kendaraan Bermotor dengan Profesional dan Berkualitas.
                     </p>
                     <ul>
                         <li><i class="bi bi-check-circle"></i> <span>Kami juga menyediakan layanan online untuk memudahkan masyarakat dalam mengurus pengujian kendaraan bermotor. Anda dapat melakukan pendaftaran online, mengecek status pengujian, dan membayar biaya pengujian melalui website kami.</span></li>
-                        <li><i class="bi bi-check-circle"></i> <span>UPT PKB Gresik selalu berusaha untuk meningkatkan kualitas pelayanan dan memberikan kemudahan bagi masyarakat. Kami berkomitmen untuk menjadi mitra terpercaya bagi masyarakat dalam menjaga keselamatan di jalan raya.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>UPT PKB Fakfak selalu berusaha untuk meningkatkan kualitas pelayanan dan memberikan kemudahan bagi masyarakat. Kami berkomitmen untuk menjadi mitra terpercaya bagi masyarakat dalam menjaga keselamatan di jalan raya.</span></li>
                         <li><i class="bi bi-check-circle"></i> <span>Mari bersama-sama kita ciptakan budaya tertib berlalu lintas dengan memastikan kendaraan kita selalu dalam kondisi yang prima.</span></li>
                     </ul>
                 </div>

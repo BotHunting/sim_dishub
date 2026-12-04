@@ -27,7 +27,7 @@ if ($_GET['aksi'] == 'kembalikan') {
     // Tampilkan notifikasi konfirmasi
     echo "<script>
             if (confirm('Apakah Anda yakin ingin melakukan pengembalian?')) {
-                window.location.href = 'proses_kembalikan.php?id=$id_pinjaman';
+                window.location.href = 'proses_kembalikan.php?id=$id_pinjaman&csrf_token=" . csrf_token() . "';
             } else {
                 window.location.href = 'peminjaman.php';
             }

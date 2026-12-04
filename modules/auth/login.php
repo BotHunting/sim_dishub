@@ -1,10 +1,16 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once '../../core/Csrf.php';
+
+// Ambil parameter redirect yang aman (hanya path relatif internal)
+$redirect_to = $_REQUEST['redirect'] ?? '';
+if (!preg_match('#^(\.\./)?[a-zA-Z0-9_./-]+\.php$#', $redirect_to)) {
+    $redirect_to = '';
+}
 
 // Cek apakah admin sudah login, jika sudah redirect ke halaman dashboard
 if (isset($_SESSION["logged_in"]) && $_SESSION["logged_in"] === true) {
-  header("Location: ../dashboard/dashboard.php");
+  header("Location: " . ($redirect_to !== '' ? $redirect_to : "../dashboard/index.php"));
   exit;
 }
 
@@ -39,7 +45,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   // Periksa apakah tidak ada error sebelum melanjutkan proses login
   if (empty($username_err) && empty($password_err)) {
     // Query SQL untuk memeriksa keberadaan admin di database
-    $sql = "SELECT nip, username, password FROM admin WHERE username = ?";
+    $sql = "SELECT nip, username, password, rules FROM admin WHERE username = ?";
 
     if ($stmt = $koneksi->prepare($sql)) {
       // Bind variabel ke prepared statement sebagai parameter
@@ -51,19 +57,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
       // Mencoba mengeksekusi statement
       if ($stmt->execute()) {
         // Bind result variables
-        $stmt->bind_result($nip, $db_username, $hashed_password);
+        $stmt->bind_result($nip, $db_username, $hashed_password, $rules);
         if ($stmt->fetch()) {
           // Memeriksa apakah password cocok
           if (password_verify($password, $hashed_password)) {
             // Mulai session baru
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
             // Menyimpan data di session variables
             $_SESSION["logged_in"] = true;
             $_SESSION["username"] = $username;
+            $_SESSION["rules"] = $rules;
 
-            // Redirect ke halaman dashboard
-            header("Location: ../../index.php");
+            // Redirect ke halaman tujuan (default: dashboard utama)
+            header("Location: " . ($redirect_to !== '' ? $redirect_to : "../../index.php"));
             exit();
           } else {
             // Tampilkan pesan error jika password tidak valid
@@ -185,6 +192,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <h1>Login</h1>
     <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
       <?php echo csrf_field(); ?>
+      <?php if ($redirect_to !== ''): ?>
+        <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($redirect_to); ?>">
+      <?php endif; ?>
       <div class="form-group <?php echo (!empty($username_err)) ? 'has-error' : ''; ?>">
         <label>Username</label>
         <input type="text" name="username" value="<?php echo $username; ?>">

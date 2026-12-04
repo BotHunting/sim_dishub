@@ -9,7 +9,7 @@ sim_require_login('login.php');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cetak Laporan Pendapatan Terminal</title>
-    <link rel="icon" href="images/logo.png" type="image/png">
+    <link rel="icon" href="assets/img/logo.png" type="image/png">
     <style>
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
@@ -150,7 +150,7 @@ sim_require_login('login.php');
             ];
             ?>
             <h3>Petugas: <?php echo isset($petugas_data['nama']) ? $petugas_data['nama'] : 'Belum dipilih'; ?></h3>
-            <h3>Bulan: <?php echo $nama_bulan[$bulan] . " " . $tahun; ?></h3>
+            <h3>Bulan: <?php echo e($nama_bulan[$bulan]) . " " . $tahun; ?></h3>
         </header>
         <?php
         $asal_terminal = isset($_GET['asal_terminal']) ? trim($_GET['asal_terminal']) : '';

@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 include_once '../../../assets/config.php'; // This file includes config.php, so no direct change here.
 $id = $nomor_surat = $tanggal = $pengirim = $penerima = $subjek = $isi = $status = $file_upload = "";
 $error = "";
@@ -14,9 +16,9 @@ if (isset($_POST['id']) && !empty(trim($_POST['id']))) {
             $result = $stmt->get_result();
             if ($result->num_rows == 1) {
                 $row = $result->fetch_assoc();
-                $file_upload = $row['file_upload'];
+                $file_upload = $row['file_google_drive'];
             } else {
-                header("location: error.php");
+                header("Location: surat_menyurat.php");
                 exit();
             }
         } else {
@@ -35,6 +37,9 @@ if (isset($_POST['id']) && !empty(trim($_POST['id']))) {
             }
         }
         $targetDir = "lib/surat/";
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
         $fileName = basename($_FILES["file_upload"]["name"]);
         $fileExt = pathinfo($fileName, PATHINFO_EXTENSION);
         $fileName = str_replace("." . $fileExt, "", $fileName) . "_ACC." . $fileExt;
@@ -47,8 +52,8 @@ if (isset($_POST['id']) && !empty(trim($_POST['id']))) {
         } elseif (!move_uploaded_file($_FILES["file_upload"]["tmp_name"], $targetFilePath)) {
             $error = "Terjadi kesalahan saat mengupload file.";
         } else {
-            // Update nama file_upload dalam tabel dengan nama baru
-            $query = "UPDATE suratmenyurat SET file_upload=? WHERE id=?";
+            // Update nama file dalam tabel dengan nama baru
+            $query = "UPDATE suratmenyurat SET file_google_drive=? WHERE id=?";
             if ($stmt = $koneksi->prepare($query)) {
                 $stmt->bind_param("si", $param_file_upload, $param_id);
                 $param_file_upload = $fileName;
@@ -83,6 +88,6 @@ if (isset($_POST['id']) && !empty(trim($_POST['id']))) {
     header("Location: surat_menyurat.php");
     exit();
 } else {
-    header("location: error.php");
+    header("Location: surat_menyurat.php");
     exit();
 }

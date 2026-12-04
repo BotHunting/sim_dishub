@@ -2,7 +2,7 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 // Mulai sesi
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Sertakan file koneksi ke database
 require_once '../../../assets/config.php';
@@ -68,7 +68,7 @@ if ($result_bidang && $result_bidang->num_rows > 0) {
                             <td><?php echo htmlspecialchars($bidang['jumlah_jabatan']); ?></td>
                             <td>
                                 <a href="edit_bidang.php?id=<?php echo htmlspecialchars($bidang['bidang_id']); ?>" class="btn btn-warning btn-sm">Edit</a>
-                                <a href="hapus_bidang.php?id=<?php echo htmlspecialchars($bidang['bidang_id']); ?>" class="btn btn-danger btn-sm">Hapus</a>
+                                <a href="hapus_bidang.php?csrf_token=<?php echo csrf_token(); ?>&id=<?php echo htmlspecialchars($bidang['bidang_id']); ?>" class="btn btn-danger btn-sm">Hapus</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -84,7 +84,5 @@ if ($result_bidang && $result_bidang->num_rows > 0) {
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

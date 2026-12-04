@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 include_once '../../../assets/config.php';
 $id = $tanggal = $pengirim = $penerima = $judul = $isi = $file_google_drive = $status = "";
 $error = "";
@@ -33,7 +35,7 @@ if (isset($_GET['id']) && !empty(trim($_GET['id']))) {
                 $file_google_drive = $row['file_google_drive'];  // Diperbarui
                 $status = $row['status'];
             } else {
-                header("location: error.php");
+                header("Location: disposisi.php");
                 exit();
             }
         } else {
@@ -79,13 +81,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
         }
     }
-    $stmt->close();
+    if (isset($stmt)) { $stmt->close(); }
 }
 ?>
 <?php include_once 'header.php'; ?>
 <div class="container mt-5">
     <h2>Edit Disposisi</h2>
-    <form method="post">
+    <form method="post"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="tanggal">Tanggal</label>
             <input type="date" class="form-control" id="tanggal" name="tanggal" value="<?php echo $tanggal; ?>" required>
@@ -141,7 +143,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

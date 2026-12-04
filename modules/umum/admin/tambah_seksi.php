@@ -1,8 +1,10 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 // Mulai sesi
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 // Sertakan file koneksi ke database (koneksi.php akan diperbarui untuk menunjuk ke config.php yang baru)
 require_once '../../../assets/config.php'; 
 
@@ -53,7 +55,7 @@ if ($result_bidang && $result_bidang->num_rows > 0) {
 <?php include_once 'header.php'; ?>
 <div class="container mt-5">
     <h1>Tambah Seksi</h1>
-    <form action="" method="post">
+    <form action="" method="post"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="bidang">Bidang:</label>
             <select class="form-control" id="bidang" name="bidang" required>
@@ -79,7 +81,5 @@ if ($result_bidang && $result_bidang->num_rows > 0) {
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

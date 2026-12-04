@@ -24,46 +24,13 @@ if (isset($_GET['sort']) && in_array($_GET['sort'], $allowedSort, true)) {
     }
 }
 ?>
-
-<!DOCTYPE html>
-<html lang="id">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin - SDM</title>
-    <link rel="icon" href="img/logo.png" type="image/png">
-    <link rel="stylesheet" href="../css/bootstrap.min.css">
-    <style>
-        body {
-            background: #f8f9fa;
-        }
-
-        .card {
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        }
-
-        .btn-group .btn {
-            min-width: 180px;
-        }
-
-        .chart-container {
-            position: relative;
-            height: 350px;
-            margin-bottom: 30px;
-        }
-
-        .table th,
-        .table td {
-            vertical-align: middle;
-        }
-    </style>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-
-<body>
-    <?php include_once 'header.php'; ?>
-    <div class="container py-5">
+<?php include_once 'header.php'; ?>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .chart-container { position: relative; height: 350px; margin-bottom: 30px; }
+    .table th, .table td { vertical-align: middle; }
+</style>
+<div class="container-fluid py-4">
         <div class="row justify-content-center">
             <div class="col-lg-10">
                 <div class="card mb-4">
@@ -94,7 +61,7 @@ if (isset($_GET['sort']) && in_array($_GET['sort'], $allowedSort, true)) {
                                     ?>
                                             <tr>
                                                 <td><?php echo $i++; ?></td>
-                                                <td><?php echo $key; ?></td>
+                                                <td><?php echo e($key); ?></td>
                                                 <td><?php echo $value; ?></td>
                                             </tr>
                                     <?php endforeach;
@@ -145,9 +112,4 @@ if (isset($_GET['sort']) && in_array($_GET['sort'], $allowedSort, true)) {
             }
         });
     </script>
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<?php include_once 'footer.php'; ?>

@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once 'header.php'; ?>
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
+sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
 <main class="main">
     <!-- Page Title -->
     <div class="page-title" data-aos="fade">
@@ -48,7 +50,7 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
                         </div>
                         <div class="modal-body">
                             <!-- Form untuk memilih parkir -->
-                            <form action="info_parkir.php" method="post">
+                            <form action="info_parkir.php" method="post"><?php echo csrf_field(); ?>
                                 <div class="mb-3">
                                     <label for="parkir" class="form-label">Pilih Parkir:</label>
                                     <select class="form-select" id="parkir" name="parkir">
@@ -117,25 +119,4 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
     </section><!-- /Starter Section Section -->
 </main>
 
-<?php include_once 'footer.php'; ?>
-<script>
-    // Function untuk mengambil data kendaraan masuk dari server menggunakan AJAX
-    function fetchData() {
-        var terminal = document.getElementById('terminal').value;
-        var xhttp = new XMLHttpRequest();
-        xhttp.onreadystatechange = function() {
-            if (this.readyState == 4 && this.status == 200) {
-                document.getElementById("kendaraanMasukTable").innerHTML = this.responseText;
-            }
-        };
-        xhttp.open("POST", "fetch_kendaraan_masuk.php", true);
-        xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
-        xhttp.send("terminal=" + terminal);
-    }
-
-    // Mengirim form memilih terminal menggunakan AJAX saat form disubmit
-    document.getElementById('terminalForm').addEventListener('submit', function(event) {
-        event.preventDefault();
-        fetchData();
-    });
-</script>
+<?php include_once '../../views/layouts/admin_footer.php'; ?>

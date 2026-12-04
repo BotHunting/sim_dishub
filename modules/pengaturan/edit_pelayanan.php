@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 include_once '../../assets/config.php';
 
 // Memeriksa apakah parameter id telah diberikan
@@ -62,11 +64,11 @@ if (isset($_GET['id']) && ctype_digit($_GET['id'])) {
     echo "Parameter id tidak ditemukan.";
 }
 ?>
-<?php include("../../views/layouts/header.php"); ?>
+<?php include("../../views/layouts/admin_header.php"); ?>
 <main class="main">
     <div class="container mt-5">
         <h2>Edit Pelayanan</h2>
-        <form action="" method="POST" enctype="multipart/form-data">
+        <form action="" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
             <label for="nama">Nama:</label><br>
             <input type="text" id="nama" class="form-control" name="nama" value="<?php echo $nama; ?>" required><br><br>
 
@@ -86,4 +88,4 @@ if (isset($_GET['id']) && ctype_digit($_GET['id'])) {
         </form>
     </div>
 </main>
-<?php include("../../views/layouts/footer.php"); ?>
+<?php include("../../views/layouts/admin_footer.php"); ?>

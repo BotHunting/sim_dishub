@@ -1,9 +1,7 @@
 <?php
+require_once __DIR__ . '/_init.php';
 // Sertakan file konfigurasi utama dan mulai sesi
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-require_once __DIR__ . '/../../assets/config.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
 // Cek apakah pengguna login
 if (!isset($_SESSION['username'])) {

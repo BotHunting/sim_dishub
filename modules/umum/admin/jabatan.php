@@ -1,7 +1,7 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once '../../../assets/config.php';
 $query_bidang = "SELECT * FROM bidang";
 $stmt_bidang = $koneksi->prepare($query_bidang);
@@ -78,18 +78,19 @@ if ($result_bidang && $result_bidang->num_rows > 0) {
                                                 <td><?php echo htmlspecialchars($jabatan['nama_jabatan']); ?></td>
                                                 <td>
                                                     <?php if (!empty($jabatan['anjab'])) : ?>
-                                                        <a href="<?php echo htmlspecialchars($jabatan['anjab']); ?>" target="_blank" class="btn btn-info btn-sm"><i class="fas fa-file-alt"></i> View</a>
+                                                        <?php $anjab_href = (strpos($jabatan['anjab'], 'http') === 0) ? $jabatan['anjab'] : '../view_file.php?file=' . urlencode(basename($jabatan['anjab'])); ?>
+                                                        <a href="<?php echo e($anjab_href); ?>" target="_blank" class="btn btn-info btn-sm"><i class="fas fa-file-alt"></i> View</a>
                                                     <?php else : ?>
                                                         <span class="text-muted">File Belum Upload</span>
                                                     <?php endif; ?>
                                                 </td>
                                                 <td>
-                                                    <span class="badge badge-jumlah"><?php echo $jabatan['jumlah_pegawai']; ?></span>
+                                                    <span class="badge badge-jumlah"><?php echo e($jabatan['jumlah_pegawai']); ?></span>
                                                 </td>
                                                 <?php if ($rules !== 'Staff') : ?>
                                                     <td>
-                                                        <a href="edit_jabatan.php?id=<?php echo $jabatan['id']; ?>" class="btn btn-warning btn-sm me-1"><i class="fas fa-edit"></i> Edit</a>
-                                                        <a href="hapus_jabatan.php?id=<?php echo $jabatan['id']; ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus data ini?')"><i class="fas fa-trash"></i> Hapus</a>
+                                                        <a href="edit_jabatan.php?id=<?php echo e($jabatan['id']); ?>" class="btn btn-warning btn-sm me-1"><i class="fas fa-edit"></i> Edit</a>
+                                                        <a href="hapus_jabatan.php?csrf_token=<?php echo csrf_token(); ?>&id=<?php echo e($jabatan['id']); ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus data ini?')"><i class="fas fa-trash"></i> Hapus</a>
                                                     </td>
                                                 <?php endif; ?>
                                             </tr>
@@ -138,6 +139,5 @@ if ($result_bidang && $result_bidang->num_rows > 0) {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/js/all.min.js"></script>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

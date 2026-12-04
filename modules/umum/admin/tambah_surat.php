@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 require_once '../../../assets/config.php';
 // Inisialisasi variabel dengan nilai default
 $nomor_surat = $tanggal = $pengirim = $penerima = $subjek = $isi = $file_google_drive = "";  // Tambahkan inisialisasi variabel $file_google_drive
@@ -35,25 +37,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $error = "Semua kolom harus diisi";
     } else {
         // Insert data ke database
-        $sql = "INSERT INTO suratmenyurat (nomor_surat, tanggal, pengirim, penerima, subjek, isi, status, file_google_drive) 
-                VALUES ('$nomor_surat', '$tanggal', '$pengirim', '$penerima', '$subjek', '$isi', '$status', '$file_google_drive')";
-        if (mysqli_query($koneksi, $sql)) {
-            // Jika berhasil, redirect ke halaman surat_menyurat.php
-            header("Location: surat_menyurat.php");
-            exit;
-        } else {
-            $error = "Terjadi kesalahan saat menambahkan data: " . mysqli_error($koneksi);
+        $stmt = $koneksi->prepare("INSERT INTO suratmenyurat (nomor_surat, tanggal, pengirim, penerima, subjek, isi, status, file_google_drive) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        if ($stmt) {
+            $stmt->bind_param("ssssssss", $nomor_surat, $tanggal, $pengirim, $penerima, $subjek, $isi, $status, $file_google_drive);
+            if ($stmt->execute()) {
+                $stmt->close();
+                header("Location: surat_menyurat.php");
+                exit;
+            }
+            $stmt->close();
         }
+        $error = "Terjadi kesalahan saat menambahkan data.";
     }
 }
 ?>
 <?php include_once 'header.php'; ?>
 <div class="container mt-5">
     <h2>Tambah Surat</h2>
-    <form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" enctype="multipart/form-data">
+    <form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" enctype="multipart/form-data"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="nomor_surat">Nomor Surat</label>
-            <input type="text" class="form-control" id="nomor_surat" name="nomor_surat" value="<?php echo $nomor_surat; ?>" required>
+            <input type="text" class="form-control" id="nomor_surat" name="nomor_surat" value="<?php echo e($nomor_surat); ?>" required>
         </div>
         <div class="form-group">
             <label for="tanggal">Tanggal</label>
@@ -67,19 +71,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
         <div class="form-group">
             <label for="penerima">Ditujukan Ke</label>
-            <input type="text" class="form-control" id="penerima" name="penerima" value="<?php echo $penerima; ?>" required>
+            <input type="text" class="form-control" id="penerima" name="penerima" value="<?php echo e($penerima); ?>" required>
         </div>
         <div class="form-group">
             <label for="subjek">Subjek</label>
-            <input type="text" class="form-control" id="subjek" name="subjek" value="<?php echo $subjek; ?>" required>
+            <input type="text" class="form-control" id="subjek" name="subjek" value="<?php echo e($subjek); ?>" required>
         </div>
         <div class="form-group">
             <label for="isi">Isi Surat</label>
-            <textarea class="form-control" id="isi" name="isi" rows="5" required><?php echo $isi; ?></textarea>
+            <textarea class="form-control" id="isi" name="isi" rows="5" required><?php echo e($isi); ?></textarea>
         </div>
         <div class="form-group">
             <label for="file_google_drive">Link Google Drive (File Surat)</label>
-            <input type="url" class="form-control" id="file_google_drive" name="file_google_drive" value="<?php echo $file_google_drive; ?>" placeholder="Masukkan link Google Drive" required>
+            <input type="url" class="form-control" id="file_google_drive" name="file_google_drive" value="<?php echo e($file_google_drive); ?>" placeholder="Masukkan link Google Drive" required>
         </div>
         <button type="submit" class="btn btn-primary">Simpan</button>
         <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
@@ -91,6 +95,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

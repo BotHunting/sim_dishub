@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 include_once '../../../assets/config.php'; // Update to use config.php
 $id = $nomor_surat = $tanggal = $pengirim = $penerima = $subjek = $isi = $status = $file_google_drive = "";
 $error = "";
@@ -34,7 +36,7 @@ if (isset($_GET['id']) && !empty(trim($_GET['id']))) {
                 $status = $row['status'];
                 $file_google_drive = $row['file_google_drive']; // Mengambil URL file dari Google Drive
             } else {
-                header("location: error.php");
+                header("Location: surat_menyurat.php");
                 exit();
             }
         } else {
@@ -71,13 +73,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             echo "Oops! Terjadi kesalahan. Silakan coba lagi nanti.";
         }
     }
-    $stmt->close();
+    if (isset($stmt)) { $stmt->close(); }
 }
 ?>
 <?php include_once 'header.php'; ?>
 <div class="container mt-5">
     <h2>Edit Surat</h2>
-    <form method="post">
+    <form method="post"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="nomor_surat">Nomor Surat</label>
             <input type="text" class="form-control" id="nomor_surat" name="nomor_surat" value="<?php echo $nomor_surat; ?>" required>
@@ -131,7 +133,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

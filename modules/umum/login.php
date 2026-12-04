@@ -1,11 +1,13 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once __DIR__ . '/../../assets/config.php';
 if (isset($_SESSION["logged_in"]) && $_SESSION["logged_in"] === true) {
     header("Location: index.php");
     exit;
 }
 include_once 'koneksi.php';
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 $username = $password = "";
 $username_err = $password_err = "";
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -30,7 +32,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     $stmt->bind_result($id, $username, $stored_password, $rules);
                     if ($stmt->fetch()) {
                         if ($password == $stored_password) {
-                            session_start();
+                            if (session_status() === PHP_SESSION_NONE) { session_start(); } 
                             $_SESSION["logged_in"] = true;
                             $_SESSION["username"] = $username;
                             $_SESSION["rules"] = $rules;
@@ -58,11 +60,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
-    <link rel="icon" href="img/logo.png" type="image/png">
+    <link rel="icon" href="assets/img/logo.png" type="image/png">
     <link rel="stylesheet" href="css/style.css">
     <style>
         body {
-            background-image: url('img/login.jpg');
+            background-image: url('assets/img/login.jpg');
             background-size: cover;
             background-position: center;
             overflow-x: auto;
@@ -132,10 +134,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <body>
     <div class="container">
         <div class="logo">
-            <img src="img/logo.png" alt="Logo">
+            <img src="assets/img/logo.png" alt="Logo">
         </div>
         <h1>Login</h1>
-        <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+        <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
             <div class="form-group <?php echo (!empty($username_err)) ? 'has-error' : ''; ?>">
                 <label>Username</label>
                 <input type="text" name="username" value="<?php echo $username; ?>">

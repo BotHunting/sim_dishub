@@ -1,5 +1,5 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Inisialisasi variabel $logout_button
 $logout_button = '';
@@ -64,18 +64,18 @@ if (isset($_SESSION['username'])) {
                 ?>
                         <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="zoom-in" data-aos-delay="100">
                             <div class="course-item">
-                                <img src="../../assets/img/pelayanan/<?php echo $row['gambar']; ?>" class="img-fluid" alt="">
+                                <img src="../../assets/img/pelayanan/<?php echo e($row['gambar']); ?>" class="img-fluid" alt="">
                                 <div class="course-content">
                                     <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <p class="category"><?php echo $row['sebutan']; ?></p>
+                                        <p class="category"><?php echo e($row['sebutan']); ?></p>
                                         <p class="price">Rp <?php echo number_format($row['harga'], 0, ',', '.'); ?></p>
                                     </div>
-                                    <h3><a href="#"><?php echo $row['nama']; ?></a></h3>
-                                    <p class="description"><?php echo $row['keterangan']; ?></p>
+                                    <h3><a href="#"><?php echo e($row['nama']); ?></a></h3>
+                                    <p class="description"><?php echo e($row['keterangan']); ?></p>
                                     <div class="trainer d-flex justify-content-between align-items-center">
                                         <div class="trainer-profile d-flex align-items-center">
-                                            <img src="../../assets/img/trainers/<?php echo $row['foto']; ?>" class="img-fluid" alt="">
-                                            <a href="#" target="_blank" class="trainer-link"><?php echo $row['pejabat']; ?></a>
+                                            <img src="../../assets/img/trainers/<?php echo e($row['foto']); ?>" class="img-fluid" alt="">
+                                            <a href="#" target="_blank" class="trainer-link"><?php echo e($row['pejabat']); ?></a>
                                         </div>
                                     </div>
                                 </div>

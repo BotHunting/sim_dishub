@@ -5,7 +5,11 @@ sim_require_login('../login.php');
 include_once '../../../assets/config.php';
 
 // Tangkap ID laporan yang akan diedit
-$id = $_GET['id'];
+$id = $_GET['id'] ?? '';
+if ($id === '' || !ctype_digit((string) $id)) {
+    echo "ID laporan tidak valid";
+    exit;
+}
 
 // Menggunakan prepared statement untuk menghindari SQL Injection
 $stmt = $koneksi->prepare("SELECT * FROM laporan WHERE id = ?");
@@ -20,7 +24,7 @@ if ($result->num_rows > 0) {
     <?php include_once 'header.php'; ?>
     <div class="container mt-5">
         <h1 class="mt-4">Edit Laporan</h1>
-        <form action="proses_edit_laporan.php" method="post">
+        <form action="proses_edit_laporan.php" method="post"><?php echo csrf_field(); ?>
             <input type="hidden" name="id" value="<?php echo htmlspecialchars($row['id']); ?>">
             <div class="mb-3">
                 <label for="tanggal" class="form-label">Tanggal</label>
@@ -73,6 +77,5 @@ if ($result->num_rows > 0) {
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

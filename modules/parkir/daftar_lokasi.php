@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('login.php');
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 // Sertakan file koneksi.php untuk terhubung ke database
 require_once('../../assets/config.php');
 // Inisialisasi variabel error
@@ -60,7 +62,7 @@ $result_parkir = $koneksi->query($sql_parkir);
 // Tutup koneksi database
 $koneksi->close();
 ?>
-<?php include("header.php"); ?> <header>
+<?php include '../../views/layouts/admin_header.php'; ?> <header>
       <!-- Page Title -->
   <div class="page-title" data-aos="fade">
     <div class="heading">
@@ -98,7 +100,7 @@ $koneksi->close();
             <?php echo $message; ?>
         </div>
     <?php endif; ?>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="POST">
+    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="POST"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="lokasi">Lokasi:</label>
             <input type="text" name="lokasi" id="lokasi" value="<?php echo isset($lokasi) ? $lokasi : ''; ?>">
@@ -132,13 +134,13 @@ $koneksi->close();
         <?php while ($row = $result_parkir->fetch_assoc()) : ?>
             <tr>
                 <td><?php echo $no++; ?></td>
-                <td><?php echo $row['lokasi']; ?></td>
+                <td><?php echo e($row['lokasi']); ?></td>
                 <td>
-                    <a href="edit_lokasi.php?id=<?php echo $row['id']; ?>">Edit</a> | <!-- Tautan untuk edit -->
-                    <a href="hapus_lokasi.php?id=<?php echo $row['id']; ?>">Hapus</a> <!-- Tautan untuk hapus -->
+                    <a href="edit_lokasi.php?id=<?php echo e($row['id']); ?>">Edit</a> | <!-- Tautan untuk edit -->
+                    <a href="hapus_lokasi.php?csrf_token=<?php echo csrf_token(); ?>&id=<?php echo e($row['id']); ?>">Hapus</a> <!-- Tautan untuk hapus -->
                 </td>
             </tr>
         <?php endwhile; ?>
     </table>
 </div>
-<?php include("footer.php"); ?>
+<?php include '../../views/layouts/admin_footer.php'; ?>

@@ -1,6 +1,6 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php'); include("header.php"); ?>
+sim_require_login('login.php'); include '../../views/layouts/admin_header.php'; ?>
 <header class="text-center">
     <h1>Daftar Kendaraan</h1>
 </header>
@@ -41,4 +41,4 @@ sim_require_login('login.php'); include("header.php"); ?>
         </table>
     </div>
 </div>
-<?php include("footer.php"); ?>
+<?php include '../../views/layouts/admin_footer.php'; ?>

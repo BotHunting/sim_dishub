@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once 'header.php'; ?>
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
+sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
 <main class="main">
     <!-- Page Title -->
     <div class="page-title" data-aos="fade">
@@ -48,7 +50,7 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
                         </div>
                         <div class="modal-body">
                             <!-- Form untuk memilih terminal -->
-                            <form action="info_terminal.php" method="post">
+                            <form action="info_terminal.php" method="post"><?php echo csrf_field(); ?>
                                 <div class="mb-3">
                                     <label for="terminal" class="form-label">Pilih Terminal:</label>
                                     <select class="form-select" id="terminal" name="terminal">
@@ -117,7 +119,7 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
     </section><!-- /Starter Section Section -->
 </main>
 
-<?php include_once 'footer.php'; ?>
+<?php include_once '../../views/layouts/admin_footer.php'; ?>
 <script>
     // Function untuk mengambil data kendaraan masuk dari server menggunakan AJAX
     function fetchData() {

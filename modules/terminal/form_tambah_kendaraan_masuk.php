@@ -1,10 +1,11 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once 'header.php'; ?>
+require_once '../../core/Csrf.php';
+sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
     <div class="container">
         <h1 class="mt-5">Tambah Kendaraan Masuk</h1>
         <div class="form-container">
-            <form action="proses_tambah_kendaraan_masuk.php" method="post" class="mt-3">
+            <form action="proses_tambah_kendaraan_masuk.php" method="post" class="mt-3"><?php echo csrf_field(); ?>
                 <div class="mb-3">
                     <label for="nomor_kendaraan" class="form-label">Nomor Kendaraan:</label>
                     <input type="text" id="nomor_kendaraan" name="nomor_kendaraan" class="form-control" required>
@@ -46,7 +47,7 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
             </form>
         </div>
     </div>
-    <?php include_once 'footer.php'; ?>
+    <?php include_once '../../views/layouts/admin_footer.php'; ?>
     <script>
         // Fungsi untuk mendapatkan waktu lokal dari komputer pengguna
         function getCurrentLocalTime() {

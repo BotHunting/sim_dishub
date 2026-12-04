@@ -1,6 +1,7 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once 'header.php'; ?>
+require_once '../../core/Csrf.php';
+sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
 <main class="main">
 
     <!-- Page Title -->
@@ -27,7 +28,7 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
 
     <div class="container mt-5">
         <h1>Tambah Petugas</h1>
-        <form action="proses_tambah_petugas.php" method="post" enctype="multipart/form-data" id="petugasForm">
+        <form action="proses_tambah_petugas.php" method="post" enctype="multipart/form-data" id="petugasForm"><?php echo csrf_field(); ?>
             <div class="mb-3">
                 <label for="pegawai" class="form-label">Pilih Pegawai:</label>
                 <select class="form-select" id="pegawai" name="pegawai" required>
@@ -113,7 +114,7 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
                             echo "<span class=''>" . $row['jabatan'] . "</span>";
                             echo "<p>" . $row['jadwal_kerja'] . "</p>";
                             echo "<p>" . $row['telepon'] . "</p>";
-                            echo "<td><a href='edit_petugas.php?id=" . $row['id'] . "' class='btn btn-primary'>Edit</a> | <a href='hapus_petugas.php?id=" . $row['id'] . "' onclick='return confirm(\"Apakah Anda yakin ingin menghapus petugas ini?\")' class='btn btn-danger'>Hapus</a></td>";
+                            echo "<td><a href='edit_petugas.php?id=" . $row['id'] . "' class='btn btn-primary'>Edit</a> | <a href='hapus_petugas.php?csrf_token=" . csrf_token() . "&id=" . $row['id'] . "' onclick='return confirm(\"Apakah Anda yakin ingin menghapus petugas ini?\")' class='btn btn-danger'>Hapus</a></td>";
                             echo "</div>";
                             echo "</div><!-- End Team Member -->";
                         }
@@ -147,4 +148,4 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
         });
     });
 </script>
-<?php include_once 'footer.php'; ?>
+<?php include_once '../../views/layouts/admin_footer.php'; ?>

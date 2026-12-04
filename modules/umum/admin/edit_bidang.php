@@ -1,8 +1,10 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 // Mulai sesi
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Sertakan file koneksi ke database
 require_once '../../../assets/config.php';
@@ -11,13 +13,15 @@ require_once '../../../assets/config.php';
 $error = '';
 
 // Periksa apakah parameter id bidang telah diterima dari URL
-if (isset($_GET['id'])) {
-    // Gunakan fungsi mysqli_real_escape_string untuk menghindari SQL Injection
-    $id_bidang = mysqli_real_escape_string($koneksi, $_GET['id']);
+if (isset($_GET['id']) && ctype_digit((string) $_GET['id'])) {
+    $id_bidang = (int) $_GET['id'];
 
     // Query untuk mengambil data bidang berdasarkan ID
-    $query = "SELECT * FROM bidang WHERE id = '$id_bidang'";
-    $result = $koneksi->query($query);
+    $stmt = $koneksi->prepare("SELECT * FROM bidang WHERE id = ?");
+    $stmt->bind_param("i", $id_bidang);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $stmt->close();
 
     // Periksa apakah query berhasil dijalankan
     if ($result && $result->num_rows > 0) {
@@ -44,10 +48,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $error = "Nama bidang harus diisi";
     } else {
         // Query untuk memperbarui nama bidang
-        $query_update = "UPDATE bidang SET nama_bidang = '$nama_bidang_baru' WHERE id = '$id_bidang'";
+        $stmt_update = $koneksi->prepare("UPDATE bidang SET nama_bidang = ? WHERE id = ?");
+        $nama_bidang_baru = $_POST['nama_bidang'];
+        $stmt_update->bind_param("si", $nama_bidang_baru, $id_bidang);
 
         // Jalankan query
-        if ($koneksi->query($query_update) === TRUE) {
+        if ($stmt_update->execute()) {
+            $stmt_update->close();
             // Redirect ke halaman daftar bidang setelah berhasil mengupdate data bidang
             header("Location: jabatan.php");
             exit;
@@ -61,7 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <div class="container mt-5">
     <h1>Edit Bidang</h1>
     <!-- Form untuk mengedit bidang -->
-    <form action="" method="post">
+    <form action="" method="post"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="nama_bidang">Nama Bidang:</label>
             <input type="text" class="form-control" id="nama_bidang" name="nama_bidang" value="<?php echo htmlspecialchars($bidang['nama_bidang']); ?>" required>
@@ -78,7 +85,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

@@ -17,7 +17,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if ($result->num_rows == 1) {
             // Ambil hasil query dan kirimkan jabatan sebagai respons
             $row = $result->fetch_assoc();
-            echo $row['jabatan'];
+            echo e($row['jabatan']);
         } else {
             // Jika tidak ada data yang cocok, kirimkan pesan error
             echo "Jabatan tidak ditemukan untuk pegawai ini.";

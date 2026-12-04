@@ -65,8 +65,8 @@ $videos = $stmt->get_result();
                                         <h3 class="m-0"><a href="#"><?= htmlspecialchars($video['lokasi']) ?></a></h3>
                                         <?php if ($logged_in): ?>
                                             <div>
-                                                <a href="edit_video.php?id=<?= $video['id'] ?>" class="btn btn-warning btn-sm">Edit</a>
-                                                <a href="live.php?hapus=<?= $video['id'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus video ini?')">Hapus</a>
+                                                <a href="edit_video.php?id=<?= e($video['id']) ?>" class="btn btn-warning btn-sm">Edit</a>
+                                                <a href="live.php?hapus=<?= e($video['id']) ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus video ini?')">Hapus</a>
                                             </div>
                                         <?php endif; ?>
                                     </div>

@@ -1,4 +1,6 @@
 <?php
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
 // Check if form is submitted
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

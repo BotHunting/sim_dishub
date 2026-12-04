@@ -1,7 +1,9 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
-session_start();
+require_once '../../../core/Csrf.php';
+csrf_verify_request();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once '../../../assets/config.php';
 
 // Periksa apakah parameter id pegawai telah diterima melalui URL
@@ -26,12 +28,12 @@ if (isset($_GET['id'])) {
         $pegawai = $result->fetch_assoc();
     } else {
         // Redirect ke halaman daftar pegawai jika data tidak ditemukan
-        header("Location: daftar_pegawai.php");
+        header("Location: pegawai.php");
         exit;
     }
 } else {
     // Redirect ke halaman daftar pegawai jika parameter tidak tersedia
-    header("Location: daftar_pegawai.php");
+    header("Location: pegawai.php");
     exit;
 }
 
@@ -59,10 +61,10 @@ if (isset($_POST['lanjutkan'])) {
 
 <div class="container mt-5">
     <h1>Hapus Pegawai</h1>
-    <p>Apakah Anda yakin ingin menghapus pegawai <?php echo $pegawai['nama']; ?>?</p>
-    <form action="" method="post">
+    <p>Apakah Anda yakin ingin menghapus pegawai <?php echo e($pegawai['nama']); ?>?</p>
+    <form action="" method="post"><?php echo csrf_field(); ?>
         <button type="submit" name="lanjutkan" class="btn btn-danger">Lanjutkan</button>
-        <a href="daftar_pegawai.php" class="btn btn-secondary">Batalkan</a>
+        <a href="pegawai.php" class="btn btn-secondary">Batalkan</a>
     </form>
 </div>
 </body>

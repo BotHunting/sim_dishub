@@ -1,7 +1,7 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('login.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 // Include koneksi ke database
 require_once __DIR__ . '/../../assets/config.php';
 // Ambil data pengelolaan dari database

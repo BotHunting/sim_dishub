@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+csrf_verify_request();
 include_once '../../../assets/config.php';
 
 // Pastikan ada data yang dikirimkan melalui metode GET

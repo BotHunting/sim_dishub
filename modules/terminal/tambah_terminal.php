@@ -1,6 +1,7 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once 'header.php'; ?>
+require_once '../../core/Csrf.php';
+sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
 <!-- Page Title -->
 <div class="page-title" data-aos="fade">
     <div class="heading">
@@ -24,7 +25,7 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
 </div><!-- End Page Title -->
 <div class="container mt-5">
     <h1>Tambah Terminal</h1>
-    <form action="proses_tambah_terminal.php" method="post" enctype="multipart/form-data">
+    <form action="proses_tambah_terminal.php" method="post" enctype="multipart/form-data"><?php echo csrf_field(); ?>
         <div class="mb-3">
             <label for="lokasi" class="form-label">Lokasi Terminal:</label>
             <input type="text" class="form-control" id="lokasi" name="lokasi" required>
@@ -66,7 +67,7 @@ if ($result->num_rows > 0) {
         echo "<p class='description'>" . $row['alamat'] . "</p>";
         echo "<p class='description'>" . $row['keterangan'] . "</p>";
         echo "<a href='edit_terminal.php?id=" . $row['id'] . "' class='btn btn-primary'>Edit</a> | ";
-        echo "<a href='hapus_terminal.php?id=" . $row['id'] . "' class='btn btn-danger'>Hapus</a>";
+        echo "<a href='hapus_terminal.php?csrf_token=" . csrf_token() . "&id=" . $row['id'] . "' class='btn btn-danger'>Hapus</a>";
         echo "</div>";
         echo "</div>";
         echo "</div>";
@@ -83,4 +84,4 @@ $koneksi->close();
 </div>
 </div>
 
-<?php include_once 'footer.php'; ?>
+<?php include_once '../../views/layouts/admin_footer.php'; ?>

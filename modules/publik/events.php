@@ -1,5 +1,5 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Inisialisasi variabel $logout_button
 $logout_button = '';
@@ -64,12 +64,12 @@ if (isset($_SESSION['username'])) {
                         <div class="col-md-6 d-flex align-items-stretch">
                             <div class="card">
                                 <div class="card-img">
-                                    <img src="../../assets/img/servis/<?php echo $row['foto']; ?>" alt="...">
+                                    <img src="../../assets/img/servis/<?php echo e($row['foto']); ?>" alt="...">
                                 </div>
                                 <div class="card-body">
-                                    <h5 class="card-title"><a href=""><?php echo $row['nama']; ?></a></h5>
-                                    <p class="fst-italic text-center"><?php echo $row['jadwal']; ?></p>
-                                    <p class="card-text"><?php echo $row['keterangan']; ?></p>
+                                    <h5 class="card-title"><a href=""><?php echo e($row['nama']); ?></a></h5>
+                                    <p class="fst-italic text-center"><?php echo e($row['jadwal']); ?></p>
+                                    <p class="card-text"><?php echo e($row['keterangan']); ?></p>
                                 </div>
                             </div>
                         </div>

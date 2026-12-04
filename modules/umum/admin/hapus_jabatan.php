@@ -1,8 +1,10 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+csrf_verify_request();
 // Mulai sesi
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Sertakan file koneksi ke database
 require_once '../../../assets/config.php';
@@ -63,8 +65,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <?php include_once 'header.php'; ?>
 <div class="container mt-5">
     <h1>Hapus Jabatan</h1>
-    <p>Apakah Anda yakin ingin menghapus jabatan "<?php echo $jabatan['nama_jabatan']; ?>"?</p>
-    <form action="" method="post">
+    <p>Apakah Anda yakin ingin menghapus jabatan "<?php echo e($jabatan['nama_jabatan']); ?>"?</p>
+    <form action="" method="post"><?php echo csrf_field(); ?>
         <input type="hidden" name="konfirmasi" value="ya">
         <?php if ($error) : ?>
             <div class="alert alert-danger" role="alert">
@@ -75,6 +77,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <a href="jabatan.php" class="btn btn-secondary">Tidak, Batalkan</a>
     </form>
 </div>
-</body>
-
-</html>
+<?php include_once 'footer.php'; ?>

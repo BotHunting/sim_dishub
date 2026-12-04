@@ -1,10 +1,12 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
-session_start();
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once '../../../assets/config.php'; // Update to use config.php from two folders up
 $tanggal = $_POST['tanggal'];
-$pegawai_ids = $_POST['pegawai'];
+$pegawai_ids = array_map('intval', (array) ($_POST['pegawai'] ?? []));
 function acak_waktu_pagi($status)
 {
     // Jika absen bukan 'hadir', kembalikan '00:00'
@@ -26,7 +28,6 @@ function acak_waktu_sore($status)
     $menit = rand(30, 59); // Acak menit antara 30 dan 59
     return sprintf("%02d:%02d", $jam, $menit);
 }
-$query_absensi = "SELECT * FROM pegawai WHERE id IN (" . implode(',', $pegawai_ids) . ") ORDER BY FIELD(bidang, 'Kepala Dinas', 'Sekretariat', 'Prasarana', 'Lalu Lintas dan Angkutan', 'Pengembangan dan Keselamatan'), jabatan ASC";
 $query_absensi = "SELECT * FROM pegawai WHERE id IN (" . implode(',', $pegawai_ids) . ") ORDER BY FIELD(seksi, 'Kepala Dinas', 'Sekertaris', 'Sub Bagian Umum', 'Sub Bagian Perencanaan dan Pelaporan', 'Bidang Lalu Lintas dan Angkutan', 'Seksi Lalu Lintas', 'Seksi Angkutan', 'Seksi Pengujian Sarana', 'Bidang Prasarana', 'Seksi Perencanaan Prasarana', 'Seksi Pembangunan Prasarana', 'Seksi Pengoperasian Prasarana', 'Seksi Pengelolan Perparkiran', 'Bidang Pengembangan dan Keselamatan', 'Seksi Pemanduan Moda dan Teknologi Perhubungan', 'Seksi Lingkungan Perhubungan', 'Seksi Keselamatan', 'UPTD Pengujian Kendaraan Bermotor', 'Sub Bagian Tata Usaha UPTD Pengujian Kendaraan Bermotor', 'Penguji Kendaraan Bermotor'), jabatan ASC";
 $result_absensi = $koneksi->query($query_absensi);
 $no_absen = 1;
@@ -39,7 +40,7 @@ $no_absen = 1;
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cetak Absensi</title>
     <link rel="icon" href="img/logo.png" type="image/png">
-    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <link rel="stylesheet" href="../../../assets/vendor/bootstrap/css/bootstrap.min.css">
     <style>
         @page {
             size: A4;
@@ -151,12 +152,12 @@ $no_absen = 1;
                 <tr>
                     <td><?php echo $no_absen++; ?></td>
                     <td>
-                        <?php echo $row['nama']; ?><br>
-                        <?php echo $row['pangkat']; ?><br>
-                        NIP. <?php echo $row['nip']; ?>
+                        <?php echo e($row['nama']); ?><br>
+                        <?php echo e($row['pangkat']); ?><br>
+                        NIP. <?php echo e($row['nip']); ?>
                     </td>
-                    <td><?php echo $row['jabatan']; ?></td>
-                    <td><?php echo $row['bidang']; ?></td>
+                    <td><?php echo e($row['jabatan']); ?></td>
+                    <td><?php echo e($row['bidang']); ?></td>
                     <td>
                         <?php if (isset($_POST['status_' . $row['id']])) : ?>
                             <?php if ($_POST['status_' . $row['id']] === 'hadir') : ?>
@@ -168,7 +169,7 @@ $no_absen = 1;
                     <td><?php echo acak_waktu_sore($_POST['status_' . $row['id']]); ?></td>
                     <td>
                         <?php if (isset($_POST['status_' . $row['id']]) && $_POST['status_' . $row['id']] !== 'hadir') : ?>
-                            <?php echo $_POST['status_' . $row['id']]; ?>
+                            <?php echo e($_POST['status_' . $row['id']]); ?>
                         <?php endif; ?>
                     </td>
                 </tr>

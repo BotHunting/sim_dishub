@@ -1,7 +1,7 @@
 <?php
-require_once '../../core/auth.php';
+require_once __DIR__ . '/_init.php';
 sim_require_login('../auth/login.php');
-include("header.php");
+include '../../views/layouts/admin_header.php';
 ?>
 
 <main class="main">
@@ -31,7 +31,7 @@ include("header.php");
 
     <div class="container mt-5">
         <h2>Form Tambah Pegawai</h2>
-        <form action="proses_tambahpegawai.php" method="POST" enctype="multipart/form-data">
+        <form action="proses_tambahpegawai.php" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="nama">Nama Pegawai:</label><br>
                 <input type="text" class="form-control" id="nama" name="nama" required><br><br>
@@ -81,4 +81,4 @@ include("header.php");
 
 </main>
 
-<?php include("footer.php"); ?>
+<?php include '../../views/layouts/admin_footer.php'; ?>

@@ -1,7 +1,9 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
-session_start();
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 // Include file koneksi database
 require_once '../../../assets/config.php'; // This file includes config.php, so no direct change here.
 
@@ -57,11 +59,11 @@ if (isset($_GET['id']) && !empty(trim($_GET['id']))) {
 // Cek apakah form telah disubmit
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Ambil nilai dari form dan membersihkan dari potensi serangan SQL Injection
-    $nomor_surat = htmlspecialchars($_POST['nomor_surat']);
-    $jenis_pengawasan = htmlspecialchars($_POST['jenis_pengawasan']);
-    $tanggal = htmlspecialchars($_POST['tanggal']);
-    $deskripsi = htmlspecialchars($_POST['deskripsi']);
-    $status = htmlspecialchars($_POST['status']);
+    $nomor_surat = $_POST['nomor_surat'];
+    $jenis_pengawasan = $_POST['jenis_pengawasan'];
+    $tanggal = $_POST['tanggal'];
+    $deskripsi = $_POST['deskripsi'];
+    $status = $_POST['status'];
     // Validasi data
     if (empty($nomor_surat) || empty($jenis_pengawasan) || empty($tanggal) || empty($deskripsi) || empty($status)) {
         $error = "Semua kolom harus diisi";

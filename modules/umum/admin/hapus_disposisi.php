@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+csrf_verify_request();
 // Memeriksa apakah parameter id disposisi telah diterima
 if (isset($_GET['id']) && is_numeric($_GET['id'])) {
     include_once '../../../assets/config.php';

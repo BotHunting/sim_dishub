@@ -41,11 +41,11 @@ if ($result->num_rows > 0) {
     exit(); // Hentikan eksekusi skrip
 }
 ?>
-<?php include("../../views/layouts/header.php"); ?>
+<?php include("../../views/layouts/admin_header.php"); ?>
 <div class="container mt-5">
     <h2 class="mb-4">Edit Testimoni Pegawai</h2>
     <div class="row">
-        <form action="proses_edit_testimoni_pegawai.php" method="POST">
+        <form action="proses_edit_testimoni_pegawai.php" method="POST"><?php echo csrf_field(); ?>
             <input type="hidden" name="id" value="<?php echo $id; ?>">
             <div>
                 <label for="nama">Nama:</label><br>
@@ -69,4 +69,4 @@ if ($result->num_rows > 0) {
         </form>
     </div>
 </div>
-<?php include("../../views/layouts/footer.php"); ?>
+<?php include("../../views/layouts/admin_footer.php"); ?>

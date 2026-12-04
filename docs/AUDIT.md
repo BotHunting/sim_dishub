@@ -286,3 +286,68 @@ Restrukturisasi arsitektur telah selesai:
 - Bootstrap 4/5 masih tercampur antar modul (standarisasi parsial).
 - `modules/pkb/mutasi/cetak.php` butuh FPDF — sudah disediakan di `modules/pkb/mutasi/fpdf/`.
 - Direktori upload runtime (`modules/umum/admin/lib/`, `modules/umum/templates/anjab/`) harus dibuat di server.
+
+
+---
+
+## Penyelesaian Hutang Fase 4 (CSRF / XSS / Bootstrap 5)
+
+### CSRF - SELESAI (rollout penuh)
+- `core/Csrf.php` auto-load via `assets/config.php` (`csrf_token()`, `csrf_field()`, `csrf_verify()`, `csrf_verify_request()`).
+- `csrf_field()` disisipkan ke **79 form POST** di 69 file `modules/` (termasuk form di dalam echo-string).
+- `csrf_verify()` disisipkan ke **117 handler** (`proses_*`, `edit_*`, `tambah_*`, dashboard POST, contact handlers) — diverifikasi hanya untuk `REQUEST_METHOD === 'POST'`.
+- `hapus_*.php` (21 file): `csrf_verify_request()` + **32 link hapus** kini membawa `?csrf_token=` (HTML context) atau `' . csrf_token() . '` (di dalam echo-string).
+- Pengecualian: 4 endpoint AJAX read-only (`get_pegawai`, `get_jabatan`, `get_bidang_jabatan`) sengaja TIDAK dipasang CSRF karena dipanggil fetch tanpa token.
+
+### XSS - SELESAI (mayoritas)
+- Helper `e()` (`htmlspecialchars` ENT_QUOTES) tersedia global via `core/Functions.php`.
+- **41 file** dibungkus: semua `echo ['key']`, `<?= ['key'] ?>`, `print ['key']` dengan array-access di `modules/` + `views/` + `index.php`.
+- Sisa yang disengaja tidak dibungkus: output fungsi internal (`acak_waktu_pagi`), `json_encode` di `modules/api/`.
+
+### Bootstrap 5 - SELESAI
+- CDN stackpath Bootstrap 4.5.2 diganti jsdelivr **Bootstrap 5.3.3** (CSS+bundle) di **45 file** — seragam dengan `assets/vendor/bootstrap` lokal (juga 5.3.3).
+- Atribut BS4->BS5: `data-toggle/target/dismiss` -> `data-bs-*`, `ml/mr/pl/pr-*` -> `ms/me/ps/pe-*`, `float/text-right/left` -> `*-end/start`, `badge-pill` -> `rounded-pill`, `class=close` modal -> `btn-close`.
+
+### Catatan
+- Link mati bawaan (bukan dari restrukturisasi): `hapus_testimoni.php` (setting_pelayanan), `hapus_spt.php` (riwayat_spt), `fetch_kendaraan_masuk.php` (parkir/info_parkir AJAX).
+- Verifikasi: 276+ file PHP lolos `php -l`; smoke test index & modul OK.
+
+
+---
+
+## Full-Sweep Audit Menyeluruh (Notice / Path / BS5 / CSRF / php -l)
+
+Audit menyeluruh seluruh `modules/` (termasuk sub-folder `umum/admin`, `pkb/mutasi`, `pkb/numpanguji`, `pkb/rubah_*`, `lalin/cctv`), `views/`, `core/`, dan `index.php`.
+
+### 1. session_start() ganda - SELESAI (Zero Notice)
+- 94 kemunculan `session_start(` dipetakan; **73 file / 77 pemanggilan** dibungkus guard `if (session_status() === PHP_SESSION_NONE)`.
+- 17 sisanya sudah berada di dalam guard multi-baris (header/footer `lalin`, `parkir`, `terminal`, `pkb`, `umum`, `views/layouts`, `core/*`).
+- `modules/umum/jabatan.php` (Notice yang dilaporkan) kini: `core/auth.php` start sesi lebih dulu, guard mencegah pemanggilan kedua.
+
+### 2. Path include / link / aset - SELESAI
+- **Link mati diperbaiki:**
+  - `pengaturan/setting_pelayanan.php` -> `hapus_testimoni.php`: **2 file baru dibuat** (`hapus_testimoni.php` + `proses_hapus_testimoni.php`, tabel `testimoni_pelayanan`, pola sama dgn varian home/pegawai/sistem).
+  - `umum/admin/riwayat_spt.php`: `edit_spt.php`/`hapus_spt.php` (tidak pernah ada) -> `edit_pengawasan.php`/`hapus_pengawasan.php` (tabel `pengawasan` = data SPT).
+  - `parkir/info_parkir.php`: blok `<script>` AJAX mati ke `fetch_kendaraan_masuk.php` (file & elemennya tidak ada) dihapus; form POST biasa sudah menangani.
+  - `pkb/index.php`: typo `unmpanguji/` -> `numpanguji/`; `cctv/` (direktori kosong) -> `../lalin/live.php`.
+  - `pkb/*/footer.php` (5 file): `index.html` -> `index.php`.
+  - `pkb/numpanguji/dashboard.php`: **2 file edit baru** (`edit_numpanguji_masuk.php`, `edit_numpanguji_keluar.php`).
+  - `pkb/rubah_bentuk/dashboard.php` & `rubah_sifat/dashboard.php`: **2 file edit baru** (`edit_rubah_bentuk.php`, `edit_rubah_sifat.php`) - sebelumnya tombol Edit 100% mati.
+  - `parkir/footer.php`: nav/menu yatim (`tambah_terminal`, `tampil_kendaraan`, `tampil_terminal`) -> halaman parkir yang ada (`daftar_lokasi`, `daftar_kendaraan`, `info_parkir`).
+  - `parkir/tambah_parkir.php`: `hapus_parkir.php` **file baru dibuat** (DELETE `parkir` + CSRF).
+  - `umum/admin/hapus_pegawai.php`: `daftar_pegawai.php` -> `pegawai.php` (3 lokasi).
+  - `pengaturan/setting.php`: `index.html` -> `../../index.php`.
+- **Aset/css:** `images/`->`assets/img/` (terminal/parkir login+logo), `img/`->`assets/img/` (umum login), `css/bootstrap.min.css`->`assets/vendor/bootstrap/...` (umum sdm, admin sdm, 2x cetak_absensi); `style.css` disalin ke `terminal/css/` & `parkir/css/`; `login.jpg` disalin ke `terminal/assets/img/` & `parkir/assets/img/`; `style.css`->`assets/css/main.css` (parkir edit_lokasi, hapus_petugas).
+- Sisa referensi `admin/lib/spt/` di `umum/pengawasan.php` = path upload runtime (dibuat di server), bukan link rusak.
+
+### 3. Bootstrap 4 residue - SELESAI
+- 0 sisa `data-toggle/target/dismiss`, CDN BS4, `ml/mr/pl/pr-*`, `text-right`, `float-*`, `badge-pill`, `custom-*`, `input-group-append`, `form-row` (5 file `umum/admin/riwayat_*` -> `row`).
+
+### 4. Keamanan sisa di sub-folder - SELESAI
+- CSRF: **0** form POST tanpa `csrf_field()`, **0** link `hapus_*` tanpa token. File `$_POST` tanpa `csrf_verify` hanya 5 endpoint AJAX read-only + `api/tambah_kendaraan_keluar.php` (API key-auth, CSRF tidak relevan).
+- Auth: satu-satunya mutasi tanpa guard eksplisit (`lalin/edit_video.php`, `tambah_video.php`) ternyata sudah cek `$logged_in` dari session via header - AMAN.
+- XSS: 1 titik `echo $_POST[...]` tersisa di `umum/admin/cetak_absensi.php` -> dibungkus `e()`.
+
+### 5. Verifikasi
+- **`php -l`: 286 file PHP, 0 syntax error.**
+- Status per modul: semua modul (umum, terminal, parkir, pkb, lalin, dashboard, pengaturan, auth, publik, api) -> **0 Notice, 0 Warning, 0 Fatal Error** (berdasarkan static audit; smoke test runtime disarankan di browser).

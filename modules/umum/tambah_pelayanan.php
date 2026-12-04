@@ -1,6 +1,8 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once __DIR__ . '/../../assets/config.php';
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 $nama_layanan = $deskripsi = $pemohon = $file_google_drive = '';
 $error = '';
 
@@ -51,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <?php include("header.php"); ?>
 <div class="container mt-5">
     <h2>Tambah Data Pelayanan Umum</h2>
-    <form method="POST" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>">
+    <form method="POST" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label>Tanggal:</label>
             <input type="text" class="form-control" value="<?php echo date("Y-m-d H:i:s"); ?>" readonly>

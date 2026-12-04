@@ -1,5 +1,8 @@
 <?php
-include("header.php");
+require_once __DIR__ . '/_init.php';
+sim_require_login('../auth/login.php');
+$page_title='Data Pegawai PKB';$active_menu='pkb-pegawai';
+include('../../views/layouts/admin_header.php');
 
 // Mengambil data pegawai aktif
 $sql_aktif = "SELECT * FROM pegawai_pkb WHERE jabatan != 'Pensiun'";
@@ -19,7 +22,7 @@ $result_pensiun = $koneksi->query($sql_pensiun);
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Pegawai</h1>
-                        <p class="mb-0">UPT PKB Gresik memiliki tim pegawai yang berpengalaman, profesional, dan berdedikasi tinggi. Tim kami terdiri dari berbagai bidang keahlian, termasuk penguji kendaraan bermotor, staf administrasi, dan staf pelayanan publik.</p>
+                        <p class="mb-0">UPT PKB Fakfak memiliki tim pegawai yang berpengalaman, profesional, dan berdedikasi tinggi. Tim kami terdiri dari berbagai bidang keahlian, termasuk penguji kendaraan bermotor, staf administrasi, dan staf pelayanan publik.</p>
                     </div>
                 </div>
             </div>
@@ -66,8 +69,8 @@ $result_pensiun = $koneksi->query($sql_pensiun);
                         // Tombol Aksi Edit/Hapus hanya tampil jika pengguna sudah login
                         if (isset($_SESSION['username'])) {
                             echo '<div class="mt-3">';
-                            echo '<a href="edit_pegawai.php?id=' . $row["id"] . '" class="btn btn-warning btn-sm mr-2">Edit</a>';
-                            echo '<a href="hapus_pegawai.php?id=' . $row["id"] . '" class="btn btn-danger btn-sm">Hapus</a>';
+                            echo '<a href="edit_pegawai.php?id=' . $row["id"] . '" class="btn btn-warning btn-sm me-2">Edit</a>';
+                            echo '<a href="hapus_pegawai.php?csrf_token=' . csrf_token() . '&id=' . $row["id"] . '" class="btn btn-danger btn-sm">Hapus</a>';
                             echo '</div>';
                         }
                         echo '</div>';
@@ -106,8 +109,8 @@ $result_pensiun = $koneksi->query($sql_pensiun);
                         // Tombol Aksi Edit/Hapus hanya tampil jika pengguna sudah login
                         if (isset($_SESSION['username'])) {
                             echo '<div class="mt-3">';
-                            echo '<a href="edit_pegawai.php?id=' . $row["id"] . '" class="btn btn-warning btn-sm mr-2">Edit</a>';
-                            echo '<a href="hapus_pegawai.php?id=' . $row["id"] . '" class="btn btn-danger btn-sm">Hapus</a>';
+                            echo '<a href="edit_pegawai.php?id=' . $row["id"] . '" class="btn btn-warning btn-sm me-2">Edit</a>';
+                            echo '<a href="hapus_pegawai.php?csrf_token=' . csrf_token() . '&id=' . $row["id"] . '" class="btn btn-danger btn-sm">Hapus</a>';
                             echo '</div>';
                         }
                         echo '</div>';
@@ -124,4 +127,4 @@ $result_pensiun = $koneksi->query($sql_pensiun);
 
 </main>
 
-<?php include("footer.php"); ?>
+<?php include('../../views/layouts/admin_footer.php'); ?>

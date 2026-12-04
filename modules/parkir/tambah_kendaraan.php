@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('login.php');
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 require_once('../../assets/config.php');
 $nomor_kendaraan = $jenis_kendaraan = '';
 $nomor_kendaraan_err = $jenis_kendaraan_err = '';
@@ -41,7 +43,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 ?>
-<?php include("header.php"); ?>
+<?php include '../../views/layouts/admin_header.php'; ?>
 <header class="text-center">
     <h1>Tambah Kendaraan Baru</h1>
 </header>
@@ -49,7 +51,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <?php if (!empty($success_message)) : ?>
         <div class="alert alert-success"><?php echo $success_message; ?></div>
     <?php endif; ?>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
         <div class="mb-3">
             <label for="nomor_kendaraan" class="form-label">Nomor kendaraan</label>
             <input type="text" class="form-control <?php echo (!empty($nomor_kendaraan_err)) ? 'is-invalid' : ''; ?>" id="nomor_kendaraan" name="nomor_kendaraan" value="<?php echo $nomor_kendaraan; ?>">
@@ -69,7 +71,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <select class="form-select" id="lokasi_parkir" name="lokasi_parkir">
                 <option value="">Pilih Lokasi Parkir</option>
                 <?php while ($row = $result_parkir->fetch_assoc()) : ?>
-                    <option value="<?php echo $row['lokasi']; ?>"><?php echo $row['lokasi']; ?></option>
+                    <option value="<?php echo e($row['lokasi']); ?>"><?php echo e($row['lokasi']); ?></option>
                 <?php endwhile; ?>
             </select>
         </div>
@@ -136,4 +138,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <?php
 $koneksi->close();
 ?>
-<?php include("footer.php"); ?>
+<?php include '../../views/layouts/admin_footer.php'; ?>

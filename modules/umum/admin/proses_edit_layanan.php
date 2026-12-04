@@ -1,8 +1,10 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 // Memulai session
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Include file koneksi database
 require_once '../../../assets/config.php'; // This file includes config.php, so no direct change here.

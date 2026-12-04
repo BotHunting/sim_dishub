@@ -58,24 +58,18 @@ if (isset($_SESSION['username'])) {
 
             <nav id="navmenu" class="navmenu">
                 <ul>
-                    <li><a href="pelayanan.php">Pelayanan</a></li>
-                    <?php if (isset($logged_in) && $logged_in) : ?>
-                        <li><a href="disposisi.php">Disposisi</a></li>
-                        <li><a href="surat_menyurat.php">Surat Menyurat</a></li>
-                        <li><a href="pengelolaan.php">Pengelolaan</a></li>
-                        <li><a href="jabatan.php">Jabatan</a></li>
-                    <?php endif; ?>
-                    <li><a href="laporan.php">Laporan</a></li>
-                    <?php
-                    // Check if current page is within the admin directory
-                    $is_admin_page = (strpos($_SERVER['REQUEST_URI'], '/admin/') !== false);
-                    ?>
-                    <?php if (isset($logged_in) && $logged_in && !$is_admin_page) : ?>
-                        <li><a class="nav-link" href="admin/index.php">Admin Panel</a></li>
-                    <?php endif; ?>
+                    <li><a href="index.php">Beranda Umum</a></li>
+                    <li><a href="pelayanan.php">Layanan Masyarakat</a></li>
+                    <li><a href="transparansi.php">Data Publik &amp; Transparansi</a></li>
                 </ul>
                 <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
             </nav>
-            <a class="btn-getstarted" href="../../index.php">Home</a>
+            <?php if (isset($logged_in) && $logged_in) : ?>
+                <a class="btn-getstarted" href="admin/index.php">Ruang Kerja Admin</a>
+                <a class="btn-getstarted" href="../../index.php">Beranda Utama</a>
+            <?php else : ?>
+                <a class="btn-getstarted" href="../auth/login.php?redirect=../umum/admin/index.php">Login Pegawai</a>
+                <a class="btn-getstarted" href="../../index.php">Beranda Utama</a>
+            <?php endif; ?>
         </div>
     </header>

@@ -1,7 +1,7 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('login.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Include koneksi ke database
 require_once __DIR__ . '/../../assets/config.php';
@@ -81,7 +81,7 @@ if ($result->num_rows > 0) {
                         <tr>
                             <td><?php echo $index + 1; ?></td>
                             <td><?php echo htmlspecialchars($data['nomor_surat']); ?></td>
-                            <td><?php echo $data['tanggal']; ?></td>
+                            <td><?php echo e($data['tanggal']); ?></td>
                             <td><?php echo htmlspecialchars($data['pengirim']); ?></td>
                             <td><?php echo htmlspecialchars($data['penerima']); ?></td>
                             <td><?php echo htmlspecialchars($data['subjek']); ?></td>
@@ -89,7 +89,7 @@ if ($result->num_rows > 0) {
                             <td><?php echo htmlspecialchars($data['status']); ?></td>
                             <td>
                                 <?php if (!empty($data['file_google_drive'])) : ?>
-                                    <a href="<?php echo $data['file_google_drive']; ?>" class="btn btn-info btn-sm" target="_blank">Lihat Lampiran</a>
+                                    <a href="<?php echo e($data['file_google_drive']); ?>" class="btn btn-info btn-sm" target="_blank">Lihat Lampiran</a>
                                 <?php else : ?>
                                     Tidak ada lampiran
                                 <?php endif; ?>

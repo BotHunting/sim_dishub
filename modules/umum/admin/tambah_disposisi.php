@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 require_once '../../../assets/config.php';
 $tanggal = $pengirim = $penerima = $judul = $isi = $file_google_drive = ""; // Definisikan $file_google_drive
 $error = "";
@@ -28,21 +30,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $error = "Semua kolom harus diisi";
     } else {
         // Simpan data ke database
-        $sql = "INSERT INTO disposisi (tanggal, pengirim, penerima, judul, isi, file_google_drive, status) 
-                VALUES ('$tanggal', '$pengirim', '$penerima', '$judul', '$isi', '$file_google_drive', '$status')";
-        if (mysqli_query($koneksi, $sql)) {
-            header("Location: disposisi.php");
-            exit;
-        } else {
-            $error = "Terjadi kesalahan saat menambahkan data: " . mysqli_error($koneksi);
+        $stmt = $koneksi->prepare("INSERT INTO disposisi (tanggal, pengirim, penerima, judul, isi, file_google_drive, status) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        if ($stmt) {
+            $stmt->bind_param("sssssss", $tanggal, $pengirim, $penerima, $judul, $isi, $file_google_drive, $status);
+            if ($stmt->execute()) {
+                $stmt->close();
+                header("Location: disposisi.php");
+                exit;
+            }
+            $stmt->close();
         }
+        $error = "Terjadi kesalahan saat menambahkan data.";
     }
 }
 ?>
 <?php include_once 'header.php'; ?>
 <div class="container mt-5">
     <h2>Tambah Disposisi</h2>
-    <form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>">
+    <form method="post" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label>Tanggal:</label>
             <input type="date" class="form-control" name="tanggal" value="<?php echo date('Y-m-d'); ?>">
@@ -61,15 +66,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
         <div class="form-group">
             <label>Judul:</label>
-            <input type="text" class="form-control" name="judul" value="<?php echo $judul; ?>">
+            <input type="text" class="form-control" name="judul" value="<?php echo e($judul); ?>">
         </div>
         <div class="form-group">
             <label>Isi:</label>
-            <textarea class="form-control" name="isi"><?php echo $isi; ?></textarea>
+            <textarea class="form-control" name="isi"><?php echo e($isi); ?></textarea>
         </div>
         <div class="form-group">
             <label>Link Google Drive (Pastikan file sudah diupload ke Google Drive):</label>
-            <input type="text" class="form-control" name="file_google_drive" value="<?php echo $file_google_drive; ?>" placeholder="Masukkan link file Google Drive">
+            <input type="text" class="form-control" name="file_google_drive" value="<?php echo e($file_google_drive); ?>" placeholder="Masukkan link file Google Drive">
         </div>
         <input type="hidden" name="status" value="<?php echo $status; ?>">
         <div class="form-group">
@@ -84,7 +89,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

@@ -14,7 +14,7 @@ require_once __DIR__ . '/../../assets/config.php';
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>UPT PKB Gresik</title>
+    <title>UPT PKB</title>
     <meta content="" name="description">
     <meta content="" name="keywords">
 
@@ -44,36 +44,41 @@ require_once __DIR__ . '/../../assets/config.php';
     <div class="container-fluid container-xl position-relative d-flex align-items-center">
 
         <a href="index.php" class="logo d-flex align-items-center me-auto">
-            <h1 class="sitename">UPT PKB Gresik</h1>
+            <h1 class="sitename">UPT PKB</h1>
         </a>
 
         <nav id="navmenu" class="navmenu">
             <ul>
-                <li><a href="index.php" class="active">Home</a></li>
-                <li><a href="about.php">About us</a></li>
-                <li><a href="courses.php">Services</a></li>
-                <li><a href="events.php">Pelayanan</a></li>
-                <li><a href="trainers.php">Pegawai</a></li>
-                <li class="dropdown"><a href="#"><span>Dropdown</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
-                    <ul>
-                        <li><a href="mutasi/">Mutasi</a></li>
-                        <li><a href="numpanguji/">Numpang Uji</a></li>
-                        <?php if (isset($_SESSION['username'])): ?>
-                            <li><a href="rubah_bentuk/dashboard.php">Rubah Bentuk</a></li>
-                            <li><a href="rubah_sifat/dashboard.php">Rubah Sifat</a></li>
-                        <?php else: ?>
-                            <li><a href="rubah_bentuk/">Rubah Bentuk</a></li>
-                            <li><a href="rubah_sifat/">Rubah Sifat</a></li>
-                        <?php endif; ?>
-                    </ul>
-                </li>
-                <li><a href="contact.php">Contact</a></li>
+                <li><a href="index.php" class="active">Beranda</a></li>
+                <li><a href="pengajuan.php">Ajukan Rekomendasi</a></li>
+                <li><a href="cek_status.php">Cek Status Berkas</a></li>
+                <?php
+                $pkb_login = isset($_SESSION['username']);
+                $pkb_role  = strtolower((string)($_SESSION['rules'] ?? ''));
+                if ($pkb_login && $pkb_role === '') {
+                    $st = $koneksi->prepare("SELECT rules FROM admin WHERE username = ? LIMIT 1");
+                    if ($st) {
+                        $st->bind_param('s', $_SESSION['username']);
+                        $st->execute();
+                        $st->bind_result($pkb_role);
+                        $st->fetch();
+                        $st->close();
+                        $pkb_role = strtolower((string)$pkb_role);
+                    }
+                }
+                if ($pkb_login && in_array($pkb_role, ['kepala', 'admin'], true)): ?>
+                    <li><a href="dashboard.php">Dashboard Admin PKB</a></li>
+                <?php elseif ($pkb_login): ?>
+                    <li><a href="../dashboard/index.php">Admin Workspace</a></li>
+                <?php else: ?>
+                    <li><a href="../auth/login.php?redirect=../pkb/dashboard.php">Login Petugas</a></li>
+                <?php endif; ?>
             </ul>
             <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
         </nav>
 
 
-            <a class="btn-getstarted" href="../../">Home</a>
+            <a class="btn-getstarted" href="../../index.php">Beranda</a>
 
 
     </div>

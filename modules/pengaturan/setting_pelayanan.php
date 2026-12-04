@@ -1,7 +1,7 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Inisialisasi variabel $logout_button
 $logout_button = '';
@@ -16,7 +16,7 @@ if (isset($_SESSION['username'])) {
     $whatsapp_button = ''; // Jangan tampilkan tombol WhatsApp jika belum login
 }
 ?>
-<?php include("../../views/layouts/header.php"); ?>
+<?php include("../../views/layouts/admin_header.php"); ?>
 <main class="main">
 
     <!-- Page Title -->
@@ -43,7 +43,7 @@ if (isset($_SESSION['username'])) {
 
     <div class="container mt-5">
         <h2>Form Testimoni Pelayanan</h2>
-        <form action="proses_input_testimoni_pelayanan.php" method="POST" enctype="multipart/form-data">
+        <form action="proses_input_testimoni_pelayanan.php" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="sebutan">Sebutan:</label><br>
                 <input type="text" class="form-control" id="sebutan" name="sebutan" required><br>
@@ -104,23 +104,23 @@ if (isset($_SESSION['username'])) {
                 ?>
                         <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="zoom-in" data-aos-delay="100">
                             <div class="course-item">
-                                <img src="../../assets/img/pelayanan/<?php echo $row['gambar']; ?>" class="img-fluid" alt="">
+                                <img src="../../assets/img/pelayanan/<?php echo e($row['gambar']); ?>" class="img-fluid" alt="">
                                 <div class="course-content">
                                     <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <p class="category"><?php echo $row['sebutan']; ?></p>
+                                        <p class="category"><?php echo e($row['sebutan']); ?></p>
                                         <p class="price">Rp <?php echo number_format($row['harga'], 0, ',', '.'); ?></p>
                                     </div>
-                                    <h3><a href="#"><?php echo $row['nama']; ?></a></h3>
-                                    <p class="description"><?php echo $row['keterangan']; ?></p>
+                                    <h3><a href="#"><?php echo e($row['nama']); ?></a></h3>
+                                    <p class="description"><?php echo e($row['keterangan']); ?></p>
                                     <div class="trainer d-flex justify-content-between align-items-center">
                                         <div class="trainer-profile d-flex align-items-center">
-                                            <img src="../../assets/img/trainers/<?php echo $row['foto']; ?>" class="img-fluid" alt="">
-                                            <a href="#" target="_blank" class="trainer-link"><?php echo $row['pejabat']; ?></a>
+                                            <img src="../../assets/img/trainers/<?php echo e($row['foto']); ?>" class="img-fluid" alt="">
+                                            <a href="#" target="_blank" class="trainer-link"><?php echo e($row['pejabat']); ?></a>
                                         </div>
                                     </div>
                                     <div class="mt-3">
-                                        <a href="edit_testimoni.php?id=<?php echo $row['id']; ?>" class="btn btn-primary mr-2">Edit</a> |
-                                        <a href="hapus_testimoni.php?id=<?php echo $row['id']; ?>" class="btn btn-danger">Hapus</a>
+                                        <a href="edit_testimoni.php?id=<?php echo e($row['id']); ?>" class="btn btn-primary me-2">Edit</a> |
+                                        <a href="hapus_testimoni.php?csrf_token=<?php echo csrf_token(); ?>&id=<?php echo e($row['id']); ?>" class="btn btn-danger">Hapus</a>
                                     </div>
                                 </div>
                             </div>
@@ -136,4 +136,4 @@ if (isset($_SESSION['username'])) {
     </section><!-- /Courses Section -->
 
 </main>
-<?php include("../../views/layouts/footer.php"); ?>
+<?php include("../../views/layouts/admin_footer.php"); ?>

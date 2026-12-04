@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
+require_once '../../core/Csrf.php';
+csrf_verify_request();
 include_once '../../assets/config.php';
 
 // Memeriksa apakah parameter id telah diberikan
@@ -36,14 +38,14 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
     echo "Parameter id tidak ditemukan.";
 }
 ?>
-<?php include("../../views/layouts/header.php"); ?>
+<?php include("../../views/layouts/admin_header.php"); ?>
 <div class="container mt-5">
     <h2>Hapus Pelayanan</h2>
     <p>Apakah Anda yakin ingin menghapus data pelayanan kantor berikut?</p>
     <p>Nama: <?php echo $nama; ?></p>
-    <form action="" method="POST">
+    <form action="" method="POST"><?php echo csrf_field(); ?>
         <input type="submit" class="btn btn-primary" name="hapus" value="Ya">
         <a href="setting_pelayanan_kantor.php" class="btn btn-secondary">Tidak</a>
     </form>
 </div>
-<?php include("../../views/layouts/footer.php"); ?>
+<?php include("../../views/layouts/admin_footer.php"); ?>

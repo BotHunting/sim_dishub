@@ -61,8 +61,13 @@ $role = $logged_in ? ($_SESSION['role'] ?? '') : ''; // Ambil role dari session 
                 </ul>
             </nav><!-- End Navigasi -->
 
-            <!-- Tombol Kembali -->
-            <a class="btn-getstarted" href="../../index.php">Kembali ke Home</a>
+            <!-- Tombol Kembali / Workspace -->
+            <?php if ($logged_in): ?>
+                <a class="btn-getstarted" href="../dashboard/index.php">Admin Workspace</a>
+                <a class="btn-getstarted" href="../../index.php">Beranda</a>
+            <?php else: ?>
+                <a class="btn-getstarted" href="../../index.php">Beranda</a>
+            <?php endif; ?>
 
             <!-- Mobile Navigation -->
             <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>

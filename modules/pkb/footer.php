@@ -3,45 +3,38 @@
     <div class="container footer-top">
         <div class="row gy-4">
             <div class="col-lg-4 col-md-6 footer-about">
-                <a href="index.html" class="logo d-flex align-items-center">
-                    <span class="sitename">UPT PKB Gresik</span>
+                <a href="index.php" class="logo d-flex align-items-center">
+                    <span class="sitename">UPT PKB</span>
                 </a>
                 <div class="footer-contact pt-3">
-                    <p>Jalan Raya Cerme Lor, Banjarsari, Cerme</p>
-                    <p>Gresik Regency, East Java 61171</p>
-                    <p class="mt-3"><strong>Phone:</strong> <span>+62 123 456 789</span></p>
-                    <p><strong>Email:</strong> <span>uptpkbgresik@gmail.com</span></p>
+                    <p>Dinas Perhubungan Kabupaten Fakfak</p>
+                    <p>Kabupaten Fakfak, Papua Barat</p>
+                    <p class="mt-3"><strong>Website:</strong> <span>dishub.fakfakkab.go.id</span></p>
                 </div>
                 <div class="social-links d-flex mt-4">
-                    <a href="http://dishub.gresikkab.go.id/"><i class="bi bi-twitter-x"></i></a>
-                    <a href="https://www.instagram.com/dishub.kabgresik/"><i class="bi bi-facebook"></i></a>
-                    <a href="https://www.instagram.com/dishub.kabgresik/"><i class="bi bi-instagram"></i></a>
-                    <a href="https://play.google.com/store/apps/details?id=com.inotafstudio.kirgresik&pcampaignid=web_share"
-                        target="_blank">
-                        <i class="bi bi-google-play"></i></a>
+                    <a href="https://dishub.fakfakkab.go.id/"><i class="bi bi-globe"></i></a>
+                    <a href="../"><i class="bi bi-house"></i></a>
                 </div>
             </div>
 
             <div class="col-lg-2 col-md-3 footer-links">
                 <h4>Menu</h4>
                 <ul>
-                    <li><a href="index.php">Home</a></li>
-                    <li><a href="about.php">About us</a></li>
-                    <li><a href="courses.php">Services</a></li>
-                    <li><a href="trainers.php">Pegawai</a></li>
-                    <li><a href="events.php">Pelayanan</a></li>
-                    <li><a href="contact.php">Kontak</a></li>
+                    <li><a href="index.php">Beranda</a></li>
+                    <li><a href="pengajuan.php">Ajukan Rekomendasi</a></li>
+                    <li><a href="cek_status.php">Cek Status Berkas</a></li>
+                    <li><a href="../auth/login.php">Login Petugas</a></li>
                 </ul>
             </div>
 
             <div class="col-lg-2 col-md-3 footer-links">
-                <h4>We Services</h4>
+                <h4>Layanan Kami</h4>
                 <ul>
-                    <li><a href="#">Web Design</a></li>
-                    <li><a href="#">Web Development</a></li>
-                    <li><a href="#">Product Management</a></li>
-                    <li><a href="#">Marketing</a></li>
-                    <li><a href="#">Graphic Design</a></li>
+                    <li><a href="pengajuan.php">Rekomendasi Mutasi</a></li>
+                    <li><a href="pengajuan.php">Rekomendasi Numpang Uji</a></li>
+                    <li><a href="pengajuan.php">Rekomendasi Rubah Bentuk</a></li>
+                    <li><a href="pengajuan.php">Rekomendasi Rubah Sifat</a></li>
+                    <li><a href="cek_status.php">Cek Status Berkas</a></li>
                 </ul>
             </div>
 
@@ -53,14 +46,12 @@
                     <input type="submit" value="Isi Survey" class="btn btn-primary">
                 </form>
 
-                <h4 class="mt-4">SIAP KIR GRESIK</h4>
+                <h4 class="mt-4">PORTAL DISHUB FAKFAK</h4>
                 <p>
-                    Unduh aplikasi resmi Siap Kir Gresik untuk kemudahan dalam layanan pengujian kendaraan bermotor.
-                    Klik link di bawah ini untuk mengunduh aplikasinya.
+                    Akses seluruh layanan Dinas Perhubungan Kabupaten Fakfak melalui portal utama SIM Dishub.
                 </p>
-                <a href="https://play.google.com/store/apps/details?id=com.inotafstudio.kirgresik&pcampaignid=web_share"
-                    target="_blank" class="btn btn-success">
-                    <i class="bi bi-google-play"></i> Unduh di Play Store
+                <a href="../../index.php" class="btn btn-primary">
+                    <i class="bi bi-grid"></i> Portal Utama
                 </a>
             </div>
 
@@ -68,10 +59,10 @@
     </div>
 
     <div class="container copyright text-center mt-4">
-        <p>&copy; <?php echo date("Y"); ?> Sistem Informasi Rekomendasi UPTD PKB Gresik</p>
+        <p>&copy; <?php echo date("Y"); ?> SIM Dishub — Dinas Perhubungan Kabupaten Fakfak</p>
         <div class="credits">
             <a href="https://bot-hunting.vercel.app/" target="_blank" rel="noopener noreferrer">
-                Bot Hunting Company Limited
+                Dinas Perhubungan Kabupaten Fakfak
             </a>
         </div>
     </div>

@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('login.php');
+require_once '../../core/Csrf.php';
+csrf_verify_request();
 // Sertakan file koneksi.php untuk terhubung ke database
 require_once('../../assets/config.php');
 
@@ -43,7 +45,7 @@ $koneksi->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hapus Petugas</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/css/main.css">
     <style>
         body {
             background-image: url('images/daftar_petugas.jpg');
@@ -138,7 +140,7 @@ $koneksi->close();
                 </ul>
             </div>
         <?php endif; ?>
-        <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]) . '?id=' . $id; ?>" method="POST">
+        <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]) . '?id=' . $id; ?>" method="POST"><?php echo csrf_field(); ?>
             <p>Apakah Anda yakin ingin menghapus petugas ini?</p>
             <button type="submit" name="hapus">Hapus</button>
             <a href="daftar_petugas.php">Batal</a>

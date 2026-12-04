@@ -10,12 +10,12 @@ $sql_petugas = "SELECT * FROM petugas";
 $result_petugas = $koneksi->query($sql_petugas);
 
 ?>
-<?php include("header.php"); ?>
+<?php include '../../views/layouts/admin_header.php'; ?>
 <header class="text-center">
     <h1>Pembayaran Parkir</h1>
 </header>
 <div class="container">
-    <form method="post" action="proses_pembayaran.php">
+    <form method="post" action="proses_pembayaran.php"><?php echo csrf_field(); ?>
         <div class="mb-3"> <!-- Form untuk memilih kendaraan -->
             <label for="kendaraan" class="form-label">Pilih Kendaraan:</label>
             <select class="form-select" id="kendaraan" name="kendaraan" required>
@@ -167,4 +167,4 @@ $result_petugas = $koneksi->query($sql_petugas);
 // Tutup koneksi database
 $koneksi->close();
 ?>
-<?php include("footer.php"); ?>
+<?php include '../../views/layouts/admin_footer.php'; ?>

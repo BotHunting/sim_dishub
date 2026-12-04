@@ -1,7 +1,7 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('login.php');
-include_once 'header.php';
+include_once '../../views/layouts/admin_header.php';
 include_once 'koneksi.php';
 ?>
 <div class="container">
@@ -103,5 +103,5 @@ include_once 'koneksi.php';
 </div>
 <?php
 $koneksi->close();
-include_once 'footer.php';
+include_once '../../views/layouts/admin_footer.php';
 ?>

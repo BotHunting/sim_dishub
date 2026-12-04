@@ -1,6 +1,6 @@
 <?php
 include_once '../../assets/config.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Query SQL untuk mengambil jumlah semua petugas
 $sql = "SELECT COUNT(*) AS total_petugas FROM petugas";

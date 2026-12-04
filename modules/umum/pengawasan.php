@@ -1,7 +1,7 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('login.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 // Include koneksi ke database
 require_once __DIR__ . '/../../assets/config.php';
 // Ambil data pengawasan dari database dengan status "Approved" dan diurutkan berdasarkan tanggal terbaru
@@ -42,13 +42,13 @@ if ($result->num_rows > 0) {
                     <?php foreach ($pengawasan as $index => $data) : ?>
                         <tr>
                             <td><?php echo $index + 1; ?></td>
-                            <td><?php echo $data['tanggal']; ?></td>
-                            <td><?php echo $data['jenis_pengawasan']; ?></td>
-                            <td><?php echo $data['deskripsi']; ?></td>
-                            <td><?php echo $data['status']; ?></td>
+                            <td><?php echo e($data['tanggal']); ?></td>
+                            <td><?php echo e($data['jenis_pengawasan']); ?></td>
+                            <td><?php echo e($data['deskripsi']); ?></td>
+                            <td><?php echo e($data['status']); ?></td>
                             <td>
-                                <?php if (!empty($data['file_upload'])) : ?>
-                                    <a href="admin/lib/spt/<?php echo $data['file_upload']; ?>" class="btn btn-sm btn-primary" target="_blank">View</a>
+                                <?php if (!empty($data['file_google_drive'])) : ?>
+                                    <a href="<?php echo e($data['file_google_drive']); ?>" class="btn btn-sm btn-primary" target="_blank">View</a>
                                 <?php else : ?>
                                     Tidak ada lampiran
                                 <?php endif; ?>

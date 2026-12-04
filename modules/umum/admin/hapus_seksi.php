@@ -1,8 +1,10 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+csrf_verify_request();
 // Mulai sesi
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Sertakan file koneksi ke database
 require_once '../../../assets/config.php';
@@ -63,9 +65,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <?php include_once 'header.php'; ?>
 <div class="container mt-5">
     <h1>Hapus Seksi</h1>
-    <p>Apakah Anda yakin ingin menghapus seksi "<?php echo $seksi['nama_seksi']; ?>"?</p>
+    <p>Apakah Anda yakin ingin menghapus seksi "<?php echo e($seksi['nama_seksi']); ?>"?</p>
     <!-- Form untuk menghapus seksi -->
-    <form action="" method="post">
+    <form action="" method="post"><?php echo csrf_field(); ?>
         <button type="submit" class="btn btn-danger" name="confirm">Ya, Hapus Seksi</button>
         <a href="seksi.php" class="btn btn-secondary">Tidak, Kembali</a>
     </form>
@@ -75,6 +77,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         </div>
     <?php endif; ?>
 </div>
-</body>
-
-</html>
+<?php include_once 'footer.php'; ?>

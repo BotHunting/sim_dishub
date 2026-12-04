@@ -54,7 +54,7 @@ $result = $koneksi->query($sql);
                         echo "<td>";
                         // Tampilkan tombol aksi sesuai status
                         if ($row['status'] === 'Belum Dikembalikan') {
-                            echo "<a href='aksi_pinjam.php?id=" . $row['id'] . "&aksi=kembalikan' class='btn btn-warning btn-sm'>Kembalikan</a>";
+                            echo "<a href='aksi_pinjam.php?id=" . (int) $row['id'] . "&aksi=kembalikan&csrf_token=" . csrf_token() . "' class='btn btn-warning btn-sm'>Kembalikan</a>";
                         } else {
                             echo "<button class='btn btn-secondary btn-sm' disabled>Sudah Dikembalikan</button>";
                         }
@@ -74,7 +74,5 @@ $result = $koneksi->query($sql);
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

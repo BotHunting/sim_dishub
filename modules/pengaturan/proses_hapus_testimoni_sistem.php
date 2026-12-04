@@ -1,7 +1,9 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
-session_start();
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Sertakan file konfigurasi database
 include_once '../../assets/config.php';

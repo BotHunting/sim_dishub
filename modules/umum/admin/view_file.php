@@ -9,7 +9,7 @@ if ($file_name === '' || !preg_match('/^[\w.\- ]+$/', $file_name)) {
 }
 
 // Lokasi folder tempat menyimpan file
-$folder_path = '../templates/anjab';
+$folder_path = '../templates/anjab/';
 
 // Lokasi lengkap file yang akan ditampilkan
 $file_path = $folder_path . $file_name;

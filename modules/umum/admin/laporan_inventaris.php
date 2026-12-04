@@ -1,6 +1,8 @@
 <?php // This file includes koneksi.php, which includes config.php, so no direct change here.
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 require_once 'koneksi.php';
 
 function getTahun()
@@ -71,7 +73,7 @@ function getPegawaiById($id)
 <?php include_once 'header.php'; ?>
 <div class="container mt-5">
     <h1 class="mb-4">Laporan Inventaris</h1>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="start_date">Mulai Tahun:</label>
             <select class="form-control" id="start_date" name="start_date">
@@ -88,7 +90,7 @@ function getPegawaiById($id)
             <label for="pembuat_laporan">Pembuat Laporan (Pilih Pegawai):</label>
             <select class="form-control" id="pembuat_laporan" name="pembuat_laporan">
                 <?php foreach ($pegawai as $pgw) : ?>
-                    <option value="<?php echo $pgw['id']; ?>"><?php echo $pgw['nama']; ?></option>
+                    <option value="<?php echo e($pgw['id']); ?>"><?php echo e($pgw['nama']); ?></option>
                 <?php endforeach; ?>
             </select>
             <button type="submit" class="btn btn-primary mt-2" name="tampilkan_periode">Tampilkan</button>
@@ -99,13 +101,13 @@ function getPegawaiById($id)
         <?php if (empty($laporan_inventaris)) : ?>
             <p class="text-center">Tidak ada data inventaris yang ditemukan.</p>
         <?php else : ?>
-            <form action="cetak_inventaris.php" method="post">
+            <form action="cetak_inventaris.php" method="post"><?php echo csrf_field(); ?>
                 <input type="hidden" name="start_date" value="<?php echo $start_date; ?>">
                 <input type="hidden" name="end_date" value="<?php echo $end_date; ?>">
-                <input type="hidden" name="jabatan" value="<?php echo $pembuat_laporan['jabatan']; ?>">
-                <input type="hidden" name="nama" value="<?php echo $pembuat_laporan['nama']; ?>">
-                <input type="hidden" name="pangkat" value="<?php echo $pembuat_laporan['pangkat']; ?>">
-                <input type="hidden" name="nip" value="<?php echo $pembuat_laporan['nip']; ?>">
+                <input type="hidden" name="jabatan" value="<?php echo e($pembuat_laporan['jabatan']); ?>">
+                <input type="hidden" name="nama" value="<?php echo e($pembuat_laporan['nama']); ?>">
+                <input type="hidden" name="pangkat" value="<?php echo e($pembuat_laporan['pangkat']); ?>">
+                <input type="hidden" name="nip" value="<?php echo e($pembuat_laporan['nip']); ?>">
                 <table class="table mt-4">
                     <thead>
                         <tr>
@@ -147,7 +149,5 @@ function getPegawaiById($id)
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

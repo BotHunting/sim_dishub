@@ -1,11 +1,12 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once 'header.php'; ?>
+require_once '../../core/Csrf.php';
+sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
 
 <div class="container">
     <h1 class="mt-5">Tambah Kendaraan Keluar</h1>
     <div class="form-container">
-        <form action="proses_tambah_kendaraan_keluar.php" method="post" class="mt-3">
+        <form action="proses_tambah_kendaraan_keluar.php" method="post" class="mt-3"><?php echo csrf_field(); ?>
             <div class="mb-3">
                 <label for="nomor_kendaraan" class="form-label">Nomor Kendaraan:</label>
                 <select id="nomor_kendaraan" name="nomor_kendaraan" class="form-select" required>
@@ -73,7 +74,7 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
         </form>
     </div>
 </div>
-<?php include_once 'footer.php'; ?>
+<?php include_once '../../views/layouts/admin_footer.php'; ?>
 <script>
     // Mengatur nilai trayek berdasarkan nomor kendaraan yang dipilih menggunakan AJAX
     document.getElementById('nomor_kendaraan').addEventListener('change', function() {

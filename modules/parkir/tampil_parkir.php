@@ -1,6 +1,6 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once 'header.php'; ?>
+sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
 <main class="main">
 
   <!-- Page Title -->
@@ -59,4 +59,4 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
 
 </main>
 
-<?php include_once 'footer.php'; ?>
+<?php include_once '../../views/layouts/admin_footer.php'; ?>

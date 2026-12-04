@@ -58,7 +58,14 @@
                         echo '<li class="nav-item"><a class="nav-link" href="tampil_kendaraan.php">Kendaraan</a></li>';
                     }
                     ?>
-                    <a class="btn-getstarted" href="../../index.php">Home</a>
+                    <?php
+                    $tw_login = isset($_SESSION["logged_in"]) && $_SESSION["logged_in"] === true;
+                    if ($tw_login): ?>
+                        <a class="btn-getstarted" href="../dashboard/index.php">Admin Workspace</a>
+                        <a class="btn-getstarted" href="../../index.php">Beranda</a>
+                    <?php else: ?>
+                        <a class="btn-getstarted" href="../../index.php">Beranda</a>
+                    <?php endif; ?>
                 </ul>
                 <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
             </nav>

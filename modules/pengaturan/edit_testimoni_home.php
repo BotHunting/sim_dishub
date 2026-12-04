@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 include_once '../../assets/config.php';
 
 // Mengecek apakah parameter id tersedia
@@ -58,11 +60,11 @@ if (isset($_POST['submit'])) {
     exit();
 }
 ?>
-<?php include("../../views/layouts/header.php"); ?>
+<?php include("../../views/layouts/admin_header.php"); ?>
 <div class="container mt-5">
     <h2 class="mb-4">Edit Testimoni</h2>
     <div class="row">
-        <form action="" method="POST" enctype="multipart/form-data">
+        <form action="" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
             <label for="nama">Nama:</label><br>
             <input type="text" class="form-control" id="nama" name="nama" value="<?php echo $nama; ?>"><br><br>
 
@@ -75,8 +77,8 @@ if (isset($_POST['submit'])) {
             <label for="foto">Foto:</label><br>
             <input type="file" class="form-control" id="foto" name="foto"><br><br>
             <?php if (!empty($row['foto'])) : ?>
-                <img src="../../assets/img/testihome/<?php echo $row['foto']; ?>" alt="Foto Lama" style="max-width: 200px;">
-                <input type="hidden" name="foto_lama" value="<?php echo $row['foto']; ?>">
+                <img src="../../assets/img/testihome/<?php echo e($row['foto']); ?>" alt="Foto Lama" style="max-width: 200px;">
+                <input type="hidden" name="foto_lama" value="<?php echo e($row['foto']); ?>">
             <?php endif; ?>
     </div><br>
 
@@ -85,4 +87,4 @@ if (isset($_POST['submit'])) {
     </form>
 </div>
 </div>
-<?php include("../../views/layouts/footer.php"); ?>
+<?php include("../../views/layouts/admin_footer.php"); ?>

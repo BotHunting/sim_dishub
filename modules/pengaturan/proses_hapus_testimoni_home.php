@@ -1,7 +1,9 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
-session_start();
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Include file konfigurasi
 include_once '../../assets/config.php';
@@ -41,7 +43,7 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['id'])) {
     $koneksi->close();
 }
 ?>
-<?php include("../../views/layouts/header.php"); ?>
+<?php include("../../views/layouts/admin_header.php"); ?>
 <main class="main">
     <div class="container">
         <div class="alert alert-warning" role="alert">
@@ -49,8 +51,8 @@ if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['id'])) {
         </div>
         <div class="d-flex justify-content-between">
             <a href="testi_home.php" class="btn btn-secondary">Batal</a>
-            <a href="hapus_testimoni_home.php?id=<?php echo $_GET['id']; ?>&confirm=yes" class="btn btn-danger">Hapus</a>
+            <a href="hapus_testimoni_home.php?csrf_token=<?php echo csrf_token(); ?>&id=<?php echo e($_GET['id']); ?>&confirm=yes" class="btn btn-danger">Hapus</a>
         </div>
     </div>
 </main>
-<?php include("../../views/layouts/footer.php"); ?>
+<?php include("../../views/layouts/admin_footer.php"); ?>

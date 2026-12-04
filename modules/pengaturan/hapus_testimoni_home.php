@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
+require_once '../../core/Csrf.php';
+csrf_verify_request();
 // Include file konfigurasi database
 include_once '../../assets/config.php';
 
@@ -22,7 +24,7 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
         echo "<script>
                 var konfirmasi = confirm('Apakah Anda yakin ingin menghapus testimoni?');
                 if(konfirmasi) {
-                    window.location.href = 'proses_hapus_testimoni_home.php?id=" . $id . "';
+                    window.location.href = 'proses_hapus_testimoni_home.php?csrf_token=" . csrf_token() . "&id=" . $id . "';
                 } else {
                     window.location.href = 'testi_home.php';
                 }

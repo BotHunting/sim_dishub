@@ -1,8 +1,10 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+csrf_verify_request();
 // Mulai sesi
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Sertakan file koneksi ke database
 require_once '../../../assets/config.php';
@@ -63,10 +65,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <?php include_once 'header.php'; ?>
 <div class="container mt-5">
     <h1>Hapus Bidang</h1>
-    <p>Apakah Anda yakin ingin menghapus bidang "<?php echo $bidang['nama_bidang']; ?>"?</p>
+    <p>Apakah Anda yakin ingin menghapus bidang "<?php echo e($bidang['nama_bidang']); ?>"?</p>
     <p>Perhatian: Penghapusan bidang ini akan menghapus semua jabatan yang terkait dengan bidang ini.</p>
     <!-- Form untuk mengkonfirmasi penghapusan bidang -->
-    <form action="" method="post">
+    <form action="" method="post"><?php echo csrf_field(); ?>
         <input type="hidden" name="konfirmasi" value="ya">
         <?php if ($error) : ?>
             <div class="alert alert-danger" role="alert">
@@ -77,6 +79,4 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <a href="bidang.php" class="btn btn-secondary">Tidak, Batalkan</a>
     </form>
 </div>
-</body>
-
-</html>
+<?php include_once 'footer.php'; ?>

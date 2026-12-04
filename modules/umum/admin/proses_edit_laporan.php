@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 // Include file koneksi database
 include_once '../../../assets/config.php'; // This file includes config.php, so no direct change here.
 
@@ -52,8 +54,8 @@ if ($stmt->execute()) {
     $error = "Error: " . $stmt->error;
 }
 
-// Jika terjadi kesalahan, arahkan kembali ke halaman edit_laporan.php dengan pesan error yang sesuai
-header("Location: edit_laporan.php?id=$id&error=$error");
+// Jika terjadi kesalahan, arahkan kembali ke halaman laporan
+header("Location: laporan.php?status=error");
 
 // Tutup statement
 $stmt->close();

@@ -1,5 +1,5 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 include_once '../../assets/config.php';
 
@@ -45,7 +45,7 @@ if (isset($_SESSION['username'])) {
     <div class="container mt-5">
         <h2>Form Testimoni Sistem</h2>
         <div class="row">
-            <form action="proses_input_testimoni_sistem.php" method="POST" enctype="multipart/form-data">
+            <form action="proses_input_testimoni_sistem.php" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
                 <div class="form-group">
                     <label for="nama">Nama:</label>
                     <input type="text" class="form-control" id="nama" name="nama" required><br>
@@ -134,7 +134,7 @@ if (isset($_SESSION['username'])) {
                             echo '            </p>';
                             echo '            <div class="actions">';
                             echo '                <a href="edit_testimoni_sistem.php?id=' . $row['id'] . '" class="btn btn-primary btn-sm">Edit</a>';
-                            echo '                <form action="hapus_testimoni_sistem.php" method="post" class="form-hapus">';
+                            echo '                <form action="hapus_testimoni_sistem.php" method="post" class="form-hapus">' . csrf_field() . '';
                             echo '                    <input type="hidden" name="id" value="' . $row['id'] . '">';
                             echo '                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>';
                             echo '                </form>';

@@ -67,7 +67,7 @@ if (isset($_GET['message'])) {
 
             <div class="row gy-4 mt-1">
                 <div class="col-lg-12" data-aos="fade-up" data-aos-delay="300">
-                    <form action="process_contact.php" method="post" class="php-email-form">
+                    <form action="process_contact.php" method="post" class="php-email-form"><?php echo csrf_field(); ?>
                         <div class="row gy-4">
                             <div class="col-md-6">
                                 <input type="text" name="nama" class="form-control" placeholder="Nama Anda" required="">

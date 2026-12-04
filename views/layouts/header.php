@@ -58,43 +58,41 @@ if (isset($_SESSION['username'])) {
 
             <nav id="navmenu" class="navmenu">
                 <ul>
-                    <li><a href="<?php echo BASE_URL; ?>/index.php" class="active">Home</a></li>
-                    <li><a href="<?php echo BASE_URL; ?>/modules/publik/about.php">About</a></li>
-                    <li><a href="<?php echo BASE_URL; ?>/modules/publik/courses.php">Services</a></li>
-                    <li><a href="<?php echo BASE_URL; ?>/modules/publik/trainers.php">Pegawai</a></li>
-                    <li><a href="<?php echo BASE_URL; ?>/modules/publik/events.php">Pelayanan</a></li>
-                    <li class="dropdown has-dropdown"><a href="#"><span>Menu</span> <i class="bi bi-chevron-down"></i></a>
+                    <li><a href="<?php echo BASE_URL; ?>/index.php">Beranda</a></li>
+                    <li class="dropdown has-dropdown"><a href="#"><span>Layanan Publik</span> <i class="bi bi-chevron-down"></i></a>
                         <ul>
-                            <li><a href="<?php echo BASE_URL; ?>/modules/umum/index.php">Umum</a></li>
-                            <li><a href="<?php echo BASE_URL; ?>/modules/terminal/index.php">Terminal</a></li>
-                            <li><a href="<?php echo BASE_URL; ?>/modules/parkir/index.php">Parkir</a></li>
-                            <li><a href="<?php echo BASE_URL; ?>/modules/pkb/">Pengujian</a></li>
-                            <li><a href="<?php echo BASE_URL; ?>/modules/lalin/index.php">Lalu Lintas</a></li>
-                            <li class="dropdown has-dropdown"><a href="#"><span>Sosial Media</span> <i class="bi bi-chevron-down"></i></a>
-                                <ul>
-                                    <li><a href="https://dishub.fakfakkab.go.id/" class="active" target="_blank">Pemda Fakfak</a></li>
-                                    <li><a href="https://www.facebook.com/dishub.fakfak" target="_blank">Facebook</a></li>
-                                    <li><a href="https://discord.gg/Zuh4ES92Hm" target="_blank">Discord</a></li>
-                                    <?php echo isset($_SESSION['username']) ? '<li><a href="https://chat.whatsapp.com/LNr7o9wiaNPDtaOedCyxfq" target="_blank">WhatsApp</a></li>' : ''; ?>
-                                </ul>
-                            </li>
+                            <li><a href="<?php echo BASE_URL; ?>/modules/umum/index.php">Pelayanan Umum &amp; Surat</a></li>
+                            <li><a href="<?php echo BASE_URL; ?>/modules/terminal/index.php">Terminal &amp; Angkutan</a></li>
+                            <li><a href="<?php echo BASE_URL; ?>/modules/parkir/index.php">Perparkiran &amp; Retribusi</a></li>
+                            <li><a href="<?php echo BASE_URL; ?>/modules/pkb/index.php">Pengujian Kendaraan (PKB)</a></li>
+                            <li><a href="<?php echo BASE_URL; ?>/modules/lalin/index.php">Lalu Lintas &amp; CCTV</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="<?php echo BASE_URL; ?>/modules/publik/transparansi.php">Transparansi Data</a></li>
+                    <li class="dropdown has-dropdown"><a href="#"><span>Profil &amp; Kontak</span> <i class="bi bi-chevron-down"></i></a>
+                        <ul>
+                            <li><a href="<?php echo BASE_URL; ?>/modules/publik/about.php">Tentang Dishub</a></li>
+                            <li><a href="<?php echo BASE_URL; ?>/modules/publik/trainers.php">Direktori Pegawai</a></li>
+                            <li><a href="<?php echo BASE_URL; ?>/modules/publik/contact.php">Kontak &amp; Aduan</a></li>
+                            <li><a href="https://dishub.fakfakkab.go.id/" target="_blank">Pemda Fakfak</a></li>
+                            <li><a href="https://www.facebook.com/dishub.fakfak" target="_blank">Facebook</a></li>
+                            <li><a href="https://discord.gg/Zuh4ES92Hm" target="_blank">Discord</a></li>
                             <?php
                             if (isset($_SESSION['username']) && $rules !== 'Staff') {
                                 echo '<li><a href="' . BASE_URL . '/modules/pengaturan/setting.php">Setting</a></li>';
-                                echo '<li><a href="' . BASE_URL . '/modules/pengaturan/key.php">Troubleshoot</a></li>';
                             }
                             ?>
                         </ul>
                     </li>
-                    <li><a href="<?php echo BASE_URL; ?>/modules/publik/contact.php">Contact</a></li>
                 </ul>
                 <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
             </nav>
 
             <?php if ($logged_in) : ?>
+                <a class="btn-getstarted" href="<?php echo BASE_URL; ?>/modules/dashboard/index.php">Dashboard Kerja</a>
                 <a class="btn-getstarted" href="<?php echo BASE_URL; ?>/modules/auth/logout.php">Logout</a>
             <?php else : ?>
-                <a class="btn-getstarted" href="<?php echo BASE_URL; ?>/modules/auth/login.php">Login</a>
+                <a class="btn-getstarted" href="<?php echo BASE_URL; ?>/modules/auth/login.php">Login Petugas</a>
             <?php endif; ?>
 
         </div>

@@ -1,5 +1,5 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Inisialisasi variabel $logout_button
 $logout_button = '';
@@ -61,7 +61,7 @@ if (isset($_SESSION['username'])) {
                 ?>
                         <div class="col-lg-4 col-md-6 member" data-aos="fade-up" data-aos-delay="100">
                             <div class="member-img">
-                                <img src="../../assets/img/team/<?php echo $row['foto']; ?>" class="img-fluid" alt="">
+                                <img src="../../assets/img/team/<?php echo e($row['foto']); ?>" class="img-fluid" alt="">
                                 <div class="social">
                                     <a href="#"><i class="bi bi-twitter"></i></a>
                                     <a href="#"><i class="bi bi-facebook"></i></a>
@@ -70,9 +70,9 @@ if (isset($_SESSION['username'])) {
                                 </div>
                             </div>
                             <div class="member-info text-center">
-                                <h4><?php echo $row['nama']; ?></h4>
-                                <span class=""><?php echo $row['jabatan']; ?></span>
-                                <p><?php echo $row['keterangan']; ?></p>
+                                <h4><?php echo e($row['nama']); ?></h4>
+                                <span class=""><?php echo e($row['jabatan']); ?></span>
+                                <p><?php echo e($row['keterangan']); ?></p>
                             </div>
                         </div><!-- End Team Member -->
                 <?php

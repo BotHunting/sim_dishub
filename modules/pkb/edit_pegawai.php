@@ -1,7 +1,7 @@
 <?php
-require_once '../../core/auth.php';
+require_once __DIR__ . '/_init.php';
 sim_require_login('../auth/login.php');
-include("header.php");
+include '../../views/layouts/admin_header.php';
 
 // Mengambil ID pegawai dari URL
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
@@ -52,7 +52,7 @@ if ($result->num_rows > 0) {
 
     <div class="container mt-5">
         <h2>Form Edit Pegawai</h2>
-        <form action="proses_editpegawai.php" method="POST" enctype="multipart/form-data">
+        <form action="proses_editpegawai.php" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
             <input type="hidden" name="id" value="<?php echo htmlspecialchars($row['id']); ?>"> <!-- ID Pegawai -->
             <div class="form-group">
                 <label for="nama">Nama Pegawai:</label><br>
@@ -104,4 +104,4 @@ if ($result->num_rows > 0) {
 
 </main>
 
-<?php include("footer.php"); ?>
+<?php include '../../views/layouts/admin_footer.php'; ?>

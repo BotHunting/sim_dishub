@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_kepala('../auth/login.php');
+require_once '../../core/Csrf.php';
+csrf_verify_request();
 // Include file koneksi.php untuk menghubungkan ke database
 include_once '../../assets/config.php';
 

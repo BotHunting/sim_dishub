@@ -1,7 +1,9 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
-session_start(); // This file includes koneksi.php, which includes config.php, so no direct change here.
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
+if (session_status() === PHP_SESSION_NONE) { session_start(); } // This file includes koneksi.php, which includes config.php, so no direct change here.
 require_once '../../../assets/config.php';
 
 if (isset($_GET['id']) && is_numeric($_GET['id'])) { // Periksa apakah id barang adalah numerik
@@ -36,6 +38,9 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) { // Periksa apakah id barang
                     $nama_safe = preg_replace('/[^\w\-]/', '_', $nama_barang);
                     $foto_filename = $nama_safe . '_' . uniqid() . '.' . $foto_ext;
                     $foto_destination = '../templates/pengelolaan/' . $foto_filename;
+                    if (!is_dir('../templates/pengelolaan')) {
+                        mkdir('../templates/pengelolaan', 0755, true);
+                    }
 
                     if (move_uploaded_file($foto_tmp_name, $foto_destination)) {
                         // Hapus foto lama jika ada
@@ -49,7 +54,7 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) { // Periksa apakah id barang
                         // Update data barang dengan foto baru
                         $query = "UPDATE pengelolaan SET nomor_inventaris=?, nama_barang=?, jumlah=?, kondisi=?, foto=?, tahun=? WHERE id=?";
                         $stmt = $koneksi->prepare($query);
-                        $stmt->bind_param("ssiissi", $nomor_inventaris, $nama_barang, $jumlah, $kondisi, $foto_destination, $tahun, $id_barang);
+                        $stmt->bind_param("ssissii", $nomor_inventaris, $nama_barang, $jumlah, $kondisi, $foto_destination, $tahun, $id_barang);
                     } else {
                         echo "Error uploading file.";
                         exit();
@@ -62,7 +67,7 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) { // Periksa apakah id barang
                 // Update data barang tanpa foto baru
                 $query = "UPDATE pengelolaan SET nomor_inventaris=?, nama_barang=?, jumlah=?, kondisi=?, tahun=? WHERE id=?";
                 $stmt = $koneksi->prepare($query);
-                $stmt->bind_param("ssiisi", $nomor_inventaris, $nama_barang, $jumlah, $kondisi, $tahun, $id_barang);
+                $stmt->bind_param("ssisii", $nomor_inventaris, $nama_barang, $jumlah, $kondisi, $tahun, $id_barang);
             }
 
             // Eksekusi query update

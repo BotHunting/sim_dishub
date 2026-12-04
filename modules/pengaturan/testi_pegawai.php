@@ -1,5 +1,5 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Inisialisasi variabel $logout_button
 $logout_button = '';
@@ -41,7 +41,7 @@ if (isset($_SESSION['username'])) {
 
     <div class="container mt-5">
         <h2>Form Testimoni Pegawai</h2>
-        <form action="proses_input_testimoni_pegawai.php" method="POST" enctype="multipart/form-data">
+        <form action="proses_input_testimoni_pegawai.php" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="nama">Nama:</label><br>
                 <input type="text" class="form-control" id="nama" name="nama" required><br><br>
@@ -86,7 +86,7 @@ if (isset($_SESSION['username'])) {
                 ?>
                         <div class="col-lg-4 col-md-6 member" data-aos="fade-up" data-aos-delay="100">
                             <div class="member-img">
-                                <img src="../../assets/img/team/<?php echo $row['foto']; ?>" class="img-fluid" alt="">
+                                <img src="../../assets/img/team/<?php echo e($row['foto']); ?>" class="img-fluid" alt="">
                                 <div class="social">
                                     <a href="#"><i class="bi bi-twitter"></i></a>
                                     <a href="#"><i class="bi bi-facebook"></i></a>
@@ -95,13 +95,13 @@ if (isset($_SESSION['username'])) {
                                 </div>
                             </div>
                             <div class="member-info text-center">
-                                <h4><?php echo $row['nama']; ?></h4>
-                                <span class=""><?php echo $row['jabatan']; ?></span>
-                                <p><?php echo $row['keterangan']; ?></p>
+                                <h4><?php echo e($row['nama']); ?></h4>
+                                <span class=""><?php echo e($row['jabatan']); ?></span>
+                                <p><?php echo e($row['keterangan']); ?></p>
                                 <!-- Tombol aksi edit dan hapus -->
                                 <div class="mt-3">
-                                    <a href="edit_testimoni_pegawai.php?id=<?php echo $row['id']; ?>" class="btn btn-primary btn-sm">Edit</a> | 
-                                    <a href="hapus_testimoni_pegawai.php?id=<?php echo $row['id']; ?>" class="btn btn-danger btn-sm">Hapus</a>
+                                    <a href="edit_testimoni_pegawai.php?id=<?php echo e($row['id']); ?>" class="btn btn-primary btn-sm">Edit</a> | 
+                                    <a href="hapus_testimoni_pegawai.php?csrf_token=<?php echo csrf_token(); ?>&id=<?php echo e($row['id']); ?>" class="btn btn-danger btn-sm">Hapus</a>
                                 </div>
                             </div>
                         </div><!-- End Team Member -->

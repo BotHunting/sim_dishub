@@ -1,6 +1,6 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once 'header.php'; ?>
+sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
 <div class="container mt-5">
     <h1>Laporan Kendaraan Keluar</h1>
     <form action="" method="get" class="mb-3">
@@ -144,4 +144,4 @@ sim_require_login('login.php'); include_once 'header.php'; ?>
         <button type="submit" class="btn btn-primary">Cetak Laporan</button>
     </form>
 </div>
-<?php include_once 'footer.php'; ?>
+<?php include_once '../../views/layouts/admin_footer.php'; ?>

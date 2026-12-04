@@ -1,5 +1,5 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Cek apakah admin sudah login, jika sudah redirect ke halaman dashboard
 if (isset($_SESSION["logged_in"]) && $_SESSION["logged_in"] === true) {
@@ -9,6 +9,8 @@ if (isset($_SESSION["logged_in"]) && $_SESSION["logged_in"] === true) {
 
 // Sertakan file koneksi.php
 include_once 'koneksi.php';
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
 // Definisikan variabel kosong untuk menyimpan pesan error
 $username = $password = "";
@@ -51,7 +53,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 // Memeriksa apakah username dan password cocok
                 if ($stmt->num_rows == 1) {
                     // Mulai session baru
-                    session_start();
+                    if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
                     // Menyimpan data di session variables
                     $_SESSION["logged_in"] = true;
@@ -84,11 +86,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
-    <link rel="icon" href="images/logo.png" type="image/png">
+    <link rel="icon" href="assets/img/logo.png" type="image/png">
     <link rel="stylesheet" href="css/style.css">
     <style>
         body {
-            background-image: url('images/login.jpg');
+            background-image: url('assets/img/login.jpg');
             background-size: cover;
             background-position: center;
             overflow-x: auto;
@@ -170,9 +172,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <body>
     <div class="container">
         <div class="logo">
-            <img src="images/logo.png" alt="Logo">
+            <img src="assets/img/logo.png" alt="Logo">
         </div>
-        <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+        <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
             <div class="form-group <?php echo (!empty($username_err)) ? 'has-error' : ''; ?>">
                 <label>Username</label>
                 <input type="text" name="username" value="<?php echo $username; ?>">

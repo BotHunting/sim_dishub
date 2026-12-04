@@ -54,7 +54,7 @@ sim_require_login('../login.php'); include_once 'header.php'; // header.php akan
                                         if ($rules !== 'Staff') {
                                             echo "<td>";
                                             echo "<a href='edit_pegawai.php?id=" . htmlspecialchars($sub_row['id']) . "' class='btn btn-warning btn-sm me-1'><i class='fas fa-edit'></i> Edit</a>";
-                                            echo "<a href='hapus_pegawai.php?id=" . htmlspecialchars($sub_row['id']) . "' class='btn btn-danger btn-sm' onclick='return confirm(\"Yakin ingin menghapus data ini?\")'><i class='fas fa-trash'></i> Hapus</a>";
+                                            echo "<a href='hapus_pegawai.php?csrf_token=" . csrf_token() . "&id=" . htmlspecialchars($sub_row['id']) . "' class='btn btn-danger btn-sm' onclick='return confirm(\"Yakin ingin menghapus data ini?\")'><i class='fas fa-trash'></i> Hapus</a>";
                                             echo "</td>";
                                         }
                                         echo "</tr>";
@@ -103,6 +103,5 @@ sim_require_login('../login.php'); include_once 'header.php'; // header.php akan
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/js/all.min.js"></script>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

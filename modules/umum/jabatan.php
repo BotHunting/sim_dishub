@@ -1,7 +1,7 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('login.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once __DIR__ . '/../../assets/config.php';
 
 $query_bidang = "SELECT * FROM bidang";
@@ -85,15 +85,15 @@ if ($result_bidang && $result_bidang->num_rows > 0) {
                             <?php foreach ($jabatan_list as $index => $jabatan) : ?>
                                 <tr>
                                     <td><?php echo $index + 1; ?></td>
-                                    <td><?php echo $jabatan['nama_jabatan']; ?></td>
+                                    <td><?php echo e($jabatan['nama_jabatan']); ?></td>
                                     <td>
                                         <?php if (!empty($jabatan['anjab'])) : ?>
-                                            <a href="<?php echo $jabatan['anjab']; ?>" target="_blank" class="btn btn-primary">View</a>
+                                            <a href="<?php echo e($jabatan['anjab']); ?>" target="_blank" class="btn btn-primary">View</a>
                                         <?php else : ?>
                                             File Belum Upload
                                         <?php endif; ?>
                                     </td>
-                                    <td><?php echo $jabatan['jumlah_pegawai']; ?></td>
+                                    <td><?php echo e($jabatan['jumlah_pegawai']); ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

@@ -34,14 +34,14 @@
                     if (isset($_SESSION["logged_in"]) && $_SESSION["logged_in"] === true) {
                         echo '<li class="nav-item"><a class="nav-link" href="index.php">Dashboard</a></li>';
                         echo '<li class="nav-item"><a class="nav-link" href="tambah_kendaraan.php">Tambah Kendaraan</a></li>';
-                        echo '<li class="nav-item"><a class="nav-link" href="tambah_terminal.php">Tambah Terminal</a></li>';
+                        echo '<li class="nav-item"><a class="nav-link" href="daftar_lokasi.php">Lokasi Parkir</a></li>';
                         echo '<li class="nav-item"><a class="nav-link" href="tambah_petugas.php">Tambah Petugas</a></li>';
                         echo '<li class="nav-item"><a class="nav-link" href="laporan.php">Laporan</a></li>';
                         echo '<li class="nav-item"><a class="nav-link" href="../auth/register.php">Tambah Admin</a></li>';
                     } else {
                         echo '<li class="nav-item"><a class="nav-link" href="index.php">Beranda</a></li>';
-                        echo '<li class="nav-item"><a class="nav-link" href="tampil_kendaraan.php">Data Kendaraan</a></li>';
-                        echo '<li class="nav-item"><a class="nav-link" href="tampil_terminal.php">Informasi Terminal</a></li>';
+                        echo '<li class="nav-item"><a class="nav-link" href="daftar_kendaraan.php">Data Kendaraan</a></li>';
+                        echo '<li class="nav-item"><a class="nav-link" href="info_parkir.php">Informasi Parkir</a></li>';
                         echo '<li class="nav-item"><a class="nav-link" href="tampil_petugas.php">Data Petugas</a></li>';
                     }
                     ?>

@@ -1,7 +1,7 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('login.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 // Include koneksi ke database
 require_once __DIR__ . '/../../assets/config.php';
 // Ambil data laporan dengan status "Approved" dari database
@@ -72,14 +72,14 @@ $stmt->close();
                     <?php foreach ($laporan as $index => $data) : ?>
                         <tr>
                             <td><?php echo $index + 1; ?></td>
-                            <td><?php echo $data['nomor_surat']; ?></td>
-                            <td><?php echo $data['tanggal']; ?></td>
-                            <td><?php echo $data['jenis_laporan']; ?></td>
-                            <td><?php echo $data['isi']; ?></td>
-                            <td><?php echo $data['status']; ?></td>
+                            <td><?php echo e($data['nomor_surat']); ?></td>
+                            <td><?php echo e($data['tanggal']); ?></td>
+                            <td><?php echo e($data['jenis_laporan']); ?></td>
+                            <td><?php echo e($data['isi']); ?></td>
+                            <td><?php echo e($data['status']); ?></td>
                             <td>
                                 <?php if (!empty($data['file_google_drive'])) : ?>
-                                    <a href="<?php echo $data['file_google_drive']; ?>" class="btn btn-sm btn-primary" target="_blank">Lihat Lampiran</a>
+                                    <a href="<?php echo e($data['file_google_drive']); ?>" class="btn btn-sm btn-primary" target="_blank">Lihat Lampiran</a>
                                 <?php else : ?>
                                     Tidak ada lampiran
                                 <?php endif; ?>

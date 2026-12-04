@@ -42,3 +42,19 @@ if (!function_exists('csrf_verify')) {
         }
     }
 }
+
+if (!function_exists('csrf_verify_request')) {
+    /**
+     * Verifikasi token dari $_REQUEST (GET/POST) — untuk handler hapus_*
+     * yang masih memakai link GET. Token dikirim via query param
+     * ?csrf_token=... pada link hapus.
+     */
+    function csrf_verify_request(): void
+    {
+        $token = $_REQUEST['csrf_token'] ?? '';
+        if (!is_string($token) || !hash_equals($_SESSION['_csrf'] ?? '', $token)) {
+            http_response_code(419);
+            exit('Sesi kedaluwarsa atau token tidak valid. Muat ulang halaman.');
+        }
+    }
+}

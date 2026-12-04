@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
+require_once '../../core/Csrf.php';
+csrf_verify_request();
 include_once '../../assets/config.php';
 
 // Periksa apakah parameter id telah diterima
@@ -10,7 +12,7 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
     echo '<script>';
     echo 'var confirmation = confirm("Apakah Anda yakin ingin menghapus testimoni ini?");';
     echo 'if (confirmation) {';
-    echo '  window.location.href = "proses_hapus_testimoni_pegawai.php?id=' . $id . '";';
+    echo '  window.location.href = "proses_hapus_testimoni_pegawai.php?csrf_token=' . csrf_token() . '&id=' . $id . '";';
     echo '}';
     echo '</script>';
 } else {

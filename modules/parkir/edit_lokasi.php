@@ -1,6 +1,8 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('login.php');
+require_once '../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 // Sertakan file koneksi.php untuk terhubung ke database
 require_once('../../assets/config.php');
 
@@ -68,7 +70,7 @@ $koneksi->close();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Lokasi</title>
     <link rel="icon" href="images/logo.png" type="image/png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assets/css/main.css">
     <style>
         body {
             background-image: url('images/tambah_lokasi.jpg');
@@ -191,7 +193,7 @@ $koneksi->close();
                 <?php echo $message; ?>
             </div>
         <?php endif; ?>
-        <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]) . '?id=' . $id; ?>" method="POST">
+        <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]) . '?id=' . $id; ?>" method="POST"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="lokasi">Lokasi:</label>
                 <input type="text" name="lokasi" id="lokasi" value="<?php echo $lokasi; ?>">

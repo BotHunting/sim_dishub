@@ -1,6 +1,8 @@
 <?php // This file includes koneksi.php, which includes config.php, so no direct change here.
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 require_once 'koneksi.php';
 
 // Fungsi untuk mengambil data riwayat absensi berdasarkan rentang waktu
@@ -29,7 +31,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <?php include_once 'header.php'; ?>
 <div class="container mt-5">
     <h1 class="mb-4">Laporan Absensi</h1>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
+    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="tanggal">Tampilkan Harian:</label>
             <input type="date" class="form-control" id="tanggal" name="tanggal">
@@ -42,7 +44,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <?php if (empty($riwayat_absensi)) : ?>
             <p class="text-center">Tidak ada data absensi yang ditemukan.</p>
         <?php else : ?>
-            <form action="cetak_laporan_absensi.php" method="post">
+            <form action="cetak_laporan_absensi.php" method="post"><?php echo csrf_field(); ?>
                 <input type="hidden" name="tanggal" value="<?php echo $tanggal; ?>">
                 <table class="table mt-4">
                     <thead>
@@ -65,16 +67,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         <?php foreach ($riwayat_absensi as $data) : ?>
                             <tr>
                                 <td><?php echo $no++; ?></td>
-                                <td><?php echo $data['nama']; ?></td>
-                                <td><?php echo $data['pangkat']; ?></td>
-                                <td><?php echo $data['nip']; ?></td>
-                                <td><?php echo $data['jabatan']; ?></td>
-                                <td><?php echo $data['bidang']; ?></td>
-                                <td><?php echo $data['waktu_pagi']; ?></td>
-                                <td><?php echo $data['waktu_sore']; ?></td>
-                                <td><?php echo $data['keterangan']; ?></td>
-                                <td><?php echo $data['tanggal_absensi']; ?></td>
-                                <td><?php echo $data['created_at']; ?></td>
+                                <td><?php echo e($data['nama']); ?></td>
+                                <td><?php echo e($data['pangkat']); ?></td>
+                                <td><?php echo e($data['nip']); ?></td>
+                                <td><?php echo e($data['jabatan']); ?></td>
+                                <td><?php echo e($data['bidang']); ?></td>
+                                <td><?php echo e($data['waktu_pagi']); ?></td>
+                                <td><?php echo e($data['waktu_sore']); ?></td>
+                                <td><?php echo e($data['keterangan']); ?></td>
+                                <td><?php echo e($data['tanggal_absensi']); ?></td>
+                                <td><?php echo e($data['created_at']); ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -87,7 +89,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>

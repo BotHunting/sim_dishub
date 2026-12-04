@@ -1,7 +1,9 @@
-<?php include_once 'header.php'; ?>
+<?php
+require_once '../../core/Csrf.php';
+include_once 'header.php'; ?>
 <div class="container">
   <h1 class="mt-5">Pendaftaran</h1>
-  <form action="javascript:void(0)" method="post" class="mt-3">
+  <form action="javascript:void(0)" method="post" class="mt-3"><?php echo csrf_field(); ?>
     <div class="mb-3">
       <label for="nama" class="form-label">Nama Lengkap</label>
       <input type="text" class="form-control" id="nama" name="nama" required>

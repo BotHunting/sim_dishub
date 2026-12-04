@@ -1,8 +1,10 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 // Mulai sesi
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Sertakan file koneksi ke database
 require_once '../../../assets/config.php';
@@ -41,11 +43,14 @@ if ($result && $result->num_rows > 0) {
 // Periksa apakah file PDF telah dipilih untuk diunggah
 if ($_FILES["file_pdf"]["error"] == UPLOAD_ERR_OK) {
     // Upload file PDF
-    $target_dir = "../templates/anjab";
+    $target_dir = "../templates/anjab/";
+    if (!is_dir($target_dir)) {
+        mkdir($target_dir, 0755, true);
+    }
     $file_name = $_FILES["file_pdf"]["name"];
     $file_extension = pathinfo($file_name, PATHINFO_EXTENSION);
-    $file_name_only = pathinfo($file_name, PATHINFO_FILENAME);
-    $new_file_name = $jabatan['nama_jabatan'] . "." . $file_extension;
+    $nama_jabatan_safe = preg_replace('/[^\w\-]/', '_', $jabatan['nama_jabatan']);
+    $new_file_name = $nama_jabatan_safe . "." . $file_extension;
     $target_file = $target_dir . basename($new_file_name);
     $uploadOk = 1;
     $file_type = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));

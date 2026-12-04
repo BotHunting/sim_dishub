@@ -1,5 +1,5 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 include_once '../../assets/config.php';
 // Inisialisasi variabel $logout_button
@@ -42,7 +42,7 @@ if (isset($_SESSION['username'])) {
 
     <div class="container mt-5">
         <h2>Form Testimoni</h2>
-        <form action="proses_input_testimoni.php" method="POST" enctype="multipart/form-data">
+        <form action="proses_input_testimoni.php" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
             <div class="form-group">
                 <label for="nama">Nama:</label>
                 <input type="text" class="form-control" id="nama" name="nama" required><br><br>
@@ -81,11 +81,11 @@ if (isset($_SESSION['username'])) {
                 ?>
                         <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
                             <div class="member">
-                                <img src="../../assets/img/testihome/<?php echo $row['foto']; ?>" class="img-fluid" alt="">
+                                <img src="../../assets/img/testihome/<?php echo e($row['foto']); ?>" class="img-fluid" alt="">
                                 <div class="member-content">
-                                    <h4><?php echo $row['nama']; ?></h4>
-                                    <span><?php echo $row['jabatan']; ?></span>
-                                    <p><?php echo $row['keterangan']; ?></p>
+                                    <h4><?php echo e($row['nama']); ?></h4>
+                                    <span><?php echo e($row['jabatan']); ?></span>
+                                    <p><?php echo e($row['keterangan']); ?></p>
                                     <div class="social">
                                         <!-- Tambahkan tautan sosial media sesuai kebutuhan -->
                                         <!-- Contoh: <a href=""><i class="bi bi-twitter"></i></a> -->
@@ -93,8 +93,8 @@ if (isset($_SESSION['username'])) {
                                         <!-- Contoh: <a href=""><i class="bi bi-instagram"></i></a> -->
                                         <!-- Contoh: <a href=""><i class="bi bi-linkedin"></i></a> -->
                                         <!-- Tambahkan tombol edit dan hapus -->
-                                        <a href="edit_testimoni_home.php?id=<?php echo $row['id']; ?>" class="btn btn-primary btn-sm">Edit</a> | 
-                                        <a href="hapus_testimoni_home.php?id=<?php echo $row['id']; ?>" class="btn btn-danger btn-sm">Hapus</a>
+                                        <a href="edit_testimoni_home.php?id=<?php echo e($row['id']); ?>" class="btn btn-primary btn-sm">Edit</a> | 
+                                        <a href="hapus_testimoni_home.php?csrf_token=<?php echo csrf_token(); ?>&id=<?php echo e($row['id']); ?>" class="btn btn-danger btn-sm">Hapus</a>
                                     </div>
                                 </div>
                             </div>

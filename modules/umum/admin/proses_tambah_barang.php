@@ -1,6 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 // Pastikan form telah di-submit
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Include koneksi database
@@ -14,45 +16,46 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $tahun = $_POST['tahun'];
 
     // Tangkap data foto
-    $foto_name = $_FILES['foto']['name'];
-    $foto_tmp = $_FILES['foto']['tmp_name'];
-    $foto_size = $_FILES['foto']['size'];
-    $foto_error = $_FILES['foto']['error'];
+    $foto_name = $_FILES['foto']['name'] ?? '';
+    $foto_tmp = $_FILES['foto']['tmp_name'] ?? '';
+    $foto_error = $_FILES['foto']['error'] ?? UPLOAD_ERR_NO_FILE;
 
-    // Cek apakah ada file yang diupload
-    if ($foto_error === 0) {
-        // File berhasil diupload
-        // Tentukan lokasi penyimpanan foto
-        $foto_destination = '../templates/pengelolaan/' . $nama_barang . '_' . uniqid() . '_' . $foto_name;
+    $foto_destination = null;
+    $ext_izin = ['jpg', 'jpeg', 'png', 'gif'];
+    $ext_file = strtolower(pathinfo($foto_name, PATHINFO_EXTENSION));
 
-        // Pindahkan file ke lokasi tujuan
-        if (move_uploaded_file($foto_tmp, $foto_destination)) {
-            // Gunakan prepared statement untuk mencegah SQL Injection
-            $sql = "INSERT INTO pengelolaan (nomor_inventaris, nama_barang, jumlah, kondisi, tahun, foto) VALUES (?, ?, ?, ?, ?, ?)";
-            $stmt = $koneksi->prepare($sql);
-            $stmt->bind_param("ssisis", $nomor_inventaris, $nama_barang, $jumlah, $kondisi, $tahun, $foto_destination);
-
-            if ($stmt->execute()) {
-                // Data berhasil disimpan
-                header("Location: pengelolaan.php");
-                exit();
-            } else {
-                // Terjadi kesalahan saat menyimpan data ke database
-                echo "Error: " . $sql . "<br>" . $koneksi->error;
-            }
-
-            // Tutup statement
-            $stmt->close();
-        } else {
-            // Gagal memindahkan file
-            echo "Maaf, terjadi kesalahan saat mengupload file.";
+    // File opsional: jika diupload, validasi dan simpan
+    if ($foto_error === UPLOAD_ERR_OK) {
+        if (!in_array($ext_file, $ext_izin, true)) {
+            echo "File harus berupa gambar (jpg, jpeg, png, gif).";
+            exit();
         }
-    } else {
-        // File gagal diupload
+        $nama_safe = preg_replace('/[^\w\-]/', '_', $nama_barang);
+        $foto_destination = '../templates/pengelolaan/' . $nama_safe . '_' . uniqid() . '.' . $ext_file;
+        if (!is_dir('../templates/pengelolaan')) {
+            mkdir('../templates/pengelolaan', 0755, true);
+        }
+        if (!move_uploaded_file($foto_tmp, $foto_destination)) {
+            echo "Maaf, terjadi kesalahan saat mengupload file.";
+            exit();
+        }
+    } elseif ($foto_error !== UPLOAD_ERR_NO_FILE) {
         echo "Maaf, terjadi kesalahan saat mengupload file.";
+        exit();
     }
 
-    // Tutup koneksi database
+    // Gunakan prepared statement untuk mencegah SQL Injection
+    $sql = "INSERT INTO pengelolaan (nomor_inventaris, nama_barang, jumlah, kondisi, tahun, foto) VALUES (?, ?, ?, ?, ?, ?)";
+    $stmt = $koneksi->prepare($sql);
+    $stmt->bind_param("ssisis", $nomor_inventaris, $nama_barang, $jumlah, $kondisi, $tahun, $foto_destination);
+
+    if ($stmt->execute()) {
+        header("Location: pengelolaan.php");
+        exit();
+    } else {
+        echo "Error: " . $koneksi->error;
+    }
+    $stmt->close();
     $koneksi->close();
 } else {
     // Jika form tidak di-submit secara valid, redirect ke halaman tambah_barang.php

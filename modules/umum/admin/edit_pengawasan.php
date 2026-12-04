@@ -1,7 +1,9 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
-session_start();
+require_once '../../../core/Csrf.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
+if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once '../../../assets/config.php'; // Update to use config.php
 $id = $nomor_surat = $jenis_pengawasan = $tanggal = $deskripsi = $status = $file_google_drive = '';
 $error = '';
@@ -63,22 +65,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <?php include("header.php"); ?>
 <div class="container mt-5">
     <h2>Edit Surat Perintah</h2>
-    <form method="POST" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]) . "?id=" . $id; ?>">
+    <form method="POST" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]) . "?id=" . $id; ?>"><?php echo csrf_field(); ?>
         <div class="form-group">
             <label for="nomor_surat" class="form-label">Nomor Surat</label>
-            <input type="text" class="form-control" id="nomor_surat" name="nomor_surat" value="<?php echo $nomor_surat; ?>">
+            <input type="text" class="form-control" id="nomor_surat" name="nomor_surat" value="<?php echo e($nomor_surat); ?>">
         </div>
         <div class="form-group">
             <label>Jenis SPT:</label>
-            <input type="text" name="jenis_pengawasan" class="form-control" value="<?php echo $jenis_pengawasan; ?>">
+            <input type="text" name="jenis_pengawasan" class="form-control" value="<?php echo e($jenis_pengawasan); ?>">
         </div>
         <div class="form-group">
             <label>Tanggal:</label>
-            <input type="date" name="tanggal" class="form-control" value="<?php echo $tanggal; ?>">
+            <input type="date" name="tanggal" class="form-control" value="<?php echo e($tanggal); ?>">
         </div>
         <div class="form-group">
             <label>Deskripsi:</label>
-            <textarea name="deskripsi" class="form-control"><?php echo $deskripsi; ?></textarea>
+            <textarea name="deskripsi" class="form-control"><?php echo e($deskripsi); ?></textarea>
         </div>
         <div class="form-group">
             <label>Status:</label>
@@ -91,14 +93,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <div class="mb-3">
             <label>Link Google Drive Sebelumnya:</label>
             <?php if (!empty($file_google_drive)) : ?>
-                <a href="<?php echo $file_google_drive; ?>" class="btn btn-info" target="_blank">Lihat File</a>
+                <a href="<?php echo e($file_google_drive); ?>" class="btn btn-info" target="_blank">Lihat File</a>
             <?php else : ?>
                 <span class="text-muted">Tidak ada link file sebelumnya</span>
             <?php endif; ?>
         </div>
         <div class="mb-3">
             <label>Masukkan Link Google Drive Baru (jika ingin diperbarui):</label>
-            <input type="text" class="form-control" name="file_google_drive" value="<?php echo $file_google_drive; ?>" placeholder="Masukkan link Google Drive">
+            <input type="text" class="form-control" name="file_google_drive" value="<?php echo e($file_google_drive); ?>" placeholder="Masukkan link Google Drive">
         </div>
         <button type="submit" class="btn btn-primary">Update</button>
         <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
@@ -110,7 +112,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <div style="height: 100px;"></div>
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-</body>
-
-</html>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php include_once 'footer.php'; ?>
