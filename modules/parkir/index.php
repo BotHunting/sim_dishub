@@ -1,46 +1,27 @@
 <?php
 include_once '../../assets/config.php';
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
-// Query untuk menghitung jumlah petugas
-$sql = "SELECT COUNT(*) as total_petugas FROM petugas_parkir";
-$result = $koneksi->query($sql);
-
-$total_petugas = 0;
-if ($result) {
-  $row = $result->fetch_assoc();
-  $total_petugas = $row['total_petugas'];
+// Hitung baris dengan aman: kembalikan 0 bila tabel tidak ada / query gagal
+function pk_count(mysqli $koneksi, string $tabel, string $where = ''): int {
+    $tabel_aman = $koneksi->real_escape_string($tabel);
+    $cek = $koneksi->query("SHOW TABLES LIKE '$tabel_aman'");
+    if (!$cek || $cek->num_rows === 0) {
+        return 0;
+    }
+    $sql = "SELECT COUNT(*) AS total FROM `$tabel`" . ($where ? " WHERE $where" : '');
+    $result = $koneksi->query($sql);
+    if (!$result) {
+        return 0;
+    }
+    $row = $result->fetch_assoc();
+    return (int)($row['total'] ?? 0);
 }
 
-
-// Query untuk menghitung jumlah lokasi unik dalam tabel parkir
-$sql = "SELECT COUNT(DISTINCT lokasi) as total_lokasi FROM parkir";
-$result = $koneksi->query($sql);
-
-$total_terminal = 0;
-if ($result) {
-  $row = $result->fetch_assoc();
-  $total_terminal = $row['total_lokasi'];
-}
-
-// Query untuk menghitung jumlah lokasi unik dalam tabel kendaraan
-$sql = "SELECT COUNT(DISTINCT lokasi_parkir) as total_lokasi FROM kendaraan";
-$result = $koneksi->query($sql);
-
-$total_armada = 0;
-if ($result) {
-  $row = $result->fetch_assoc();
-  $total_armada = $row['total_lokasi'];
-}
-
-// Query untuk menghitung jumlah kendaraan yang telah keluar hari ini
-$sql = "SELECT COUNT(*) as total_keluar FROM laporan_parkir WHERE DATE(waktu_keluar) = CURDATE()";
-$result = $koneksi->query($sql);
-
-$total_berangkat = 0;
-if ($result) {
-  $row = $result->fetch_assoc();
-  $total_berangkat = $row['total_keluar'];
-}
+$total_petugas  = pk_count($koneksi, 'petugas_parkir');
+$total_lokasi   = pk_count($koneksi, 'parkir');
+$total_parkir   = pk_count($koneksi, 'kendaraan', "status = 'Masuk'");
+$total_keluar   = pk_count($koneksi, 'kendaraan', "status = 'Keluar'");
 ?><?php include("header.php"); ?>
 <main class="main">
 
@@ -108,28 +89,28 @@ if ($result) {
 
         <div class="col-lg-3 col-md-6">
           <div class="stats-item text-center w-100 h-100">
-            <span data-purecounter-start="0" data-purecounter-end="<?php echo $total_petugas; ?>" data-purecounter-duration="1" class="purecounter"></span>
+            <span data-purecounter-start="0" data-purecounter-end="<?php echo (int)$total_petugas; ?>" data-purecounter-duration="1" class="purecounter"></span>
             <p class="">Petugas</p>
           </div>
         </div><!-- End Stats Item -->
 
         <div class="col-lg-3 col-md-6">
           <div class="stats-item text-center w-100 h-100">
-            <span data-purecounter-start="0" data-purecounter-end="<?php echo $total_terminal; ?>" data-purecounter-duration="1" class="purecounter"></span>
+            <span data-purecounter-start="0" data-purecounter-end="<?php echo (int)$total_lokasi; ?>" data-purecounter-duration="1" class="purecounter"></span>
             <p class="">Lokasi</p>
           </div>
         </div><!-- End Stats Item -->
 
         <div class="col-lg-3 col-md-6">
           <div class="stats-item text-center w-100 h-100">
-            <span data-purecounter-start="0" data-purecounter-end="<?php echo $total_armada; ?>" data-purecounter-duration="1" class="purecounter"></span>
+            <span data-purecounter-start="0" data-purecounter-end="<?php echo (int)$total_parkir; ?>" data-purecounter-duration="1" class="purecounter"></span>
             <p class="">Parkir</p>
           </div>
         </div><!-- End Stats Item -->
 
         <div class="col-lg-3 col-md-6">
           <div class="stats-item text-center w-100 h-100">
-            <span data-purecounter-start="0" data-purecounter-end="<?php echo $total_berangkat; ?>" data-purecounter-duration="1" class="purecounter"></span>
+            <span data-purecounter-start="0" data-purecounter-end="<?php echo (int)$total_keluar; ?>" data-purecounter-duration="1" class="purecounter"></span>
             <p class="">Keluar</p>
           </div>
         </div><!-- End Stats Item -->

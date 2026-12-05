@@ -5,6 +5,9 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../../assets/config.php';
 $logged_in = false;
 $rules = "";
+// Tombol Login hanya tampil pada halaman indeks awal (root index.php)
+$sim_is_root_index = isset($_SERVER['SCRIPT_FILENAME'])
+    && realpath($_SERVER['SCRIPT_FILENAME']) === realpath(__DIR__ . '/../../index.php');
 if (isset($_SESSION['username'])) {
     $logged_in = true;
     if ($stmt = $koneksi->prepare("SELECT rules FROM admin WHERE username = ?")) {
@@ -91,7 +94,7 @@ if (isset($_SESSION['username'])) {
             <?php if ($logged_in) : ?>
                 <a class="btn-getstarted" href="<?php echo BASE_URL; ?>/modules/dashboard/index.php">Dashboard Kerja</a>
                 <a class="btn-getstarted" href="<?php echo BASE_URL; ?>/modules/auth/logout.php">Logout</a>
-            <?php else : ?>
+            <?php elseif ($sim_is_root_index) : ?>
                 <a class="btn-getstarted" href="<?php echo BASE_URL; ?>/modules/auth/login.php">Login Petugas</a>
             <?php endif; ?>
 

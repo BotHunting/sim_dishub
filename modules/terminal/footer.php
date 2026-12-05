@@ -54,7 +54,7 @@
                     <li><a href="../umum/index.php">Umum</a></li>
                     <li><a href="index.php">Terminal</a></li>
                     <li><a href="../parkir/index.php">Parkir</a></li>
-                    <li><a href="https://play.google.com/store/apps/details?id=com.inotafstudio.kirgresik&pcampaignid=web_share" target="_blank">Pengujian</a></li>
+                    <li><a href="../pkb/index.php">Pengujian</a></li>
                     <li><a href="../lalin/index.php">Lalu Lintas</a></li>
                 </ul>
             </div>
@@ -106,7 +106,8 @@
 <script src="https://assets.trakteer.id/js/trws.min.js"></script>
 
 <!-- Main JS File -->
-<script src="assets/js/vehicle-format.js"></script>`r`n<script src="assets/js/main.js"></script>
+<script src="assets/js/vehicle-format.js"></script>
+<script src="assets/js/main.js"></script>
 
 </body>
 

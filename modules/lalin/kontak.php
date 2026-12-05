@@ -17,7 +17,7 @@ if (isset($_GET['message'])) {
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Kontak Kami</h1>
-                        <p class="mb-0">Hubungi kami untuk pertanyaan, laporan, atau saran terkait layanan CCTV di UPT PKB Gresik.</p>
+                        <p class="mb-0">Hubungi kami untuk pertanyaan, laporan, atau saran terkait layanan CCTV di Dishub Fakfak.</p>
                     </div>
                 </div>
             </div>
@@ -43,7 +43,7 @@ if (isset($_GET['message'])) {
                     <div class="info-item d-flex flex-column justify-content-center align-items-center" data-aos="fade-up" data-aos-delay="200">
                         <i class="bi bi-geo-alt"></i>
                         <h3>Alamat</h3>
-                        <p>Jalan Raya Cerme Lor, Banjarsari, Cerme, Gresik Regency, East Java 61171</p>
+                        <p>Jl. Imam Bonjol No. 1, Fakfak, Papua Barat 98613</p>
                     </div>
                 </div><!-- End Info Item -->
 
@@ -51,7 +51,7 @@ if (isset($_GET['message'])) {
                     <div class="info-item d-flex flex-column justify-content-center align-items-center" data-aos="fade-up" data-aos-delay="300">
                         <i class="bi bi-telephone"></i>
                         <h3>Telepon</h3>
-                        <p>+62 123 4556 789</p>
+                        <p>(0956) 222218</p>
                     </div>
                 </div><!-- End Info Item -->
 
@@ -59,7 +59,7 @@ if (isset($_GET['message'])) {
                     <div class="info-item d-flex flex-column justify-content-center align-items-center" data-aos="fade-up" data-aos-delay="400">
                         <i class="bi bi-envelope"></i>
                         <h3>Email</h3>
-                        <p>uptpkbgresik@gmail.com</p>
+                        <p>dishubfakfak@gmail.com</p>
                     </div>
                 </div><!-- End Info Item -->
 

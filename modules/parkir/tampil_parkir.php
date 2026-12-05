@@ -1,6 +1,6 @@
 <?php
-require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
+include_once '../../assets/config.php';
+include_once 'header.php'; ?>
 <main class="main">
 
   <!-- Page Title -->
@@ -30,20 +30,18 @@ sim_require_login('login.php'); include_once '../../views/layouts/admin_header.p
     <div class="container">
       <div class="row">
         <?php
-        include_once '../../assets/config.php';
-
         $sql = "SELECT * FROM parkir";
         $result = $koneksi->query($sql);
 
-        if ($result->num_rows > 0) {
+        if ($result && $result->num_rows > 0) {
           while ($row = $result->fetch_assoc()) {
             echo "<div class='col-lg-4 col-md-6 d-flex align-items-stretch' data-aos='zoom-in' data-aos-delay='100'>";
             echo "<div class='course-item'>";
-            echo "<img src='assets/img/parkir/" . $row['lokasi'] . ".jpg' class='img-fluid' alt=''>";
+            echo "<img src='assets/img/parkir/" . e($row['lokasi']) . ".jpg' class='img-fluid' alt=''>";
             echo "<div class='course-content'>";
-            echo "<h3><a href='info_parkir.php'>" . $row['lokasi'] . "</a></h3>";
-            echo "<p class='description'>" . $row['alamat'] . "</p>";
-            echo "<p class='description'>" . $row['keterangan'] . "</p>";
+            echo "<h3>" . e($row['lokasi']) . "</h3>";
+            echo "<p class='description'>" . e($row['alamat']) . "</p>";
+            echo "<p class='description'>" . e($row['keterangan']) . "</p>";
             echo "</div>";
             echo "</div>";
             echo "</div>";
@@ -51,7 +49,6 @@ sim_require_login('login.php'); include_once '../../views/layouts/admin_header.p
         } else {
           echo "<p>Tidak ada data Parkir.</p>";
         }
-        $koneksi->close();
         ?>
       </div>
     </div>
@@ -59,4 +56,4 @@ sim_require_login('login.php'); include_once '../../views/layouts/admin_header.p
 
 </main>
 
-<?php include_once '../../views/layouts/admin_footer.php'; ?>
+<?php include_once 'footer.php'; ?>

@@ -1,4 +1,4 @@
-<?php include("header.php"); ?>
+﻿<?php include("header.php"); ?>
 <main class="main">
 
     <!-- Page Title -->
@@ -8,7 +8,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Pelayanan Rekomendasi</h1>
-                        <p class="mb-0">UPT PKB Fakfak menyediakan layanan rekomendasi untuk memudahkan masyarakat dalam mengurus pengujian kendaraan bermotor. Layanan ini membantu Anda untuk mendapatkan informasi yang akurat tentang persyaratan, prosedur, dan biaya pengujian kendaraan bermotor.</p>
+                        <p class="mb-0">Dishub Fakfak menyediakan layanan rekomendasi untuk memudahkan masyarakat dalam mengurus pengujian kendaraan bermotor. Layanan ini membantu Anda untuk mendapatkan informasi yang akurat tentang persyaratan, prosedur, dan biaya pengujian kendaraan bermotor.</p>
                     </div>
                 </div>
             </div>

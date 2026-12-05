@@ -68,7 +68,6 @@ if (isset($_SESSION['username'])) {
                 <a class="btn-getstarted" href="admin/index.php">Ruang Kerja Admin</a>
                 <a class="btn-getstarted" href="../../index.php">Beranda Utama</a>
             <?php else : ?>
-                <a class="btn-getstarted" href="../auth/login.php?redirect=../umum/admin/index.php">Login Pegawai</a>
                 <a class="btn-getstarted" href="../../index.php">Beranda Utama</a>
             <?php endif; ?>
         </div>

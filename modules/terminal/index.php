@@ -120,7 +120,7 @@ if ($result->num_rows > 0) {
 
         <div class="col-lg-3 col-md-6">
           <div class="stats-item text-center w-100 h-100">
-            <span data-purecounter-start="0" data-purecounter-end="<?php echo $total_petugas; ?>"
+            <span data-purecounter-start="0" data-purecounter-end="<?php echo (int)$total_petugas; ?>"
               data-purecounter-duration="1" class="purecounter"></span>
             <p class="">Petugas</p>
           </div>
@@ -128,7 +128,7 @@ if ($result->num_rows > 0) {
 
         <div class="col-lg-3 col-md-6">
           <div class="stats-item text-center w-100 h-100">
-            <span data-purecounter-start="0" data-purecounter-end="<?php echo $total_terminal; ?>"
+            <span data-purecounter-start="0" data-purecounter-end="<?php echo (int)$total_terminal; ?>"
               data-purecounter-duration="1" class="purecounter"></span>
             <p class="">Terminal</p>
           </div>
@@ -136,7 +136,7 @@ if ($result->num_rows > 0) {
 
         <div class="col-lg-3 col-md-6">
           <div class="stats-item text-center w-100 h-100">
-            <span data-purecounter-start="0" data-purecounter-end="<?php echo $total_armada; ?>"
+            <span data-purecounter-start="0" data-purecounter-end="<?php echo (int)$total_armada; ?>"
               data-purecounter-duration="1" class="purecounter"></span>
             <p class="">Armada</p>
           </div>
@@ -144,7 +144,7 @@ if ($result->num_rows > 0) {
 
         <div class="col-lg-3 col-md-6">
           <div class="stats-item text-center w-100 h-100">
-            <span data-purecounter-start="0" data-purecounter-end="<?php echo $total_berangkat; ?>"
+            <span data-purecounter-start="0" data-purecounter-end="<?php echo (int)$total_berangkat; ?>"
               data-purecounter-duration="1" class="purecounter"></span>
             <p class="">Berangkat</p>
           </div>

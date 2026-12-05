@@ -53,7 +53,7 @@
                     } else {
                         echo '<li class="nav-item"><a class="nav-link" href="index.php">Beranda</a></li>';
                         echo '<li class="nav-item"><a class="nav-link" href="tampil_terminal.php">Informasi Terminal</a></li>';
-                        echo '<li class="nav-item"><a class="nav-link" href="info_terminal.php">Informasi Armada</a></li>';
+                        echo '<li class="nav-item"><a class="nav-link" href="tampil_kendaraan.php">Informasi Armada</a></li>';
                         echo '<li class="nav-item"><a class="nav-link" href="tampil_petugas.php">Petugas</a></li>';
                         echo '<li class="nav-item"><a class="nav-link" href="tampil_kendaraan.php">Kendaraan</a></li>';
                     }

@@ -77,10 +77,11 @@ Sistem ini terbagi menjadi beberapa modul utama:
     - Menghitung durasi dan biaya parkir.
     - Menghasilkan laporan pendapatan parkir bulanan yang dapat dicetak.
 - **Manajemen Pengujian Kendaraan (PKB):**
-    - Mengelola data Numpang Uji (Masuk & Keluar).
-    - Mengelola data Mutasi Kendaraan (Masuk & Keluar).
-    - Mengelola data Rubah Bentuk & Rubah Sifat.
-    - Integrasi dengan link Google Drive untuk dokumen rekomendasi.
+    - Mengelola 6 jenis layanan: Numpang Uji (Masuk & Keluar), Mutasi Kendaraan (Masuk & Keluar), Rubah Bentuk & Rubah Sifat.
+    - **Alur verifikasi**: status `pending`/`approve`/`reject` + kolom `alasan_status`, `verified_by`, `updated_status_at`, `ditandatangani`, `penandatangan` (auto-migrasi via `pkb_ensure_verifikasi()`).
+    - **Aturan anti-duplikat**: 1 permohonan per nomor uji dalam 3 bulan terakhir, kecuali permohonan sebelumnya berstatus `reject`.
+    - **Mode role Kepala**: antrean "Siap Ditandatangani" (approve belum ttd), "Sudah Ditandatangani", dan aksi tanda tangan dengan pilihan pegawai penandatangan.
+    - Integrasi dengan link Google Drive untuk dokumen rekomendasi; cetak surat rekomendasi HTML siap-cetak.
 
 #### 4.5. Modul Monitoring & Pelaporan
 - **Monitoring CCTV:** Menampilkan video dari link embed CCTV di berbagai lokasi.
@@ -90,10 +91,12 @@ Sistem ini terbagi menjadi beberapa modul utama:
 ## 5. Persyaratan Non-Fungsional
 
 - **Keamanan:**
-    - Password pengguna harus di-hash menggunakan `password_hash()`.
-    - Semua input dari pengguna harus divalidasi dan di-escape untuk mencegah serangan seperti SQL Injection. **(Catatan: Saat ini implementasi belum konsisten, banyak query masih rentan).**
-    - Proses upload file harus aman, memvalidasi tipe dan ukuran file, serta menghasilkan nama file yang unik untuk mencegah konflik dan serangan.
-    - Sesi pengguna harus dikelola dengan aman.
+    - Password pengguna di-hash menggunakan `password_hash()`.
+    - Query yang menyentuh input user memakai prepared statement; output DB di-escape `e()`/`htmlspecialchars()`.
+    - CSRF token (`csrf_field()`/`csrf_verify()`) pada seluruh form mutasi; link hapus membawa `?csrf_token=`.
+    - Upload file divalidasi ekstensi + `getimagesize()` + nama acak (`sim_save_upload()`).
+    - Handler tulis diguard `sim_require_login()`/`sim_require_kepala()`; endpoint API wajib `X-API-Key`.
+    - Sesi pengguna dikelola terpusat via `core/auth.php` (konvensi `logged_in`/`username`/`admin`).
 - **Kinerja:** Halaman web harus dimuat dengan cepat. Query database harus dioptimalkan untuk menangani volume data yang besar.
 - **Skalabilitas:** Arsitektur harus memungkinkan penambahan fitur atau modul baru di masa depan.
 - **Ketersediaan:** Sistem harus dapat diakses 24/7, dengan mekanisme fallback koneksi database (dari online ke offline) seperti yang diimplementasikan pada `config_combin.php`.
@@ -111,12 +114,13 @@ Dependensi Eksternal: Google Drive API (untuk penyimpanan file surat dan laporan
 ## 7. Ruang Lingkup Masa Depan & Potensi Peningkatan
 
 - **Refaktor Kode:** Migrasi dari PHP Native ke sebuah framework modern (seperti Laravel atau CodeIgniter) untuk meningkatkan struktur, keamanan, dan kemudahan pemeliharaan.
-- **Keamanan:**
-    - Mengganti mekanisme `key.php` yang tidak aman dengan implementasi 2FA (Two-Factor Authentication) yang standar (misalnya, TOTP).
-    - Menerapkan Prepared Statements secara konsisten di seluruh aplikasi untuk mencegah SQL Injection.
-    - Menstandarisasi dan mengamankan semua proses upload file.
-- **Manajemen Pengguna:** Mengkonsolidasikan beberapa file registrasi (`register.php`, `regis.php`, `regis_hash.php`) menjadi satu alur yang jelas dan aman.
-- **Manajemen File:** Saat menghapus data dari database (misalnya testimoni), file fisik terkait (gambar) juga harus dihapus dari server untuk menghemat ruang penyimpanan.
+- **Keamanan:** *(sebagian sudah selesai)*
+    - ~~Menerapkan Prepared Statements secara konsisten~~ — handler utama sudah prepared statement; sisa interpolasi minor.
+    - ~~Menstandarisasi dan mengamankan semua proses upload file~~ — `sim_save_upload()` + validasi ekstensi/gambar/nama acak.
+    - ~~CSRF protection~~ — `core/Csrf.php` rollout penuh ke seluruh form mutasi.
+    - **Sisa**: ganti `key.php` dengan 2FA standar (TOTP); cookie flags `HttpOnly`/`Secure`/`SameSite`; rate limiting login; sanitasi `mail()` di form kontak.
+- **Manajemen Pengguna:** ~~Konsolidasi registrasi~~ — registrasi publik kini via formulir WhatsApp + `panel.php` (Kepala only); file `regis*.php` lama dihapus.
+- **Manajemen File:** ~~Hapus file fisik terkait saat record dihapus~~ — sebagian sudah (`proses.php` PKB, `edit_barang.php`, `sim_save_upload`); audit `hapus_*` tersisa.
 - **UX/UI:**
     - Mengimplementasikan notifikasi real-time untuk disposisi atau status laporan baru.
     - Menggunakan AJAX secara lebih luas untuk membuat interaksi pengguna lebih dinamis tanpa perlu me-refresh halaman (misalnya, saat menghapus data).
@@ -158,6 +162,7 @@ Database `dishub_sim` merupakan inti dari sistem yang menampung seluruh data ope
 - **`numpanguji_masuk` & `numpanguji_keluar`**: Data untuk rekomendasi numpang uji kendaraan.
 - **`rubah_bentuk` & `rubah_sifat`**: Data untuk rekomendasi perubahan bentuk atau sifat kendaraan.
 - **`pegawai_pkb`**: Data pegawai khusus untuk modul PKB (terindikasi duplikasi dari tabel `pegawai`).
+- **Kolom verifikasi**: keenam tabel permohonan di atas memiliki `status_verifikasi` (`pending`/`approve`/`reject`), `alasan_status`, `verified_by`, `updated_status_at`, `ditandatangani`, dan `penandatangan` — kini sudah ada di `dishub_sim.sql` (sebelumnya auto-migrasi runtime oleh `pkb_ensure_verifikasi()` di `modules/pkb/_init.php`, tetap dipertahankan sebagai pengaman idempotent).
 
 #### 8.5. Manajemen Konten & Pelayanan Publik
 - **`pelayananumum`**: Log permohonan layanan yang diajukan oleh masyarakat umum secara online.
@@ -171,3 +176,4 @@ Database `dishub_sim` merupakan inti dari sistem yang menampung seluruh data ope
 - **Inkonsistensi Kolom**: Tabel `testimoni_pelayanan` memiliki kolom `foto` (VARCHAR) dan `gambar` (BLOB) yang tujuannya sama, ini perlu distandarisasi.
 - **Relasi Implisit**: Sebagian besar relasi antar tabel (misalnya, `pegawai` ke `jabatan`) diimplementasikan melalui logika aplikasi, bukan melalui *foreign key constraint* di level database. Hanya tabel `pinjaman` yang memiliki *constraint* eksplisit.
 - **Fragmentasi Skema**: Adanya file `dishub_sim.sql` dan `rekom_pkb.sql` mengindikasikan kemungkinan adanya dua database terpisah yang seharusnya menjadi satu kesatuan untuk integritas data yang lebih baik.
+- **Kolom runtime**: perubahan skema aplikasi juga dilakukan via migrasi idempotent di kode (bukan edit dump SQL), mis. `jenis_angkutan` pada `kendaraan_masuk`/`kendaraan_keluar` (`armada_ensure_jenis()`) — namun kolom-kolom tersebut kini sudah dicerminkan di `dishub_sim.sql`; migrasi runtime tetap ada sebagai pengaman untuk instalasi lama.

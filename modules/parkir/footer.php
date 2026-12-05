@@ -41,7 +41,7 @@
                     } else {
                         echo '<li class="nav-item"><a class="nav-link" href="index.php">Beranda</a></li>';
                         echo '<li class="nav-item"><a class="nav-link" href="daftar_kendaraan.php">Data Kendaraan</a></li>';
-                        echo '<li class="nav-item"><a class="nav-link" href="info_parkir.php">Informasi Parkir</a></li>';
+                        echo '<li class="nav-item"><a class="nav-link" href="tampil_parkir.php">Informasi Parkir</a></li>';
                         echo '<li class="nav-item"><a class="nav-link" href="tampil_petugas.php">Data Petugas</a></li>';
                     }
                     ?>

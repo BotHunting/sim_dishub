@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/_init.php';
 sim_require_login('../auth/login.php');
 $page_title  = 'Data Pegawai PKB';
@@ -33,7 +33,7 @@ $warna_jabatan = function (string $jabatan): string {
     <div class="card border-0 shadow-sm">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-                <h5 class="mb-1"><i class="bi bi-people me-2"></i>Daftar Pegawai &amp; Penguji UPT PKB</h5>
+                <h5 class="mb-1"><i class="bi bi-people me-2"></i>Daftar Pegawai &amp; Penguji Dishub Fakfak</h5>
                 <span class="badge bg-primary"><?php echo count($pegawai); ?> Pegawai</span>
             </div>
             <div class="d-flex gap-2">

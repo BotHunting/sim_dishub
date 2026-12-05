@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once __DIR__ . '/_init.php';
 // Statistik dashboard — COUNT(*) via helper pkb_count() (prepared & whitelist tabel)
 $total_pegawai        = pkb_count($koneksi, 'pegawai_pkb');
@@ -355,7 +355,7 @@ if ($stmt_aktif) {
                         <img src="assets/img/trainers/trainer-1.jpg" class="img-fluid" alt="">
                         <div class="member-content">
                             <h4>Dwi Feri Ardiansyah</h4>
-                            <span>Kepala UPT PKB</span>
+                            <span>Kepala Dishub Fakfak</span>
                             <p>
                                 Saya harap website ini dapat membantu masyarakat dalam mengurus pengujian kendaraan
                                 bermotor dengan lebih mudah dan nyaman

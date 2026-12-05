@@ -229,7 +229,7 @@ $tanggal  = !empty($row['created_at']) ? date('d F Y', strtotime($row['created_a
             <div class="kop">
                 PEMERINTAH KABUPATEN FAKFAK<br>
                 DINAS PERHUBUNGAN<br>
-                UPT PENGUJIAN KENDARAAN BERMOTOR
+                SEKSI PENGUJIAN KENDARAAN BERMOTOR
             </div>
             <h1>SURAT REKOMENDASI <?= e(strtoupper($label)) ?></h1>
             <h3>Nomor: <?= e($no_surat) ?></h3>

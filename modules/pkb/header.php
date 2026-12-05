@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // Mulai session hanya jika belum aktif
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -14,7 +14,7 @@ require_once __DIR__ . '/../../assets/config.php';
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>UPT PKB</title>
+    <title>Dishub Fakfak</title>
     <meta content="" name="description">
     <meta content="" name="keywords">
 
@@ -44,7 +44,7 @@ require_once __DIR__ . '/../../assets/config.php';
     <div class="container-fluid container-xl position-relative d-flex align-items-center">
 
         <a href="index.php" class="logo d-flex align-items-center me-auto">
-            <h1 class="sitename">UPT PKB</h1>
+            <h1 class="sitename">Dishub Fakfak</h1>
         </a>
 
         <nav id="navmenu" class="navmenu">
@@ -53,10 +53,13 @@ require_once __DIR__ . '/../../assets/config.php';
                 <li><a href="pengajuan.php">Ajukan Rekomendasi</a></li>
                 <li><a href="cek_status.php">Cek Status Berkas</a></li>
                 <?php
+                // Login Petugas hanya tampil pada halaman indeks awal (root index.php)
                 $pkb_login = isset($_SESSION['username']);
+                $pkb_is_root_index = isset($_SERVER['SCRIPT_FILENAME'])
+                    && realpath($_SERVER['SCRIPT_FILENAME']) === realpath(__DIR__ . '/../../index.php');
                 if ($pkb_login): ?>
                     <li><a href="dashboard.php">Dashboard PKB</a></li>
-                <?php else: ?>
+                <?php elseif ($pkb_is_root_index): ?>
                     <li><a href="../auth/login.php?redirect=../pkb/dashboard.php">Login Petugas</a></li>
                 <?php endif; ?>
             </ul>

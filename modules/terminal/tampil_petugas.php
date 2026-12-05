@@ -1,6 +1,6 @@
 <?php
-require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
+include_once '../../assets/config.php';
+include_once 'header.php'; ?>
 
 <main class="main">
 
@@ -43,7 +43,7 @@ sim_require_login('login.php'); include_once '../../views/layouts/admin_header.p
                     while ($row = $result->fetch_assoc()) {
                         echo "<div class='col-lg-4 col-md-6 member' data-aos='fade-up' data-aos-delay='100'>";
                         echo "<div class='member-img'>";
-                        echo "<img src='assets/img/petugas/" . $row['nip'] . ".jpg' class='img-fluid' alt=''>";
+                        echo "<img src='assets/img/petugas/" . e($row['nip']) . ".jpg' class='img-fluid' alt=''>";
                         echo "<div class='social'>";
                         echo "<a href='#'><i class='bi bi-twitter'></i></a>";
                         echo "<a href='#'><i class='bi bi-facebook'></i></a>";
@@ -52,9 +52,9 @@ sim_require_login('login.php'); include_once '../../views/layouts/admin_header.p
                         echo "</div>";
                         echo "</div>";
                         echo "<div class='member-info text-center'>";
-                        echo "<h4>" . $row['nama'] . "</h4>";
-                        echo "<span class=''>" . $row['jabatan'] . "</span>";
-                        echo "<p>" . $row['jadwal_kerja'] . "</p>";
+                        echo "<h4>" . e($row['nama']) . "</h4>";
+                        echo "<span class=''>" . e($row['jabatan']) . "</span>";
+                        echo "<p>" . e($row['jadwal_kerja']) . "</p>";
                         echo "</div>";
                         echo "</div><!-- End Team Member -->";
                     }
@@ -70,4 +70,4 @@ sim_require_login('login.php'); include_once '../../views/layouts/admin_header.p
 
 </main>
 
-<?php include_once '../../views/layouts/admin_footer.php'; ?>
+<?php include_once 'footer.php'; ?>

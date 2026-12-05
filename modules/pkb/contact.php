@@ -1,4 +1,4 @@
-<?php include("header.php"); ?>
+﻿<?php include("header.php"); ?>
 <main class="main">
 
     <!-- Page Title -->
@@ -8,7 +8,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Contact</h1>
-                        <p class="mb-0">UPT PKB Fakfak selalu berusaha untuk memberikan pelayanan terbaik bagi masyarakat. Kami menyediakan berbagai kanal komunikasi untuk memudahkan Anda dalam menghubungi kami.</p>
+                        <p class="mb-0">Dishub Fakfak selalu berusaha untuk memberikan pelayanan terbaik bagi masyarakat. Kami menyediakan berbagai kanal komunikasi untuk memudahkan Anda dalam menghubungi kami.</p>
                     </div>
                 </div>
             </div>
@@ -39,7 +39,7 @@
                         <i class="bi bi-geo-alt flex-shrink-0"></i>
                         <div>
                             <h3>Address</h3>
-                            <p>Jalan Raya Cerme Lor, Banjarsari, Cerme, Fakfak Regency, East Java 61171</p>
+                            <p>Jl. Imam Bonjol No. 1, Fakfak, Papua Barat 98613</p>
                         </div>
                     </div><!-- End Info Item -->
 
@@ -47,7 +47,7 @@
                         <i class="bi bi-telephone flex-shrink-0"></i>
                         <div>
                             <h3>Call Us</h3>
-                            <p>+62 123 4556 789</p>
+                            <p>(0956) 222218</p>
                         </div>
                     </div><!-- End Info Item -->
 
@@ -55,7 +55,7 @@
                         <i class="bi bi-envelope flex-shrink-0"></i>
                         <div>
                             <h3>Email Us</h3>
-                            <p>uptpkbfakfak@gmail.com</p>
+                            <p>dishubfakfak@gmail.com</p>
                         </div>
                     </div><!-- End Info Item -->
 

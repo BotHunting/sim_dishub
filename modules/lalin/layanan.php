@@ -9,7 +9,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Layanan CCTV</h1>
-                        <p class="mb-0">Informasi mengenai layanan pemantauan CCTV di UPT PKB Gresik untuk mendukung transparansi, efisiensi, dan keamanan.</p>
+                        <p class="mb-0">Informasi mengenai layanan pemantauan CCTV di Dishub Fakfak untuk mendukung transparansi, efisiensi, dan keamanan.</p>
                     </div>
                 </div>
             </div>
@@ -32,7 +32,7 @@
                     <div class="card shadow-sm mb-4">
                         <div class="card-body">
                             <h3 class="card-title">Manfaat CCTV Pelayanan</h3>
-                            <p class="card-text">UPT Pengujian Kendaraan Bermotor Gresik menyediakan fasilitas CCTV untuk memantau berbagai aktivitas pelayanan dan pengujian kendaraan bermotor di kantor. Dengan adanya CCTV, diharapkan pelayanan dapat berjalan lebih transparan dan aman. Berikut adalah beberapa manfaat CCTV di kantor kami:</p>
+                            <p class="card-text">Dinas Perhubungan Kabupaten Fakfak menyediakan fasilitas CCTV untuk memantau berbagai aktivitas pelayanan dan pengujian kendaraan bermotor di kantor. Dengan adanya CCTV, diharapkan pelayanan dapat berjalan lebih transparan dan aman. Berikut adalah beberapa manfaat CCTV di kantor kami:</p>
                             <ul>
                                 <li>Memonitor jalannya pelayanan pengujian kendaraan secara real-time.</li>
                                 <li>Meningkatkan keamanan di area kantor.</li>
@@ -48,7 +48,7 @@
                             <p class="card-text">Untuk meningkatkan kualitas pelayanan, masyarakat dapat melaporkan masalah atau keluhan terkait pengujian kendaraan atau pengawasan yang berkaitan dengan CCTV yang ada. Berikut adalah cara pengaduan yang dapat dilakukan:</p>
                             <ul>
                                 <li>Melalui Funpage Facebook <a href="https://www.facebook.com/dishub.fakfak" target="_blank">Disini</a></li>
-                                <li>Melalui email ke alamat <a href="mailto:uptpkbgresik@gmail.com">uptpkbgresik@gmail.com</a></li>
+                                <li>Melalui email ke alamat <a href="mailto:dishubfakfak@gmail.com">dishubfakfak@gmail.com</a></li>
                                 <li>Melalui hotline ATCS di nomor telepon <b>(0956) 22214</b></li>
                             </ul>
                             <p>Semua pengaduan yang diterima akan ditindaklanjuti untuk memastikan pelayanan berjalan dengan baik dan sesuai dengan harapan masyarakat.</p>

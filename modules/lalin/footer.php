@@ -1,22 +1,21 @@
-<footer id="footer" class="footer position-relative light-background">
+<footer id="footer" class="footer position-relative">
 
     <div class="container footer-top">
         <div class="row gy-4">
             <div class="col-lg-4 col-md-6 footer-about">
                 <a href="../../index.php" class="logo d-flex align-items-center">
-                    <span class="sitename">UPT PKB Gresik</span>
+                    <span class="sitename">Dishub Fakfak</span>
                 </a>
                 <div class="footer-contact pt-3">
-                    <p>Jalan Raya Cerme Lor, Banjarsari, Cerme</p>
-                    <p>Gresik Regency, East Java 61171</p>
-                    <p class="mt-3"><strong>Phone:</strong> <span>+62 123 456 789</span></p>
-                    <p><strong>Email:</strong> <span>uptpkbgresik@gmail.com</span></p>
+                    <p>Jl. Imam Bonjol No. 1</p>
+                    <p>Fakfak, Papua Barat 98613</p>
+                    <p class="mt-3"><strong>Phone:</strong> <span>(0956) 222218</span></p>
+                    <p><strong>Email:</strong> <span>dishubfakfak@gmail.com</span></p>
                 </div>
                 <div class="social-links d-flex mt-4">
-                    <a href="http://dishub.gresikkab.go.id/"><i class="bi bi-twitter"></i></a>
-                    <a href="https://www.facebook.com/dishub.kabgresik/"><i class="bi bi-facebook"></i></a>
-                    <a href="https://www.instagram.com/dishub.kabgresik/"><i class="bi bi-instagram"></i></a>
-                    <a href="https://www.linkedin.com/"><i class="bi bi-linkedin"></i></a>
+                    <a href="https://www.facebook.com/dishub.fakfak" target="_blank"><i class="bi bi-facebook"></i></a>
+                    <a href="https://www.instagram.com/dishubkab.fakfak/" target="_blank"><i class="bi bi-instagram"></i></a>
+                    <a href="https://dishub.fakfakkab.go.id/" target="_blank"><i class="bi bi-globe"></i></a>
                 </div>
             </div>
 
@@ -24,24 +23,24 @@
             <div class="col-lg-2 col-md-3 footer-links">
                 <h4>Menu</h4>
                 <ul>
-                    <li><a href="../../index.php">Home</a></li>
-                    <li><a href="../publik/about.php">About us</a></li>
-                    <li><a href="../publik/courses.php">Services</a></li>
-                    <li><a href="../publik/trainers.php">Pegawai</a></li>
-                    <li><a href="../publik/events.php">Pelayanan</a></li>
-                    <li><a href="../publik/contact.php">Kontak</a></li>
+                    <li><a href="index.php">Beranda ATCS</a></li>
+                    <li><a href="live.php">Live CCTV</a></li>
+                    <li><a href="layanan.php">Layanan</a></li>
+                    <li><a href="kontak.php">Kontak &amp; Pengaduan</a></li>
+                    <li><a href="tentang_atcs.php">Tentang ATCS</a></li>
+                    <li><a href="../../index.php">Beranda Utama</a></li>
                 </ul>
             </div>
 
-            <!-- Layanan Tambahan -->
+            <!-- Layanan Dishub -->
             <div class="col-lg-2 col-md-3 footer-links">
-                <h4>We Services</h4>
+                <h4>Layanan Dishub</h4>
                 <ul>
-                    <li><a href="#">Web Design</a></li>
-                    <li><a href="#">Web Development</a></li>
-                    <li><a href="#">Product Management</a></li>
-                    <li><a href="#">Marketing</a></li>
-                    <li><a href="#">Graphic Design</a></li>
+                    <li><a href="../umum/index.php">Pelayanan Umum</a></li>
+                    <li><a href="../terminal/index.php">Terminal</a></li>
+                    <li><a href="../parkir/index.php">Perparkiran</a></li>
+                    <li><a href="../pkb/index.php">Pengujian Kendaraan</a></li>
+                    <li><a href="../publik/transparansi.php">Transparansi Data</a></li>
                 </ul>
             </div>
 
@@ -49,7 +48,7 @@
             <div class="col-lg-4 col-md-12 footer-newsletter">
                 <h4>INDEKS KEPUASAN MASYARAKAT</h4>
                 <p>Partisipasi Anda sangat berarti bagi kami. Silakan isi survei kami untuk membantu kami meningkatkan layanan kami.</p>
-                <form action="https://sukma.jatimprov.go.id/fe/survey?idUser=1195" target="_blank">
+                <form action="https://forms.gle/SVx2djjqmf2eywyL9" target="_blank">
                     <input type="submit" value="Isi Survey" class="btn btn-primary">
                 </form>
             </div>
@@ -58,7 +57,7 @@
 
     <!-- Hak Cipta -->
     <div class="container copyright text-center mt-4">
-        <p>&copy; <?php echo date("Y"); ?> Sistem Informasi Rekomendasi UPTD PKB Gresik</p>
+        <p>&copy; <?php echo date("Y"); ?> Dinas Perhubungan Kabupaten Fakfak</p>
         <div class="credits">
             <a href="https://bot-hunting.vercel.app/" target="_blank" rel="noopener noreferrer">
                 Bot Hunting Company Limited
@@ -81,13 +80,24 @@
 <script src="../../assets/vendor/glightbox/js/glightbox.min.js"></script>
 <script src="../../assets/vendor/purecounter/purecounter_vanilla.js"></script>
 <script src="../../assets/vendor/swiper/swiper-bundle.min.js"></script>
+<script type='text/javascript' src='https://assets.trakteer.id/js/trbtn-overlay.min.js'></script>
+<script type='text/javascript' class='troverlay'>
+    (function () {
+        var trbtnId = trbtnOverlay.init('QR Pay', '#FFC147', 'https://trakteer.id/hunty/tip/embed/modal', 'https://cdn.trakteer.id/images/embed/trbtn-icon.png?date=18-11-2023', '35', 'floating-left');
+        trbtnOverlay.draw(trbtnId);
+    })();
+</script>
+<script src="https://assets.trakteer.id/js/trws.min.js"></script>
 
 <!-- Main JS File -->
+<script src="../../assets/js/vehicle-format.js"></script>
 <script src="../../assets/js/main.js"></script>
 
 <?php
-// Menutup koneksi database
-$koneksi->close();
+// Menutup koneksi database bila masih terbuka
+if (isset($koneksi) && $koneksi instanceof mysqli) {
+    $koneksi->close();
+}
 ?>
 </body>
 

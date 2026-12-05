@@ -1,5 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 require_once '../../core/Csrf.php';
 
 // Ambil parameter redirect yang aman (hanya path relatif internal)
@@ -24,7 +24,7 @@ include_once '../../assets/config.php';
 
 // Definisikan variabel kosong untuk menyimpan pesan error
 $username = $password = "";
-$username_err = $password_err = "";
+$username_err = $password_err = $form_err = "";
 
 // Tangani form submission saat admin mencoba untuk login
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -62,7 +62,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
           // Memeriksa apakah password cocok
           if (password_verify($password, $hashed_password)) {
             // Mulai session baru
-            if (session_status() === PHP_SESSION_NONE) { session_start(); } 
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
             // Menyimpan data di session variables
             $_SESSION["logged_in"] = true;
@@ -81,7 +81,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
           $username_err = "Username yang Anda masukkan tidak valid.";
         }
       } else {
-        echo "Oops! Ada yang salah. Silakan coba lagi nanti.";
+        $form_err = "Terjadi kesalahan sistem. Silakan coba lagi nanti.";
       }
 
       // Tutup statement
@@ -95,123 +95,155 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login</title>
+  <title>Login — Dishub Fakfak</title>
   <link rel="icon" href="../../assets/img/favicon.png" type="image/png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link rel="stylesheet" href="../../assets/css/main.css">
   <style>
     body {
-      background-image: url('../../assets/img/login.jpg');
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(30, 58, 138, 0.65)), url('../../assets/img/login.jpg');
       background-size: cover;
       background-position: center;
-      overflow-x: auto;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      margin: 0;
+      background-attachment: fixed;
+      font-family: 'Poppins', 'Open Sans', sans-serif;
     }
 
-    .container {
-      max-width: 380px;
-      padding: 20px;
-      background-color: #ffffff61;
-      border-radius: 8px;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    }
-
-    h1 {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    form {
-      background-color: #ffffff94;
-      padding: 20px;
-      border-radius: 8px;
-      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    }
-
-    label {
-      display: block;
-      margin-bottom: 5px;
-    }
-
-    input[type="text"],
-    input[type="password"] {
+    .auth-card {
       width: 100%;
-      padding: 10px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      box-sizing: border-box;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      padding: 2.5rem 2rem;
     }
 
-    .btn {
+    .auth-logo img {
+      width: 84px;
+      height: 84px;
+      object-fit: contain;
+    }
+
+    .auth-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: .25rem;
+    }
+
+    .auth-sub {
+      color: #64748b;
+      font-size: .9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      font-weight: 600;
+      font-size: .85rem;
+      color: #334155;
+    }
+
+    .form-control {
+      padding: .7rem .9rem;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .form-control:focus {
+      border-color: #1877f2;
+      box-shadow: 0 0 0 .2rem rgba(24, 119, 242, .15);
+    }
+
+    .btn-login {
       width: 100%;
-      padding: 10px;
-      background-color: #1877f2;
-      color: #fff;
+      padding: .75rem;
+      border-radius: 10px;
+      background: #1877f2;
       border: none;
-      border-radius: 4px;
-      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: .02em;
     }
 
-    .btn:hover {
-      background-color: #166fe5;
-    }
-
-    .logo {
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .logo img {
-      width: 150px;
+    .btn-login:hover {
+      background: #166fe5;
     }
 
     .help-block {
-      color: #f44336;
-      margin-top: 5px;
+      color: #dc2626;
+      font-size: .8rem;
+      margin-top: .3rem;
+    }
+
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      font-size: .85rem;
+    }
+
+    .auth-links a {
+      color: #1877f2;
+      text-decoration: none;
+    }
+
+    .auth-links a:hover {
+      text-decoration: underline;
     }
   </style>
 </head>
 
 <body>
-  <div class="container">
-    <div class="logo">
-      <img src="../../assets/img/favicon.png" alt="Logo">
+  <div class="auth-card">
+    <div class="auth-logo text-center mb-3">
+      <img src="../../assets/img/favicon.png" alt="Logo Dishub Fakfak">
     </div>
-    <h1>Login</h1>
+    <h1 class="auth-title text-center">Masuk ke Sistem</h1>
+    <p class="auth-sub text-center">Sistem Informasi Dinas Perhubungan Kabupaten Fakfak</p>
+
+    <?php if (!empty($form_err)): ?>
+      <div class="alert alert-danger py-2"><?php echo e($form_err); ?></div>
+    <?php endif; ?>
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+      <div class="alert alert-success py-2"><?php echo e($_SESSION['flash_success']); unset($_SESSION['flash_success']); ?></div>
+    <?php endif; ?>
+    <?php if (!empty($_SESSION['flash_error'])): ?>
+      <div class="alert alert-danger py-2"><?php echo e($_SESSION['flash_error']); unset($_SESSION['flash_error']); ?></div>
+    <?php endif; ?>
+
     <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
       <?php echo csrf_field(); ?>
       <?php if ($redirect_to !== ''): ?>
         <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($redirect_to); ?>">
       <?php endif; ?>
-      <div class="form-group <?php echo (!empty($username_err)) ? 'has-error' : ''; ?>">
-        <label>Username</label>
-        <input type="text" name="username" value="<?php echo $username; ?>">
-        <span class="help-block"><?php echo $username_err; ?></span>
+      <div class="mb-3">
+        <label class="form-label" for="username">Username</label>
+        <input type="text" class="form-control" id="username" name="username" value="<?php echo e($username); ?>" placeholder="Masukkan username" required>
+        <div class="help-block"><?php echo e($username_err); ?></div>
       </div>
-      <div class="form-group <?php echo (!empty($password_err)) ? 'has-error' : ''; ?>">
-        <label>Password</label>
-        <input type="password" name="password">
-        <span class="help-block"><?php echo $password_err; ?></span>
+      <div class="mb-3">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan password" required>
+        <div class="help-block"><?php echo e($password_err); ?></div>
       </div>
-      <div class="form-group">
-        <input type="submit" class="btn" value="Login">
+      <button type="submit" class="btn btn-primary btn-login">Login</button>
+      <div class="auth-links">
+        <span>Belum punya akun? <a href="register.php">Daftar Sekarang</a></span>
+        <a href="../../index.php">&larr; Kembali ke Beranda</a>
       </div>
-      <p>Belum punya akun? <a href="register.php">Daftar Sekarang</a></p>
-      <a href="../../index.php">Kembali</a>
     </form>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

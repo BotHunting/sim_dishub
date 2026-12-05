@@ -6,10 +6,9 @@ Berikut adalah daftar versi SIM Dishub yang masih mendapatkan dukungan pembaruan
 
 | Versi | Didukung          | Keterangan |
 | ------- | ------------------ | ---------- |
-| 3.10.x   | :white_check_mark: | Versi terbaru dengan fitur nodin PKB |
-| 3.9.x    | :white_check_mark: | Versi dengan CCTV monitoring |
-| 3.8.x    | :white_check_mark: | Versi dengan Google Drive integration |
-| 3.0-3.7  | :x:               | Versi lama, harap upgrade |
+| 3.12.x   | :white_check_mark: | Versi terbaru — Admin Workspace, CSRF penuh, verifikasi PKB |
+| 3.10-3.11 | :white_check_mark: | Versi dengan fitur nodin PKB & CCTV monitoring |
+| 3.0-3.9  | :x:               | Versi lama, harap upgrade |
 | < 3.0    | :x:               | Tidak didukung |
 
 ## Melaporkan Kerentanan
@@ -71,4 +70,4 @@ Berikut adalah contoh format detail advisory:
 Kami sangat menyarankan untuk selalu menggunakan versi terbaru dari aplikasi untuk memastikan semua patch keamanan telah diterapkan.
 
 ---
-*Dokumen ini terakhir diperbarui: September 2025*
+*Dokumen ini terakhir diperbarui: 6 Desember 2026*

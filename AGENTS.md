@@ -64,6 +64,10 @@ flag sebagai hutang keamanan.
 laporan, pengawasan, pengelolaan, pinjaman, sdm, pelayanan, jabatan,
 absensi, inventaris/barang).
 **Tugas khas:** surat-menyurat digital, inventaris & peminjaman, absensi.
+**Catatan:** `admin/` memakai Admin Workspace — handler `proses_*`/`hapus_*`
+sudah dikonsolidasikan ke halaman pemiliknya (form self-post; hapus via
+`?aksi=hapus` + helper `tu_aksi_hapus()`/`tu_badge()`/`tu_cari_script()` di
+`_tu.php`). Jangan membuat file `proses_*`/`hapus_*` baru.
 
 ### `agent-modul-terminal`
 **Scope:** `modules/terminal/` (kendaraan masuk/keluar, petugas, terminal,

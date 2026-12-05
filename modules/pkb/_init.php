@@ -1,6 +1,6 @@
-<?php
+﻿<?php
 /**
- * Bootstrap bersama modul PKB (UPT PKB).
+ * Bootstrap bersama modul PKB (Dishub Fakfak).
  *
  * Memuat Single Source of Truth:
  *   - config/database.php  -> $koneksi (mysqli)

@@ -243,6 +243,7 @@ INSERT INTO `kendaraan` (`id`, `nomor_kendaraan`, `jenis_kendaraan`, `waktu_masu
 CREATE TABLE `kendaraan_keluar` (
   `id` int NOT NULL,
   `nomor_kendaraan` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `jenis_angkutan` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `trayek` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `waktu_keberangkatan` datetime NOT NULL,
   `jumlah_penumpang_keluar` int NOT NULL,
@@ -313,6 +314,7 @@ INSERT INTO `kendaraan_keluar` (`id`, `nomor_kendaraan`, `trayek`, `waktu_kebera
 CREATE TABLE `kendaraan_masuk` (
   `id` int NOT NULL,
   `nomor_kendaraan` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `jenis_angkutan` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `trayek` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `waktu_kedatangan` datetime NOT NULL,
   `jumlah_penumpang_masuk` int NOT NULL,
@@ -421,7 +423,13 @@ CREATE TABLE `mutasi_keluar` (
   `tujuan` varchar(100) NOT NULL,
   `nomor_surat` varchar(50) NOT NULL,
   `link_file_gdrive` text NOT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `status_verifikasi` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'pending',
+  `alasan_status` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
+  `updated_status_at` datetime DEFAULT NULL,
+  `verified_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `ditandatangani` tinyint(1) NOT NULL DEFAULT '0',
+  `penandatangan` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -438,7 +446,13 @@ CREATE TABLE `mutasi_masuk` (
   `tujuan` varchar(255) DEFAULT NULL,
   `nomor_surat` varchar(255) DEFAULT NULL,
   `link_file_gdrive` varchar(255) DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `status_verifikasi` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'pending',
+  `alasan_status` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
+  `updated_status_at` datetime DEFAULT NULL,
+  `verified_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `ditandatangani` tinyint(1) NOT NULL DEFAULT '0',
+  `penandatangan` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
@@ -463,7 +477,13 @@ CREATE TABLE `numpanguji_keluar` (
   `tujuan` varchar(100) NOT NULL,
   `nomor_surat` varchar(50) NOT NULL,
   `link_file_gdrive` text NOT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `status_verifikasi` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'pending',
+  `alasan_status` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
+  `updated_status_at` datetime DEFAULT NULL,
+  `verified_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `ditandatangani` tinyint(1) NOT NULL DEFAULT '0',
+  `penandatangan` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -480,7 +500,13 @@ CREATE TABLE `numpanguji_masuk` (
   `tujuan` varchar(100) NOT NULL,
   `nomor_surat` varchar(50) NOT NULL,
   `link_file_gdrive` text NOT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `status_verifikasi` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'pending',
+  `alasan_status` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
+  `updated_status_at` datetime DEFAULT NULL,
+  `verified_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `ditandatangani` tinyint(1) NOT NULL DEFAULT '0',
+  `penandatangan` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -1063,7 +1089,13 @@ CREATE TABLE `rubah_bentuk` (
   `nomor_surat` varchar(100) NOT NULL,
   `link_file_gdrive` text,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `status_verifikasi` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'pending',
+  `alasan_status` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
+  `updated_status_at` datetime DEFAULT NULL,
+  `verified_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `ditandatangani` tinyint(1) NOT NULL DEFAULT '0',
+  `penandatangan` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -1081,7 +1113,13 @@ CREATE TABLE `rubah_sifat` (
   `nomor_surat` varchar(50) NOT NULL,
   `link_file_gdrive` text,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `status_verifikasi` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'pending',
+  `alasan_status` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
+  `updated_status_at` datetime DEFAULT NULL,
+  `verified_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `ditandatangani` tinyint(1) NOT NULL DEFAULT '0',
+  `penandatangan` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -1720,6 +1758,36 @@ ALTER TABLE `video_cctv`
 ALTER TABLE `pinjaman`
   ADD CONSTRAINT `fk_pinjaman_barang` FOREIGN KEY (`id_barang`) REFERENCES `pengelolaan` (`id`),
   ADD CONSTRAINT `fk_pinjaman_pegawai` FOREIGN KEY (`id_pegawai`) REFERENCES `pegawai` (`id`);
+
+--
+-- Struktur dari tabel `tarif_parkir`
+--
+CREATE TABLE `tarif_parkir` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `jenis_kendaraan` varchar(50) NOT NULL,
+  `tarif_jam_pertama` int NOT NULL DEFAULT '0',
+  `tarif_per_jam` int NOT NULL DEFAULT '0',
+  `batas_maksimal_24jam` int NOT NULL DEFAULT '0',
+  `tarif_lebih_24jam` int NOT NULL DEFAULT '0',
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `jenis_kendaraan` (`jenis_kendaraan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Struktur dari tabel `tarif_terminal`
+--
+CREATE TABLE `tarif_terminal` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `jenis_kendaraan` varchar(100) NOT NULL,
+  `tarif_masuk` int NOT NULL DEFAULT '0',
+  `tarif_keluar` int NOT NULL DEFAULT '0',
+  `tarif_inap` int NOT NULL DEFAULT '0',
+  `keterangan` varchar(255) DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `jenis_kendaraan` (`jenis_kendaraan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -30,7 +30,7 @@ $videos = $stmt->get_result();
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Live CCTV</h1>
-                        <p class="mb-0">Pantau layanan UPT PKB Gresik secara langsung melalui CCTV yang tersedia di berbagai lokasi strategis.</p>
+                        <p class="mb-0">Pantau layanan Dishub Fakfak secara langsung melalui CCTV yang tersedia di berbagai lokasi strategis.</p>
                     </div>
                 </div>
             </div>

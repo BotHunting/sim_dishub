@@ -351,3 +351,66 @@ Audit menyeluruh seluruh `modules/` (termasuk sub-folder `umum/admin`, `pkb/muta
 ### 5. Verifikasi
 - **`php -l`: 286 file PHP, 0 syntax error.**
 - Status per modul: semua modul (umum, terminal, parkir, pkb, lalin, dashboard, pengaturan, auth, publik, api) -> **0 Notice, 0 Warning, 0 Fatal Error** (berdasarkan static audit; smoke test runtime disarankan di browser).
+
+---
+
+## Update Status 6 Desember 2026 — Admin Workspace & Konsolidasi Handler
+
+Snapshot kondisi terkini setelah rangkaian perbaikan Desember 2026. Temuan
+kritis C1–C6 tetap **SELESAI**; bagian ini mencatat penyelesaian hutang
+sebagian dan perubahan arsitektur terbaru.
+
+### Yang sudah selesai sejak audit terakhir
+
+- **CSRF rollout penuh** — `csrf_field()` di seluruh form POST +
+  `csrf_verify()`/`csrf_verify_request()` di handler; link hapus membawa
+  `?csrf_token=`. Termasuk form modal (`#modalStatusPkb`) dan handler
+  terpusat PKB (`status.php`, `hapus.php`, `proses.php`).
+- **XSS escaping** — helper `e()` diterapkan konsisten di halaman kerja
+  petugas (Admin Workspace `modules/umum/admin/`, `modules/pkb/`).
+- **Bootstrap 5.3.3 seragam** — sisa CDN BS4 = 0; atribut BS4→BS5 selesai.
+- **`session_start()` guard** — 0 Notice "session already active".
+- **SQL injection** — handler `modules/umum/admin/` dan PKB memakai
+  prepared statement; `sdm.php` whitelist `sort`.
+- **Upload aman** — `sim_save_upload()` / validasi ekstensi + `mkdir` +
+  hapus file lama via `basename()`.
+
+### Perubahan arsitektur terbaru
+
+- **Admin Workspace** (`views/layouts/admin_header.php` + `admin_footer.php`)
+  menjadi layout tunggal ±100 halaman kerja petugas; `modules/umum/admin/header.php`
+  & `footer.php` mendelegasikan ke sana.
+- **`modules/pkb/` restrukturisasi** — sub-folder `mutasi/`, `numpanguji/`,
+  `rubah_bentuk/`, `rubah_sifat/` dihapus; file flat dengan `_init.php`
+  (bootstrap + `pkb_ensure_verifikasi()` migrasi idempotent kolom
+  `status_verifikasi`/`alasan_status`/`verified_by`/`updated_status_at`/
+  `ditandatangani`/`penandatangan` + helper `pkb_cari_anti_duplikat()`).
+- **Konsolidasi handler** — `modules/umum/admin/`: 21 file `proses_*`/`hapus_*`/
+  `aksi_pinjam.php` digabung ke halaman pemiliknya (form `edit_*`/`tambah_*`
+  self-post; hapus via `?aksi=hapus` + helper `tu_aksi_hapus()` di `_tu.php`;
+  kembalikan pinjaman via `peminjaman.php?aksi=kembalikan`). PKB: CRUD pegawai
+  lewat `proses.php?aksi=simpan|update|hapus`.
+- **Alur verifikasi PKB** — status `pending`/`approve`/`reject` + alasan,
+  aturan 1 permohonan per nomor uji dalam 3 bulan (kecuali `reject`), mode
+  `?mode=ttd|selesai` untuk role Kepala, nama penandatangan tersimpan di
+  kolom `penandatangan` dan tercetak di `cetak.php` (HTML siap-cetak).
+
+### Sisa hutang keamanan (masih terbuka)
+
+- **Session cookie flags** — `HttpOnly`/`Secure`/`SameSite` belum diset
+  eksplisit; tidak ada `session_regenerate_id()` pasca-login & idle timeout.
+- **`modules/forms/contact.php`** — `mail()` rawan header injection via `From:`;
+  tanpa captcha/rate limit (spam relay).
+- **`modules/pengaturan/key.php`** — kunci authenticator hardcoded (by design,
+  jangan diperluas).
+- **CORS `modules/api/`** — `Access-Control-Allow-Origin: *` (wajib API key,
+  tapi pertimbangkan whitelist domain produksi).
+- **Rate limiting login** — belum ada lockout/brute-force protection.
+- **Interpolasi SQL sisa** — sebagian query lama masih string interpolation
+  (mayoritas sudah `mysqli_real_escape_string`/internal); jangan menambah pola baru.
+- **File gambar yatim** — sebagian `hapus_*` lama tidak menghapus file di disk
+  (sebagian sudah diperbaiki: `proses.php` PKB, `edit_barang.php`, `sim_save_upload`).
+
+Verifikasi: `php -l` seluruh `modules/umum/admin/*.php` (55 file) dan file PKB
+yang diubah — 0 syntax error. Uji fungsional end-to-end via browser
+direkomendasikan sebelum rilis.

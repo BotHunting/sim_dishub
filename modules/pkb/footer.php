@@ -1,10 +1,10 @@
-<footer id="footer" class="footer position-relative light-background">
+﻿<footer id="footer" class="footer position-relative light-background">
 
     <div class="container footer-top">
         <div class="row gy-4">
             <div class="col-lg-4 col-md-6 footer-about">
                 <a href="index.php" class="logo d-flex align-items-center">
-                    <span class="sitename">UPT PKB</span>
+                    <span class="sitename">Dishub Fakfak</span>
                 </a>
                 <div class="footer-contact pt-3">
                     <p>Dinas Perhubungan Kabupaten Fakfak</p>
@@ -42,7 +42,7 @@
                 <h4>INDEKS KEPUASAN MASYARAKAT</h4>
                 <p>Partisipasi Anda sangat berarti bagi kami. Silakan isi survei kami untuk membantu kami meningkatkan
                     layanan kami.</p>
-                <form action="https://sukma.jatimprov.go.id/fe/survey?idUser=1195" target="_blank">
+                <form action="https://forms.gle/SVx2djjqmf2eywyL9" target="_blank">
                     <input type="submit" value="Isi Survey" class="btn btn-primary">
                 </form>
 
@@ -85,7 +85,8 @@
 <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
 
 <!-- Main JS File -->
-<script src="assets/js/vehicle-format.js"></script>`r`n<script src="assets/js/main.js"></script>
+<script src="assets/js/vehicle-format.js"></script>
+<script src="assets/js/main.js"></script>
 
 </body>
 
