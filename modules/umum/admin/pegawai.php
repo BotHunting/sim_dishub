@@ -1,107 +1,117 @@
 <?php
 require_once '../../../core/auth.php';
-sim_require_login('../login.php'); include_once 'header.php'; // header.php akan diperbarui untuk menunjuk ke config.php yang baru ?>
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-11">
-            <div class="card shadow-sm mb-4">
-                <div class="card-body">
-                    <h2 class="mb-4 text-center text-primary">Daftar Pegawai</h2>
-                    <?php if ($rules !== 'Staff') : ?>
-                        <div class="d-flex justify-content-end mb-4 gap-2">
-                            <a href="tambah_pegawai.php" class="btn btn-gradient me-2"><i class="fas fa-user-plus"></i> Tambah Pegawai</a>
-                            <a href="absensi.php" class="btn btn-gradient me-2"><i class="fas fa-calendar-check"></i> Absensi</a>
-                            <a href="absensi_form.php" class="btn btn-success"><i class="fas fa-file-alt"></i> Form Lembar Absen</a>
-                        </div>
-                    <?php endif; ?>
-                    <div class="table-responsive">
-                        <?php
-                        require_once 'koneksi.php'; // koneksi.php akan diperbarui untuk menunjuk ke config.php yang baru
-                        $sql = "SELECT DISTINCT seksi, bidang FROM pegawai";
-                        $result = $koneksi->query($sql);
-                        if ($result && $result->num_rows > 0) {
-                            while ($row = $result->fetch_assoc()) {
-                                echo "<div class='mb-5'>";
-                                echo "<h4 class='mt-4 mb-3 text-info'><i class='fas fa-users'></i> " . htmlspecialchars($row['seksi']) . " - " . htmlspecialchars($row['bidang']) . "</h4>";
-                                echo "<table class='table table-bordered table-hover bg-white'>";
-                                echo "<thead class='thead-light'>";
-                                echo "<tr>";
-                                echo "<th style='width:5%'>No.</th>";
-                                echo "<th>Nama</th>";
-                                echo "<th>Pangkat</th>";
-                                echo "<th>NIP</th>";
-                                echo "<th>Jabatan</th>";
-                                if ($rules !== 'Staff') {
-                                    echo "<th style='width:15%'>Aksi</th>";
-                                }
-                                echo "</tr>";
-                                echo "</thead>";
-                                echo "<tbody>";
-                                $sub_sql = "SELECT * FROM pegawai WHERE seksi = ? AND bidang = ?";
-                                $stmt = $koneksi->prepare($sub_sql);
-                                $stmt->bind_param("ss", $row['seksi'], $row['bidang']);
-                                $stmt->execute();
-                                $sub_result = $stmt->get_result();
-                                if ($sub_result && $sub_result->num_rows > 0) {
-                                    $no = 1;
-                                    while ($sub_row = $sub_result->fetch_assoc()) {
-                                        echo "<tr>";
-                                        echo "<td>" . $no++ . "</td>";
-                                        echo "<td>" . htmlspecialchars($sub_row['nama']) . "</td>";
-                                        echo "<td>" . htmlspecialchars($sub_row['pangkat']) . "</td>";
-                                        echo "<td>" . htmlspecialchars($sub_row['nip']) . "</td>";
-                                        echo "<td>" . htmlspecialchars($sub_row['jabatan']) . "</td>";
-                                        if ($rules !== 'Staff') {
-                                            echo "<td>";
-                                            echo "<a href='edit_pegawai.php?id=" . htmlspecialchars($sub_row['id']) . "' class='btn btn-warning btn-sm me-1'><i class='fas fa-edit'></i> Edit</a>";
-                                            echo "<a href='hapus_pegawai.php?csrf_token=" . csrf_token() . "&id=" . htmlspecialchars($sub_row['id']) . "' class='btn btn-danger btn-sm' onclick='return confirm(\"Yakin ingin menghapus data ini?\")'><i class='fas fa-trash'></i> Hapus</a>";
-                                            echo "</td>";
-                                        }
-                                        echo "</tr>";
-                                    }
-                                } else {
-                                    $colspan = ($rules !== 'Staff') ? 6 : 5;
-                                    echo "<tr><td colspan='$colspan' class='text-center text-muted'>Tidak ada data pegawai untuk seksi " . htmlspecialchars($row['seksi']) . " dan bidang " . htmlspecialchars($row['bidang']) . ".</td></tr>";
-                                }
-                                echo "</tbody>";
-                                echo "</table>";
-                                echo "</div>";
-                                $stmt->close();
-                            }
-                        } else {
-                            echo "<p class='text-center text-muted'>Tidak ada data pegawai.</p>";
-                        }
-                        $koneksi->close();
-                        ?>
-                    </div>
-                </div>
+sim_require_login('../login.php');
+require_once '../../../assets/config.php';
+include_once '_tu.php';
+tu_aksi_hapus('pegawai', 'pegawai.php');
+
+// Daftar pegawai dikelompokkan per seksi — bidang, dengan pencarian instan global
+$groups = [];
+if ($res = $koneksi->query("SELECT DISTINCT seksi, bidang FROM pegawai ORDER BY seksi, bidang")) {
+    while ($g = $res->fetch_assoc()) {
+        $stmt = $koneksi->prepare("SELECT * FROM pegawai WHERE seksi = ? AND bidang = ? ORDER BY nama");
+        $stmt->bind_param('ss', $g['seksi'], $g['bidang']);
+        $stmt->execute();
+        $sub = $stmt->get_result();
+        $list = [];
+        if ($sub) {
+            while ($r = $sub->fetch_assoc()) { $list[] = $r; }
+        }
+        $stmt->close();
+        if ($list) {
+            $groups[] = ['seksi' => $g['seksi'], 'bidang' => $g['bidang'], 'rows' => $list];
+        }
+    }
+}
+
+$page_title  = 'Kepegawaian & Jabatan';
+$active_menu = 'tu-kepegawaian';
+include_once 'header.php';
+?>
+<div class="container-fluid">
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success alert-dismissible fade show"><?php echo e($_SESSION['flash_success']); unset($_SESSION['flash_success']); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+    <?php if (!empty($_SESSION['flash_error'])): ?>
+        <div class="alert alert-danger alert-dismissible fade show"><?php echo e($_SESSION['flash_error']); unset($_SESSION['flash_error']); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="mb-1"><i class="bi bi-people me-2"></i>Daftar Pegawai</h5>
+                <span class="badge bg-primary"><?php echo array_sum(array_map(fn($g) => count($g['rows']), $groups)); ?> Pegawai</span>
             </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <input type="search" id="cariPegawai" class="form-control form-control-sm" placeholder="Cari nama / NIP / jabatan..." style="max-width:240px">
+                <?php if ($rules !== 'Staff') : ?>
+                    <a href="tambah_pegawai.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah</a>
+                    <a href="jabatan.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-person-badge me-1"></i>Jabatan</a>
+                    <a href="seksi.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-diagram-2 me-1"></i>Seksi</a>
+                    <a href="bidang.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-buildings me-1"></i>Bidang</a>
+                    <a href="absensi.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-calendar-check me-1"></i>Absensi</a>
+                    <a href="absensi_form.php" class="btn btn-sm btn-success"><i class="bi bi-file-earmark-text me-1"></i>Lembar Absen</a>
+                <?php endif; ?>
+            </div>
+        </div>
+        <div class="card-body">
+            <?php if (!$groups): ?>
+                <p class="text-center text-muted py-4 mb-0">Tidak ada data pegawai.</p>
+            <?php endif; ?>
+            <?php foreach ($groups as $g): ?>
+                <h6 class="fw-bold text-primary mt-3 mb-2"><i class="bi bi-diagram-3 me-1"></i><?php echo e(trim($g['seksi'] . ' — ' . $g['bidang'], ' —')); ?></h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-3 tabel-pegawai">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:5%">No</th>
+                                <th>Nama</th>
+                                <th>Pangkat</th>
+                                <th>NIP</th>
+                                <th>Jabatan</th>
+                                <?php if ($rules !== 'Staff') : ?><th style="width:12%" class="text-end">Aksi</th><?php endif; ?>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($g['rows'] as $i => $p): ?>
+                                <?php $teks = mb_strtolower($p['nama'] . ' ' . $p['pangkat'] . ' ' . $p['nip'] . ' ' . $p['jabatan']); ?>
+                                <tr data-teks="<?php echo e($teks); ?>">
+                                    <td><?php echo $i + 1; ?></td>
+                                    <td class="fw-semibold"><?php echo e($p['nama']); ?></td>
+                                    <td><?php echo e($p['pangkat']); ?></td>
+                                    <td class="text-nowrap"><?php echo e($p['nip']); ?></td>
+                                    <td><?php echo e($p['jabatan']); ?></td>
+                                    <?php if ($rules !== 'Staff') : ?>
+                                        <td class="text-end text-nowrap">
+                                            <a href="edit_pegawai.php?id=<?php echo (int)$p['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                            <a href="pegawai.php?aksi=hapus&csrf_token=<?php echo e(csrf_token()); ?>&id=<?php echo (int)$p['id']; ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus data ini?')"><i class="bi bi-trash"></i></a>
+                                        </td>
+                                    <?php endif; ?>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endforeach; ?>
         </div>
     </div>
 </div>
-<style>
-    .btn-gradient {
-        background: linear-gradient(90deg, #2980b9 0%, #6dd5fa 100%);
-        color: #fff;
-        border: none;
-        font-weight: 500;
-        transition: background 0.3s;
-    }
-    .btn-gradient:hover {
-        background: linear-gradient(90deg, #6dd5fa 0%, #2980b9 100%);
-        color: #fff;
-    }
-    .me-1 { margin-right: 0.25rem; }
-    .me-2 { margin-right: 0.5rem; }
-    .gap-2 > * { margin-left: 0.5rem; }
-    .gap-2 > *:first-child { margin-left: 0; }
-    .table th, .table td {
-        vertical-align: middle;
-    }
-</style>
-<div style="height: 100px;"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/js/all.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var input = document.getElementById('cariPegawai');
+    var rows = document.querySelectorAll('.tabel-pegawai tbody tr[data-teks]');
+    var groups = document.querySelectorAll('.card-body > h6');
+    input.addEventListener('input', function () {
+        var q = input.value.toLowerCase();
+        rows.forEach(function (tr) { tr.style.display = tr.dataset.teks.indexOf(q) === -1 ? 'none' : ''; });
+        // sembunyikan heading grup yang semua barisnya tersembunyi
+        document.querySelectorAll('.card-body > h6').forEach(function (h) {
+            var tbl = h.nextElementSibling;
+            var visible = tbl && tbl.querySelectorAll('tbody tr:not([style*="none"])').length > 0;
+            h.style.display = visible ? '' : 'none';
+            if (tbl) tbl.style.display = visible ? '' : 'none';
+        });
+    });
+});
+</script>
 <?php include_once 'footer.php'; ?>

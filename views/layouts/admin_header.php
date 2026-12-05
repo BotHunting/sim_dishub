@@ -70,18 +70,24 @@ if (str_contains($aw_dir, 'modules/umum/admin')) {
 } elseif (str_contains($aw_dir, 'modules/pkb')) {
     $aw_group = 'pkb';
     $aw_sub   = match (true) {
-        str_contains($aw_file, 'dashboard') => 'pkb',
+        str_contains($aw_file, 'dashboard') => match ($_GET['layanan'] ?? '') {
+            'mutasi' => 'pkb-mutasi',
+            'numpang', 'numpanguji' => 'pkb-numpang',
+            'rubah', 'rubah_bentuk', 'rubah_sifat' => 'pkb-rubah',
+            default => 'pkb',
+        },
         str_contains($aw_file, 'trainers') || str_contains($aw_file, 'pegawai') => 'pkb-pegawai',
-        str_contains($aw_file, 'index') || str_contains($aw_file, 'pengajuan') || str_contains($aw_file, 'cek_status') => 'pkb-portal',
         default => 'pkb',
     };
 } elseif (str_contains($aw_dir, 'modules/terminal')) {
     $aw_group = 'terminal';
-    $aw_sub   = str_contains($aw_file, 'laporan') ? 'terminal-laporan'
-        : (str_contains($aw_file, 'kendaraan') || str_contains($aw_file, 'tambah') ? 'terminal-armada' : 'terminal-data');
+    $aw_sub   = str_contains($aw_file, 'petugas') || str_contains($aw_file, 'laporan') ? 'terminal-laporan'
+        : (str_contains($aw_file, 'pengaturan_biaya') ? 'terminal-pengaturan'
+        : (str_contains($aw_file, 'kendaraan') ? 'terminal-armada' : 'terminal-data'));
 } elseif (str_contains($aw_dir, 'modules/parkir')) {
     $aw_group = 'parkir';
-    $aw_sub   = str_contains($aw_file, 'laporan') ? 'parkir-laporan' : 'parkir-data';
+    $aw_sub   = str_contains($aw_file, 'laporan') ? 'parkir-laporan'
+        : (str_contains($aw_file, 'pengaturan_biaya') ? 'parkir-pengaturan' : 'parkir-data');
 } elseif (str_contains($aw_dir, 'modules/lalin')) {
     $aw_group = 'lalin';
     $aw_sub   = in_array($aw_file, ['tambah_video.php', 'edit_video.php'], true) ? 'lalin-kelola' : 'lalin-live';
@@ -217,8 +223,10 @@ $B = BASE_URL;
     </a>
     <div class="collapse<?php echo $aw_grp_open('pkb', $au_active); ?>" id="grpPkb">
         <a class="nav-link<?php echo $aw_is_active('pkb', $au_active); ?>" href="<?php echo $B; ?>/modules/pkb/dashboard.php">Dashboard PKB</a>
+        <a class="nav-link<?php echo $aw_is_active('pkb-mutasi', $au_active); ?>" href="<?php echo $B; ?>/modules/pkb/dashboard.php?layanan=mutasi">Rekap Mutasi</a>
+        <a class="nav-link<?php echo $aw_is_active('pkb-numpang', $au_active); ?>" href="<?php echo $B; ?>/modules/pkb/dashboard.php?layanan=numpang">Rekap Numpang Uji</a>
+        <a class="nav-link<?php echo $aw_is_active('pkb-rubah', $au_active); ?>" href="<?php echo $B; ?>/modules/pkb/dashboard.php?layanan=rubah">Rubah Bentuk &amp; Sifat</a>
         <a class="nav-link<?php echo $aw_is_active('pkb-pegawai', $au_active); ?>" href="<?php echo $B; ?>/modules/pkb/trainers.php">Data Pegawai PKB</a>
-        <a class="nav-link<?php echo $aw_is_active('pkb-portal', $au_active); ?>" href="<?php echo $B; ?>/modules/pkb/index.php">Portal Publik PKB</a>
     </div>
 
     <!-- Terminal -->
@@ -229,6 +237,7 @@ $B = BASE_URL;
         <a class="nav-link<?php echo $aw_is_active('terminal-data', $au_active); ?>" href="<?php echo $B; ?>/modules/terminal/info_terminal.php">Data Terminal</a>
         <a class="nav-link<?php echo $aw_is_active('terminal-armada', $au_active); ?>" href="<?php echo $B; ?>/modules/terminal/tambah_kendaraan.php">Armada Masuk &amp; Keluar</a>
         <a class="nav-link<?php echo $aw_is_active('terminal-laporan', $au_active); ?>" href="<?php echo $B; ?>/modules/terminal/laporan.php">Petugas &amp; Laporan</a>
+        <a class="nav-link<?php echo $aw_is_active('terminal-pengaturan', $au_active); ?>" href="<?php echo $B; ?>/modules/terminal/pengaturan_biaya.php">Pengaturan Biaya Retribusi</a>
     </div>
 
     <!-- Parkir -->
@@ -238,6 +247,7 @@ $B = BASE_URL;
     <div class="collapse<?php echo $aw_grp_open('parkir', $au_active); ?>" id="grpParkir">
         <a class="nav-link<?php echo $aw_is_active('parkir-data', $au_active); ?>" href="<?php echo $B; ?>/modules/parkir/info_parkir.php">Lokasi &amp; Data Parkir</a>
         <a class="nav-link<?php echo $aw_is_active('parkir-laporan', $au_active); ?>" href="<?php echo $B; ?>/modules/parkir/laporan.php">Laporan Retribusi</a>
+ <a class="nav-link<?php echo $aw_is_active('parkir-pengaturan', $au_active); ?>" href="<?php echo $B; ?>/modules/parkir/pengaturan_biaya.php">Pengaturan Biaya Parkir</a>
     </div>
 
     <!-- Lalu Lintas -->
@@ -245,8 +255,7 @@ $B = BASE_URL;
         <i class="bi bi-camera-video"></i> Lalu Lintas &amp; ATCS <i class="bi bi-chevron-down ms-auto" style="font-size:.7rem"></i>
     </a>
     <div class="collapse<?php echo $aw_grp_open('lalin', $au_active); ?>" id="grpLalin">
-        <a class="nav-link<?php echo $aw_is_active('lalin-live', $au_active); ?>" href="<?php echo $B; ?>/modules/lalin/live.php">Monitoring Live CCTV</a>
-        <a class="nav-link<?php echo $aw_is_active('lalin-kelola', $au_active); ?>" href="<?php echo $B; ?>/modules/lalin/tambah_video.php">Kelola Kamera / Video</a>
+        <a class="nav-link<?php echo $aw_is_active('lalin-kelola', $au_active); ?>" href="<?php echo $B; ?>/modules/lalin/tambah_video.php">Kelola Kamera / Video CCTV</a>
     </div>
 
     <?php if ($au_is_admin): ?>
@@ -256,6 +265,7 @@ $B = BASE_URL;
     </a>
     <div class="collapse<?php echo $aw_grp_open('sistem', $au_active); ?>" id="grpSistem">
         <a class="nav-link<?php echo $aw_is_active('sistem-akun', $au_active); ?>" href="<?php echo $B; ?>/modules/pengaturan/panel.php">Manajemen Akun Admin</a>
+        <a class="nav-link<?php echo $aw_is_active('sistem-menu', $au_active); ?>" href="<?php echo $B; ?>/modules/pengaturan/setting.php">Menu Pengaturan</a>
         <a class="nav-link<?php echo $aw_is_active('sistem-layanan', $au_active); ?>" href="<?php echo $B; ?>/modules/pengaturan/setting_pelayanan.php">Pengaturan Layanan &amp; Testimoni</a>
     </div>
     <?php endif; ?>

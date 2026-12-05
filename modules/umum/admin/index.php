@@ -1,9 +1,8 @@
 <?php
 require_once '../../../core/auth.php';
-sim_require_login('../login.php');
-include_once '../../../assets/config.php';
+sim_require_login('../auth/login.php');
+require_once '../../../assets/config.php';
 
-// Statistik ringkas Command Center Tata Usaha
 $cc_stats = ['pelayanan_pending' => 0, 'disposisi_pending' => 0, 'pinjaman_aktif' => 0, 'pegawai' => 0, 'inventaris' => 0, 'surat' => 0];
 $cc_queries = [
     'pelayanan_pending' => "SELECT COUNT(*) FROM pelayananumum WHERE status = 'Pending'",
@@ -20,93 +19,77 @@ foreach ($cc_queries as $k => $q) {
     }
 }
 
+$stats_cards = [
+    ['label' => 'Pelayanan Pending',   'value' => $cc_stats['pelayanan_pending'], 'icon' => 'bi-clipboard-list',     'url' => 'pelayanan.php',     'color' => 'warning'],
+    ['label' => 'Disposisi Pending',   'value' => $cc_stats['disposisi_pending'], 'icon' => 'bi-diagram-3',          'url' => 'disposisi.php',     'color' => 'info'],
+    ['label' => 'Peminjaman Aktif',    'value' => $cc_stats['pinjaman_aktif'],   'icon' => 'bi-arrow-left-right',   'url' => 'peminjaman.php',    'color' => 'danger'],
+    ['label' => 'Pegawai',             'value' => $cc_stats['pegawai'],          'icon' => 'bi-people',             'url' => 'pegawai.php',       'color' => 'primary'],
+    ['label' => 'Item Inventaris',     'value' => $cc_stats['inventaris'],       'icon' => 'bi-boxes',              'url' => 'pengelolaan.php',   'color' => 'success'],
+    ['label' => 'Surat Menyurat',      'value' => $cc_stats['surat'],            'icon' => 'bi-envelope',           'url' => 'surat_menyurat.php','color' => 'secondary'],
+];
+
+$menus = [
+    ['Pelayanan Masyarakat', 'Verifikasi & tindak lanjut pengajuan layanan publik.', 'bi-clipboard-check', 'pelayanan.php'],
+    ['Disposisi & Surat',     'Buat, setujui, atau tindak lanjuti disposisi surat.', 'bi-send-check',      'disposisi.php'],
+    ['Surat Menyurat',        'Kelola surat masuk/keluar & korespondensi dinas.',     'bi-envelope-open',   'surat_menyurat.php'],
+    ['SPT / Pengawasan',      'Surat Perintah Tugas & pengawasan pegawai.',          'bi-person-badge',    'pengawasan.php'],
+    ['Kepegawaian',           'Data pegawai, jabatan, seksi, bidang & absensi.',     'bi-people',          'pegawai.php'],
+    ['Inventaris',            'Data barang, kondisi aset & peminjaman.',              'bi-boxes',           'pengelolaan.php'],
+    ['Laporan',               'Rekapitulasi & laporan kepegawaian/inventaris.',       'bi-bar-chart-line',  'laporan.php'],
+];
+
+$page_title  = 'Dashboard Tata Usaha';
+$active_menu = 'tu';
 include_once 'header.php';
 ?>
 <div class="container-fluid">
-    <div class="row mb-4">
-        <div class="col-12">
-            <h1 class="h3 fw-bold text-dark">Dashboard Tata Usaha</h1>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="h3 fw-bold mb-1">Dashboard Tata Usaha</h1>
             <p class="text-muted mb-0">Command Center administrasi — pelayanan, persuratan, kepegawaian, aset, dan laporan.</p>
         </div>
     </div>
 
+    <!-- Kartu Statistik (klik untuk filter) -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-4 col-lg-2"><div class="card text-center p-3 h-100"><h4 class="mb-0 text-primary"><?php echo $cc_stats['pelayanan_pending']; ?></h4><small class="text-muted">Pelayanan Pending</small></div></div>
-        <div class="col-6 col-md-4 col-lg-2"><div class="card text-center p-3 h-100"><h4 class="mb-0 text-primary"><?php echo $cc_stats['disposisi_pending']; ?></h4><small class="text-muted">Disposisi Pending</small></div></div>
-        <div class="col-6 col-md-4 col-lg-2"><div class="card text-center p-3 h-100"><h4 class="mb-0 text-primary"><?php echo $cc_stats['pinjaman_aktif']; ?></h4><small class="text-muted">Peminjaman Aktif</small></div></div>
-        <div class="col-6 col-md-4 col-lg-2"><div class="card text-center p-3 h-100"><h4 class="mb-0 text-primary"><?php echo $cc_stats['pegawai']; ?></h4><small class="text-muted">Pegawai</small></div></div>
-        <div class="col-6 col-md-4 col-lg-2"><div class="card text-center p-3 h-100"><h4 class="mb-0 text-primary"><?php echo $cc_stats['inventaris']; ?></h4><small class="text-muted">Item Inventaris</small></div></div>
-        <div class="col-6 col-md-4 col-lg-2"><div class="card text-center p-3 h-100"><h4 class="mb-0 text-primary"><?php echo $cc_stats['surat']; ?></h4><small class="text-muted">Surat Menyurat</small></div></div>
+        <?php foreach ($stats_cards as $sc): ?>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="<?php echo e($sc['url']); ?>" class="text-decoration-none">
+                    <div class="card border-0 shadow-sm h-100 border-start border-4 border-<?php echo e($sc['color']); ?>">
+                        <div class="card-body text-center py-3">
+                            <i class="bi <?php echo e($sc['icon']); ?> fs-4 text-<?php echo e($sc['color']); ?>"></i>
+                            <h4 class="mb-0 mt-1"><?php echo $sc['value']; ?></h4>
+                            <small class="text-muted"><?php echo e($sc['label']); ?></small>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        <?php endforeach; ?>
     </div>
 
+    <!-- Menu Singkat -->
     <div class="row g-3 mb-4">
-        <div class="col-md-3"><a href="pelayanan.php" class="btn btn-outline-primary w-100 py-2"><i class="bi bi-clipboard-list me-1"></i> Pelayanan &amp; Persuratan</a></div>
-        <div class="col-md-3"><a href="pegawai.php" class="btn btn-outline-primary w-100 py-2"><i class="bi bi-people me-1"></i> Kepegawaian &amp; Organisasi</a></div>
-        <div class="col-md-3"><a href="pengelolaan.php" class="btn btn-outline-primary w-100 py-2"><i class="bi bi-boxes me-1"></i> Aset &amp; Inventaris</a></div>
-        <div class="col-md-3"><a href="laporan.php" class="btn btn-outline-primary w-100 py-2"><i class="bi bi-bar-chart me-1"></i> Laporan &amp; Rekapitulasi</a></div>
+        <?php foreach (array_slice($menus, 0, 4) as $m): ?>
+            <div class="col-md-3">
+                <a href="<?php echo e($m[3]); ?>" class="btn btn-outline-primary w-100 py-2"><i class="bi <?php echo e($m[2]); ?> me-1"></i> <?php echo e($m[0]); ?></a>
+            </div>
+        <?php endforeach; ?>
     </div>
 
-    <div class="row g-4">
-        <div class="col-md-4 mb-4">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-clipboard-check fs-1 text-primary mb-3"></i>
-                    <h5 class="card-title">Kelola Pelayanan Masyarakat</h5>
-                    <p class="card-text text-muted">Verifikasi &amp; tindak lanjut pengajuan layanan publik.</p>
-                    <a href="pelayanan.php" class="btn btn-primary">Kelola</a>
+    <!-- Kartu Modul -->
+    <div class="row g-3">
+        <?php foreach ($menus as $m): ?>
+            <div class="col-md-4 col-lg-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <i class="bi <?php echo e($m[2]); ?> fs-1 text-primary mb-3"></i>
+                        <h6 class="card-title"><?php echo e($m[0]); ?></h6>
+                        <p class="card-text text-muted small"><?php echo e($m[1]); ?></p>
+                        <a href="<?php echo e($m[3]); ?>" class="btn btn-sm btn-primary">Kelola</a>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-send-check fs-1 text-primary mb-3"></i>
-                    <h5 class="card-title">Kelola Disposisi</h5>
-                    <p class="card-text text-muted">Buat, setujui, atau tindak lanjuti disposisi surat.</p>
-                    <a href="disposisi.php" class="btn btn-primary">Kelola</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-envelope-open fs-1 text-primary mb-3"></i>
-                    <h5 class="card-title">Kelola Surat Menyurat</h5>
-                    <p class="card-text text-muted">Kelola surat masuk/keluar &amp; korespondensi dinas.</p>
-                    <a href="surat_menyurat.php" class="btn btn-primary">Kelola</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-boxes fs-1 text-primary mb-3"></i>
-                    <h5 class="card-title">Kelola Inventaris</h5>
-                    <p class="card-text text-muted">Data barang, kondisi aset &amp; peminjaman.</p>
-                    <a href="pengelolaan.php" class="btn btn-primary">Kelola</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-person-badge fs-1 text-primary mb-3"></i>
-                    <h5 class="card-title">Surat Perintah Tugas</h5>
-                    <p class="card-text text-muted">Pengawasan &amp; SPT pegawai.</p>
-                    <a href="pengawasan.php" class="btn btn-primary">SPT</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <i class="bi bi-bar-chart-line fs-1 text-primary mb-3"></i>
-                    <h5 class="card-title">Laporan</h5>
-                    <p class="card-text text-muted">Rekapitulasi &amp; laporan kepegawaian/inventaris.</p>
-                    <a href="laporan.php" class="btn btn-primary">Lihat Laporan</a>
-                </div>
-            </div>
-        </div>
+        <?php endforeach; ?>
     </div>
 </div>
 <?php include_once 'footer.php'; ?>

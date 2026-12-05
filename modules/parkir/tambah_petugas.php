@@ -1,150 +1,138 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
-<main class="main">
+require_once '../../core/Csrf.php';
+require_once '../../core/upload.php';
+require_once('../../assets/config.php');
+sim_require_login('login.php');
 
-    <!-- Page Title -->
-    <div class="page-title" data-aos="fade">
-        <div class="heading">
-            <div class="container">
-                <div class="row d-flex justify-content-center text-center">
-                    <div class="col-lg-8">
-                        <h1>Petugas</h1>
-                        <p class="mb-0">Hubungi Petugas Terminal Dinas Perhubungan Fakfak melalui informasi kontak yang tersedia.</p>
-                    </div>
+$page_title  = 'Tambah Petugas Parkir';
+$active_menu = 'parkir-data';
+
+$nama = $nip = $jabatan = $jadwal_kerja = $telepon = '';
+$err = '';
+
+// Ambil data pegawai & lokasi untuk dropdown
+$pegawai_list = [];
+if ($r = $koneksi->query("SELECT id, nama, nip, jabatan FROM pegawai ORDER BY nama")) {
+    while ($row = $r->fetch_assoc()) $pegawai_list[] = $row;
+}
+$lokasi_list = [];
+if ($r = $koneksi->query("SELECT lokasi FROM parkir ORDER BY lokasi")) {
+    while ($row = $r->fetch_assoc()) $lokasi_list[] = $row['lokasi'];
+}
+
+// Proses simpan (self-posting)
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_verify();
+    $id_pegawai  = (int)($_POST['pegawai'] ?? 0);
+    $nama        = trim($_POST['nama'] ?? '');
+    $nip         = trim($_POST['nip'] ?? '');
+    $jabatan     = trim($_POST['jabatan'] ?? '');
+    $jadwal_kerja = mb_strtoupper(trim($_POST['jadwal_kerja'] ?? ''), 'UTF-8');
+    $telepon     = trim($_POST['telepon'] ?? '');
+
+    if ($id_pegawai <= 0 || $nama === '') {
+        $err = "Pilih pegawai terlebih dahulu.";
+    } else {
+        $foto_name = null;
+        if (!empty($_FILES['foto']['name'])) {
+            $foto_name = sim_save_upload($_FILES['foto'], 'assets/img/petugas/');
+            if ($foto_name === null) {
+                $err = "Upload foto gagal. Pastikan file gambar maksimal 5MB.";
+            }
+        }
+        if ($err === '') {
+            $sql = "INSERT INTO petugas_parkir (nama, nip, jabatan, jadwal_kerja, telepon, foto) VALUES (?, ?, ?, ?, ?, ?)";
+            if ($stmt = $koneksi->prepare($sql)) {
+                $stmt->bind_param("ssssss", $nama, $nip, $jabatan, $jadwal_kerja, $telepon, $foto_name);
+                if ($stmt->execute()) {
+                    $_SESSION['flash_success'] = "Petugas " . $nama . " berhasil ditambahkan.";
+                    $stmt->close();
+                    $koneksi->close();
+                    header("Location: info_parkir.php");
+                    exit();
+                }
+                $err = "Gagal menyimpan data.";
+                $stmt->close();
+            }
+        }
+    }
+}
+
+include '../../views/layouts/admin_header.php';
+?>
+<div class="container-fluid">
+    <?php if ($err !== ''): ?>
+        <div class="alert alert-danger alert-dismissible fade show"><?php echo e($err); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header"><h5 class="mb-0">Tambah Petugas Parkir</h5></div>
+                <div class="card-body">
+                    <form method="post" action="" enctype="multipart/form-data"><?php echo csrf_field(); ?>
+                        <div class="mb-3">
+                            <label for="pegawai" class="form-label">Pilih Pegawai</label>
+                            <select class="form-select" id="pegawai" name="pegawai" required>
+                                <option value="">Pilih Pegawai</option>
+                                <?php foreach ($pegawai_list as $p): ?>
+                                    <option value="<?php echo (int)$p['id']; ?>"
+                                            data-nama="<?php echo e($p['nama']); ?>"
+                                            data-nip="<?php echo e($p['nip']); ?>"
+                                            data-jabatan="<?php echo e($p['jabatan']); ?>">
+                                        <?php echo e($p['nama']); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="nama" class="form-label">Nama</label>
+                            <input type="text" class="form-control" id="nama" name="nama" value="<?php echo e($nama); ?>" readonly>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="nip" class="form-label">NIP</label>
+                                <input type="text" class="form-control" id="nip" name="nip" value="<?php echo e($nip); ?>" readonly>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="jabatan" class="form-label">Jabatan</label>
+                                <input type="text" class="form-control" id="jabatan" name="jabatan" value="<?php echo e($jabatan); ?>" readonly>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="jadwal_kerja" class="form-label">Lokasi Tugas (Jadwal Kerja)</label>
+                            <select class="form-select" id="jadwal_kerja" name="jadwal_kerja">
+                                <option value="">Pilih Lokasi Parkir</option>
+                                <?php foreach ($lokasi_list as $lok): ?>
+                                    <option value="<?php echo e($lok); ?>" <?php if (mb_strtoupper($lok,'UTF-8') === mb_strtoupper($jadwal_kerja,'UTF-8')) echo 'selected'; ?>><?php echo e($lok); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="telepon" class="form-label">Telepon</label>
+                            <input type="text" class="form-control" id="telepon" name="telepon" value="<?php echo e($telepon); ?>">
+                        </div>
+                        <div class="mb-3">
+                            <label for="foto" class="form-label">Foto</label>
+                            <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Petugas</button>
+                        <a href="info_parkir.php" class="btn btn-outline-secondary">Kembali</a>
+                    </form>
                 </div>
             </div>
         </div>
-        <nav class="breadcrumbs">
-            <div class="container">
-                <ol>
-                    <li><a href="index.php">Home</a></li>
-                    <li class="current">Petugas</li>
-                </ol>
-            </div>
-        </nav>
-    </div><!-- End Page Title -->
-
-    <div class="container mt-5">
-        <h1>Tambah Petugas</h1>
-        <form action="proses_tambah_petugas.php" method="post" enctype="multipart/form-data" id="petugasForm"><?php echo csrf_field(); ?>
-            <div class="mb-3">
-                <label for="pegawai" class="form-label">Pilih Pegawai:</label>
-                <select class="form-select" id="pegawai" name="pegawai" required>
-                    <option value="">Pilih Pegawai</option>
-                    <?php
-                    include_once '../../assets/config.php';
-                    // Query untuk mengambil data pegawai dari tabel pegawai
-                    $sql = "SELECT * FROM pegawai";
-                    $result = $koneksi->query($sql);
-                    if ($result->num_rows > 0) {
-                        while ($row = $result->fetch_assoc()) {
-                            echo "<option value='" . $row['id'] . "'>" . $row['nama'] . "</option>";
-                        }
-                    } else {
-                        echo "<option value=''>Tidak ada pegawai.</option>";
-                    }
-                    ?>
-                </select>
-            </div>
-            <div class="mb-3">
-                <label for="nip" class="form-label">NIP:</label>
-                <input type="text" class="form-control" id="nip" name="nip" required readonly>
-            </div>
-            <div class="mb-3">
-                <label for="jabatan" class="form-label">Jabatan:</label>
-                <input type="text" class="form-control" id="jabatan" name="jabatan" readonly>
-            </div>
-            <div class="mb-3">
-                <label for="jadwal_kerja" class="form-label">Jadwal Kerja:</label>
-                <select class="form-select" id="jadwal_kerja" name="jadwal_kerja">
-                    <?php
-                    // Query untuk mengambil data parkir dari database
-                    $sql = "SELECT * FROM parkir";
-                    $result = $koneksi->query($sql);
-                    if ($result->num_rows > 0) {
-                        while ($row = $result->fetch_assoc()) {
-                            echo "<option value='" . $row['lokasi'] . "'>" . $row['lokasi'] . "</option>";
-                        }
-                    } else {
-                        echo "<option value=''>Tidak ada terminal.</option>";
-                    }
-                    ?>
-                </select>
-            </div>
-            <div class="mb-3">
-                <label for="telepon" class="form-label">Telepon:</label>
-                <input type="text" class="form-control" id="telepon" name="telepon" required>
-            </div>
-            <div class="mb-3">
-                <label for="foto" class="form-label">Foto:</label>
-                <input type="file" class="form-control" id="foto" name="foto" accept="image/*" required>
-            </div>
-            <button type="submit" class="btn btn-primary">Tambah Petugas</button>
-        </form>
-        <section id="trainers" class="section trainers">
-            <div class="container">
-                <h1>Data Petugas</h1>
-                <div class="row gy-5">
-                    <?php
-                    // Sertakan file koneksi.php
-                    include_once '../../assets/config.php';
-
-                    // Query untuk mengambil data petugas dari database
-                    $sql = "SELECT * FROM Petugas_parkir";
-                    $result = $koneksi->query($sql);
-
-                    if ($result->num_rows > 0) {
-                        // Output data dari setiap baris
-                        while ($row = $result->fetch_assoc()) {
-                            echo "<div class='col-lg-4 col-md-6 member' data-aos='fade-up' data-aos-delay='100'>";
-                            echo "<div class='member-img'>";
-                            echo "<img src='assets/img/petugas/" . $row['nip'] . ".jpg' class='img-fluid' alt=''>";
-                            echo "<div class='social'>";
-                            echo "<a href='#'><i class='bi bi-twitter'></i></a>";
-                            echo "<a href='#'><i class='bi bi-facebook'></i></a>";
-                            echo "<a href='#'><i class='bi bi-instagram'></i></a>";
-                            echo "<a href='#'><i class='bi bi-linkedin'></i></a>";
-                            echo "</div>";
-                            echo "</div>";
-                            echo "<div class='member-info text-center'>";
-                            echo "<h4>" . $row['nama'] . "</h4>";
-                            echo "<p>" . $row['nip'] . "</p>";
-                            echo "<span class=''>" . $row['jabatan'] . "</span>";
-                            echo "<p>" . $row['jadwal_kerja'] . "</p>";
-                            echo "<p>" . $row['telepon'] . "</p>";
-                            echo "<td><a href='edit_petugas.php?id=" . $row['id'] . "' class='btn btn-primary'>Edit</a> | <a href='hapus_petugas.php?csrf_token=" . csrf_token() . "&id=" . $row['id'] . "' onclick='return confirm(\"Apakah Anda yakin ingin menghapus petugas ini?\")' class='btn btn-danger'>Hapus</a></td>";
-                            echo "</div>";
-                            echo "</div><!-- End Team Member -->";
-                        }
-                    } else {
-                        echo "<p>Tidak ada data petugas.</p>";
-                    }
-                    $koneksi->close();
-                    ?>
-                </div>
-            </div>
-        </section><!-- /Trainers Section -->
     </div>
-</main>
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+</div>
 <script>
-    $(document).ready(function() {
-        $('#pegawai').change(function() {
-            var idPegawai = $(this).val();
-            $.ajax({
-                url: 'get_pegawai.php',
-                method: 'post',
-                data: {
-                    id: idPegawai
-                },
-                dataType: 'json',
-                success: function(response) {
-                    $('#nip').val(response.nip);
-                    $('#jabatan').val(response.jabatan);
-                }
-            });
-        });
-    });
+document.getElementById('pegawai').addEventListener('change', function () {
+    var opt = this.options[this.selectedIndex];
+    document.getElementById('nama').value     = opt.dataset.nama || '';
+    document.getElementById('nip').value      = opt.dataset.nip || '';
+    document.getElementById('jabatan').value  = opt.dataset.jabatan || '';
+});
 </script>
-<?php include_once '../../views/layouts/admin_footer.php'; ?>
+<?php
+$koneksi->close();
+include '../../views/layouts/admin_footer.php';
+?>

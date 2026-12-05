@@ -2,159 +2,166 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../core/Csrf.php';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once '../../../assets/config.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
-// Fungsi untuk mengacak waktu pagi
-function acak_waktu_pagi()
+function acak_waktu_pagi(): string
 {
-    $jam = 7;
-    $menit = rand(0, 30);
-    return sprintf("%02d:%02d", $jam, $menit);
+    return sprintf('%02d:%02d', 7, rand(0, 30));
 }
-
-// Fungsi untuk mengacak waktu sore
-function acak_waktu_sore()
+function acak_waktu_sore(): string
 {
-    $jam = 16;
-    $menit = rand(30, 59);
-    return sprintf("%02d:%02d", $jam, $menit);
+    return sprintf('%02d:%02d', 16, rand(30, 59));
 }
 
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['simpan'])) {
-    $tanggal = $_POST['tanggal'];
-
-    // Periksa apakah tanggal valid
-    if (empty($tanggal)) {
-        echo "<script>alert('Tanggal tidak boleh kosong.')</script>";
-    } else {
-        // Periksa apakah sudah ada data pada hari yang sama
-        $query_check_absensi = "SELECT COUNT(*) AS jumlah FROM riwayat_absensi WHERE tanggal_absensi = ?";
-        $stmt_check_absensi = $koneksi->prepare($query_check_absensi);
-        $stmt_check_absensi->bind_param("s", $tanggal);
-        $stmt_check_absensi->execute();
-        $result_check_absensi = $stmt_check_absensi->get_result();
-        $row_check_absensi = $result_check_absensi->fetch_assoc();
-        $jumlah_absensi = $row_check_absensi['jumlah'];
-
-        // Jika sudah ada data, tampilkan notifikasi
-        if ($jumlah_absensi > 0) {
-            echo "<script>alert('Data absensi untuk tanggal tersebut sudah ada. Silakan hapus data terlebih dahulu.')</script>";
-        } else {
-            // Jika belum ada data, lanjutkan dengan menyimpan data absensi
-            $pegawai_ids = $_POST['pegawai'];
-            foreach ($pegawai_ids as $pegawai_id) {
-                $status = $_POST['status_' . $pegawai_id];
-                $query_pegawai_info = "SELECT nama, pangkat, nip, jabatan, bidang FROM pegawai WHERE id = ?";
-                $stmt_pegawai_info = $koneksi->prepare($query_pegawai_info);
-                $stmt_pegawai_info->bind_param("i", $pegawai_id);
-                $stmt_pegawai_info->execute();
-                $result_pegawai_info = $stmt_pegawai_info->get_result();
-                if ($result_pegawai_info->num_rows === 1) {
-                    $row_pegawai_info = $result_pegawai_info->fetch_assoc();
-                    $nama = $row_pegawai_info['nama'];
-                    $pangkat = $row_pegawai_info['pangkat'];
-                    $nip = $row_pegawai_info['nip'];
-                    $jabatan = $row_pegawai_info['jabatan'];
-                    $bidang = $row_pegawai_info['bidang'];
-                    $query_simpan_absensi = "INSERT INTO riwayat_absensi (nama, pangkat, nip, jabatan, bidang, waktu_pagi, waktu_sore, keterangan, tanggal_absensi) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-                    $stmt_simpan_absensi = $koneksi->prepare($query_simpan_absensi);
-                    $stmt_simpan_absensi->bind_param("sssssssss", $nama, $pangkat, $nip, $jabatan, $bidang, $waktu_pagi, $waktu_sore, $status, $tanggal);
-                    $waktu_pagi = ($status === 'hadir') ? acak_waktu_pagi() : '00:00';
-                    $waktu_sore = ($status === 'hadir') ? acak_waktu_sore() : '00:00';
-                    $stmt_simpan_absensi->execute();
-                }
-            }
-            header("Location: absensi.php");
-            exit();
-        }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan'])) {
+    $tanggal = trim((string)($_POST['tanggal'] ?? ''));
+    if ($tanggal === '') {
+        $_SESSION['flash_error'] = 'Tanggal tidak boleh kosong.';
+        header('Location: absensi.php');
+        exit;
     }
-}
 
-// Jika tombol "Hapus" ditekan
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['hapus'])) {
-    if (isset($_POST['tanggal_hapus'])) {
-        $tanggal_hapus = $_POST['tanggal_hapus'];
-        $query_hapus_absensi = "DELETE FROM riwayat_absensi WHERE tanggal_absensi = ?";
-        $stmt_hapus_absensi = $koneksi->prepare($query_hapus_absensi);
-        $stmt_hapus_absensi->bind_param("s", $tanggal_hapus);
-        $stmt_hapus_absensi->execute();
-        header("Location: absensi.php");
-        exit();
-    } else {
-        echo "<script>alert('Pilih tanggal untuk menghapus data absensi.')</script>";
+    $stmt = $koneksi->prepare("SELECT COUNT(*) AS jumlah FROM riwayat_absensi WHERE tanggal_absensi = ?");
+    $stmt->bind_param('s', $tanggal);
+    $stmt->execute();
+    $jumlah = (int)$stmt->get_result()->fetch_assoc()['jumlah'];
+    $stmt->close();
+
+    if ($jumlah > 0) {
+        $_SESSION['flash_error'] = 'Data absensi untuk tanggal tersebut sudah ada. Hapus data terlebih dahulu.';
+        header('Location: absensi.php');
+        exit;
     }
+
+    $ok = true;
+    foreach ((array)($_POST['pegawai'] ?? []) as $pegawai_id) {
+        $pegawai_id = (int)$pegawai_id;
+        $status = (string)($_POST['status_' . $pegawai_id] ?? 'Tanpa Keterangan');
+
+        $stmt = $koneksi->prepare("SELECT nama, pangkat, nip, jabatan, bidang FROM pegawai WHERE id = ?");
+        $stmt->bind_param('i', $pegawai_id);
+        $stmt->execute();
+        $info = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (!$info) { continue; }
+
+        $waktu_pagi = $status === 'hadir' ? acak_waktu_pagi() : '00:00';
+        $waktu_sore = $status === 'hadir' ? acak_waktu_sore() : '00:00';
+
+        $stmt = $koneksi->prepare("INSERT INTO riwayat_absensi (nama, pangkat, nip, jabatan, bidang, waktu_pagi, waktu_sore, keterangan, tanggal_absensi) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param('sssssssss', $info['nama'], $info['pangkat'], $info['nip'], $info['jabatan'], $info['bidang'], $waktu_pagi, $waktu_sore, $status, $tanggal);
+        if (!$stmt->execute()) { $ok = false; }
+        $stmt->close();
+    }
+
+    if ($ok) {
+        $_SESSION['flash_success'] = 'Data absensi berhasil disimpan.';
+    } else {
+        $_SESSION['flash_error'] = 'Sebagian data absensi gagal disimpan.';
+    }
+    header('Location: absensi.php');
+    exit;
 }
 
-$query_pegawai = "SELECT id, nama FROM pegawai";
-$stmt = $koneksi->prepare($query_pegawai);
-$stmt->execute();
-$result_pegawai = $stmt->get_result();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['hapus'])) {
+    $tanggal_hapus = trim((string)($_POST['tanggal_hapus'] ?? ''));
+    if ($tanggal_hapus !== '') {
+        $stmt = $koneksi->prepare("DELETE FROM riwayat_absensi WHERE tanggal_absensi = ?");
+        $stmt->bind_param('s', $tanggal_hapus);
+        $stmt->execute();
+        $stmt->close();
+        $_SESSION['flash_success'] = 'Data absensi tanggal tersebut berhasil dihapus.';
+    } else {
+        $_SESSION['flash_error'] = 'Pilih tanggal untuk menghapus data absensi.';
+    }
+    header('Location: absensi.php');
+    exit;
+}
+
 $pegawai_list = [];
-if ($result_pegawai && $result_pegawai->num_rows > 0) {
-    while ($row_pegawai = $result_pegawai->fetch_assoc()) {
-        $pegawai_list[] = $row_pegawai;
-    }
+if ($res = $koneksi->query("SELECT id, nama FROM pegawai ORDER BY nama")) {
+    while ($r = $res->fetch_assoc()) { $pegawai_list[] = $r; }
 }
+
+$page_title  = 'Absensi Pegawai';
+$active_menu = 'tu-kepegawaian';
+include_once 'header.php';
 ?>
-<?php include_once 'header.php'; ?>
-<div class="container mt-5">
-    <h1 class="mb-4">Absensi Pegawai</h1>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
-        <div class="form-group">
-            <label for="tanggal">Tanggal:</label>
-            <input type="date" class="form-control" id="tanggal" name="tanggal" required>
-        </div>
-        <div class="form-group">
-            <label>Pilih Pegawai:</label>
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="select-all">
-                <label class="form-check-label" for="select-all">Pilih Semua</label>
+<div class="container-fluid">
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success alert-dismissible fade show"><?php echo e($_SESSION['flash_success']); unset($_SESSION['flash_success']); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+    <?php if (!empty($_SESSION['flash_error'])): ?>
+        <div class="alert alert-danger alert-dismissible fade show"><?php echo e($_SESSION['flash_error']); unset($_SESSION['flash_error']); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Input Absensi Pegawai</h5>
+            <div class="d-flex gap-2">
+                <a href="absensi_form.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-text me-1"></i>Lembar Absen</a>
+                <a href="laporan_absensi.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-bar-graph me-1"></i>Laporan Absensi</a>
             </div>
-            <div>
-                <?php foreach ($pegawai_list as $pegawai) : ?>
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="pegawai[]" value="<?php echo htmlspecialchars($pegawai['id']); ?>" id="pegawai_<?php echo htmlspecialchars($pegawai['id']); ?>">
-                        <label class="form-check-label" for="pegawai_<?php echo htmlspecialchars($pegawai['id']); ?>">
-                            <?php echo htmlspecialchars($pegawai['nama']); ?>
-                        </label>
-                        <select class="form-control" name="status_<?php echo htmlspecialchars($pegawai['id']); ?>">
-                            <option value="hadir">Hadir</option>
-                            <option value="Izin">Izin</option>
-                            <option value="Cuti">Cuti</option>
-                            <option value="Sakit">Sakit</option>
-                            <option value="Dinas Luar">Dinas Luar</option>
-                            <option value="Tanpa Keterangan">Keterangan</option>
-                        </select>
+        </div>
+        <div class="card-body">
+            <form method="post" action="absensi.php"><?php echo csrf_field(); ?>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="tanggal" class="form-label fw-semibold">Tanggal <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="tanggal" name="tanggal" required>
                     </div>
-                <?php endforeach; ?>
-            </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Pilih Pegawai</label>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="select-all">
+                            <label class="form-check-label fw-semibold" for="select-all">Pilih Semua</label>
+                        </div>
+                        <div class="row g-2">
+                            <?php foreach ($pegawai_list as $p): ?>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="border rounded p-2 h-100 d-flex align-items-center gap-2">
+                                        <input class="form-check-input mt-0" type="checkbox" name="pegawai[]" value="<?php echo (int)$p['id']; ?>" id="pegawai_<?php echo (int)$p['id']; ?>">
+                                        <label class="form-check-label flex-grow-1" for="pegawai_<?php echo (int)$p['id']; ?>"><?php echo e($p['nama']); ?></label>
+                                        <select class="form-select form-select-sm" style="max-width:130px" name="status_<?php echo (int)$p['id']; ?>">
+                                            <option value="hadir">Hadir</option>
+                                            <option value="Izin">Izin</option>
+                                            <option value="Cuti">Cuti</option>
+                                            <option value="Sakit">Sakit</option>
+                                            <option value="Dinas Luar">Dinas Luar</option>
+                                            <option value="Tanpa Keterangan">Keterangan</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary" name="simpan"><i class="bi bi-check-lg me-1"></i>Simpan Absensi</button>
+                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#hapusModal"><i class="bi bi-trash me-1"></i>Hapus per Tanggal</button>
+                    <a href="pegawai.php" class="btn btn-outline-secondary">Kembali</a>
+                </div>
+            </form>
         </div>
-        <button type="submit" class="btn btn-primary" name="simpan">Simpan</button>
-        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#hapusModal">Hapus</button>
-        <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
-    </form>
+    </div>
 </div>
 
-<!-- Modal -->
-<div class="modal fade" id="hapusModal" tabindex="-1" aria-labelledby="hapusModalLabel" aria-hidden="true">
+<div class="modal fade" id="hapusModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="hapusModalLabel">Hapus Data Absen</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <h5 class="modal-title">Hapus Data Absen</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
-            <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
+            <form method="post" action="absensi.php"><?php echo csrf_field(); ?>
                 <div class="modal-body">
-                    <label for="tanggal_hapus">Tanggal untuk Menghapus Data:</label>
+                    <label for="tanggal_hapus" class="form-label fw-semibold">Tanggal untuk Menghapus Data</label>
                     <input type="date" class="form-control" id="tanggal_hapus" name="tanggal_hapus" required>
-                    <p>Apakah Anda yakin ingin menghapus semua data absensi untuk tanggal tersebut?</p>
+                    <p class="text-muted small mt-2 mb-0">Semua data absensi pada tanggal tersebut akan dihapus.</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
                     <button type="submit" class="btn btn-danger" name="hapus">Hapus</button>
                 </div>
             </form>
@@ -163,24 +170,11 @@ if ($result_pegawai && $result_pegawai->num_rows > 0) {
 </div>
 
 <script>
-    document.getElementById('select-all').addEventListener('change', function() {
-        var checkboxes = document.querySelectorAll('[name="pegawai[]"]');
-        checkboxes.forEach(function(checkbox) {
-            checkbox.checked = this.checked;
-        }.bind(this));
-    });
-
-    // Set value of 'tanggal_hapus' input field when modal shown
-    $('#hapusModal').on('show.bs.modal', function(event) {
-        var button = $(event.relatedTarget);
-        var tanggal = document.getElementById('tanggal').value;
-        var modal = $(this);
-        modal.find('.modal-body #tanggal_hapus').val(tanggal);
-    });
+document.getElementById('select-all').addEventListener('change', function () {
+    document.querySelectorAll('[name="pegawai[]"]').forEach(function (cb) { cb.checked = this.checked; }, this);
+});
+document.getElementById('hapusModal').addEventListener('show.bs.modal', function () {
+    document.getElementById('tanggal_hapus').value = document.getElementById('tanggal').value;
+});
 </script>
-
-<div style="height: 100px;"></div>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <?php include_once 'footer.php'; ?>

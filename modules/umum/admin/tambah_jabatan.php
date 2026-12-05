@@ -2,91 +2,90 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../core/Csrf.php';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once '../../../assets/config.php';
-$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
-$query_seksi = "SELECT DISTINCT nama_seksi FROM seksi";
-$result_seksi = $koneksi->query($query_seksi);
 $seksi_options = [];
-if ($result_seksi && $result_seksi->num_rows > 0) {
-    while ($row_seksi = $result_seksi->fetch_assoc()) {
-        $seksi_options[$row_seksi['nama_seksi']] = $row_seksi['nama_seksi'];
-    }
+if ($res = $koneksi->query("SELECT DISTINCT nama_seksi FROM seksi ORDER BY nama_seksi")) {
+    while ($r = $res->fetch_assoc()) { $seksi_options[] = $r['nama_seksi']; }
 }
-
-// Ambil data bidang dari tabel bidang
-$query_bidang = "SELECT * FROM bidang";
-$result_bidang = $koneksi->query($query_bidang);
 $bidang_options = [];
-if ($result_bidang && $result_bidang->num_rows > 0) {
-    while ($row_bidang = $result_bidang->fetch_assoc()) {
-        $bidang_options[$row_bidang['nama_bidang']] = $row_bidang['nama_bidang'];
+if ($res = $koneksi->query("SELECT nama_bidang FROM bidang ORDER BY nama_bidang")) {
+    while ($r = $res->fetch_assoc()) { $bidang_options[] = $r['nama_bidang']; }
+}
+
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $seksi         = trim((string)($_POST['seksi'] ?? ''));
+    $nama_jabatan  = trim((string)($_POST['nama_jabatan'] ?? ''));
+    $bidang        = trim((string)($_POST['bidang'] ?? ''));
+    $link_gdrive   = trim((string)($_POST['link_google_drive'] ?? ''));
+    if ($seksi === '' || $nama_jabatan === '' || $bidang === '' || $link_gdrive === '') {
+        $error = 'Seksi, nama jabatan, bidang, dan link Google Drive harus diisi.';
+    } else {
+        $stmt = $koneksi->prepare("INSERT INTO jabatan (bidang, seksi, nama_jabatan, anjab) VALUES (?, ?, ?, ?)");
+        $stmt->bind_param('ssss', $bidang, $seksi, $nama_jabatan, $link_gdrive);
+        if ($stmt->execute()) {
+            $_SESSION['flash_success'] = 'Jabatan berhasil ditambahkan.';
+            header('Location: jabatan.php');
+            exit;
+        }
+        $error = 'Gagal menambahkan jabatan.';
+        $stmt->close();
     }
 }
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $seksi = $_POST['seksi'];
-    $nama_jabatan = $_POST['nama_jabatan'];
-    $bidang = $_POST['bidang']; // Ambil bidang dari form
-    $link_google_drive = $_POST['link_google_drive']; // Ambil link Google Drive dari form
-    if (empty($seksi) || empty($nama_jabatan) || empty($bidang) || empty($link_google_drive)) {
-        $error = "Seksi, nama jabatan, bidang, dan link Google Drive harus diisi";
-    } else {
-        $query_insert = "INSERT INTO jabatan (bidang, seksi, nama_jabatan, anjab) VALUES (?, ?, ?, ?)";
-        $stmt_insert = $koneksi->prepare($query_insert);
-        $stmt_insert->bind_param('ssss', $bidang, $seksi, $nama_jabatan, $link_google_drive);
-        if ($stmt_insert->execute()) {
-            header("Location: jabatan.php");
-            exit;
-        } else {
-            $error = "Error: " . $koneksi->error;
-        }
-    }
-}
+$page_title  = 'Tambah Jabatan';
+$active_menu = 'tu-kepegawaian';
+include_once 'header.php';
 ?>
-<?php include_once 'header.php'; ?>
-<div class="container mt-5">
-    <h1>Tambah Jabatan</h1>
-    <form action="" method="post"><?php echo csrf_field(); ?>
-        <div class="form-group">
-            <label for="seksi">Seksi:</label>
-            <select class="form-control" id="seksi" name="seksi" required>
-                <option value="">Pilih Seksi</option>
-                <?php foreach ($seksi_options as $nama_seksi) : ?>
-                    <option value="<?php echo $nama_seksi; ?>"><?php echo $nama_seksi; ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="bidang">Bidang:</label>
-            <select class="form-control" id="bidang" name="bidang" required>
-                <option value="">Pilih Bidang</option>
-                <?php foreach ($bidang_options as $nama_bidang) : ?>
-                    <option value="<?php echo $nama_bidang; ?>"><?php echo $nama_bidang; ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="nama_jabatan">Nama Jabatan:</label>
-            <input type="text" class="form-control" id="nama_jabatan" name="nama_jabatan" required>
-        </div>
-        <div class="form-group">
-            <label for="link_google_drive">Link Google Drive:</label>
-            <input type="text" class="form-control" id="link_google_drive" name="link_google_drive" required>
-        </div>
-        <?php if ($error) : ?>
-            <div class="alert alert-danger" role="alert">
-                <?php echo $error; ?>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-plus-lg me-2"></i>Tambah Jabatan</h5>
+                    <a href="jabatan.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                </div>
+                <div class="card-body">
+                    <?php if ($error !== ''): ?><div class="alert alert-danger"><?php echo e($error); ?></div><?php endif; ?>
+                    <form method="post" action="tambah_jabatan.php"><?php echo csrf_field(); ?>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="bidang" class="form-label fw-semibold">Bidang <span class="text-danger">*</span></label>
+                                <select class="form-select" id="bidang" name="bidang" required>
+                                    <option value="">— Pilih Bidang —</option>
+                                    <?php foreach ($bidang_options as $b): ?>
+                                        <option value="<?php echo e($b); ?>" <?php echo ($_POST['bidang'] ?? '') === $b ? 'selected' : ''; ?>><?php echo e($b); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="seksi" class="form-label fw-semibold">Seksi <span class="text-danger">*</span></label>
+                                <select class="form-select" id="seksi" name="seksi" required>
+                                    <option value="">— Pilih Seksi —</option>
+                                    <?php foreach ($seksi_options as $s): ?>
+                                        <option value="<?php echo e($s); ?>" <?php echo ($_POST['seksi'] ?? '') === $s ? 'selected' : ''; ?>><?php echo e($s); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-8">
+                                <label for="nama_jabatan" class="form-label fw-semibold">Nama Jabatan <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nama_jabatan" name="nama_jabatan" value="<?php echo e($_POST['nama_jabatan'] ?? ''); ?>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="link_google_drive" class="form-label fw-semibold">Link Google Drive (ANJAB) <span class="text-danger">*</span></label>
+                                <input type="url" class="form-control" id="link_google_drive" name="link_google_drive" value="<?php echo e($_POST['link_google_drive'] ?? ''); ?>" placeholder="https://drive.google.com/..." required>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan</button>
+                            <a href="jabatan.php" class="btn btn-outline-secondary">Batal</a>
+                        </div>
+                    </form>
+                </div>
             </div>
-        <?php endif; ?>
-        <button type="submit" class="btn btn-primary">Tambah Jabatan</button>
-        <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
-    </form>
+        </div>
+    </div>
 </div>
-<div style="height: 100px;"></div>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <?php include_once 'footer.php'; ?>

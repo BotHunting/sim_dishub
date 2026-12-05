@@ -2,84 +2,71 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../core/Csrf.php';
+require_once '../../../assets/config.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
-// Mulai sesi
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
-// Sertakan file koneksi ke database (koneksi.php akan diperbarui untuk menunjuk ke config.php yang baru)
-require_once '../../../assets/config.php'; 
 
-// Inisialisasi variabel untuk menyimpan pesan error
 $error = '';
-
-// Periksa apakah form telah disubmit
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Ambil data yang dikirimkan melalui form
-    $nama_seksi = $_POST['nama_seksi'];
-    $bidang = $_POST['bidang'];
-
-    // Validasi nama seksi dan bidang
-    if (empty($nama_seksi) || empty($bidang)) {
-        $error = "Nama seksi dan bidang harus diisi";
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nama_seksi = trim((string)($_POST['nama_seksi'] ?? ''));
+    $bidang     = trim((string)($_POST['bidang'] ?? ''));
+    if ($nama_seksi === '' || $bidang === '') {
+        $error = 'Nama seksi dan bidang harus diisi.';
     } else {
-        // Query untuk menambahkan seksi baru ke dalam database
         $stmt = $koneksi->prepare("INSERT INTO seksi (nama_seksi, bidang) VALUES (?, ?)");
-        $stmt->bind_param("ss", $nama_seksi, $bidang);
-
-        // Jalankan query
+        $stmt->bind_param('ss', $nama_seksi, $bidang);
         if ($stmt->execute()) {
-            $stmt->close();
-            // Redirect ke halaman daftar jabatan setelah berhasil menambahkan seksi baru
-            header("Location: jabatan.php");
+            $_SESSION['flash_success'] = 'Seksi berhasil ditambahkan.';
+            header('Location: seksi.php');
             exit;
-        } else {
-            $error = "Error: " . $koneksi->error;
         }
+        $error = 'Gagal menambahkan seksi.';
+        $stmt->close();
     }
 }
 
-// Query untuk mengambil daftar bidang
-$query_bidang = "SELECT * FROM bidang";
-$result_bidang = $koneksi->query($query_bidang);
-
-// Inisialisasi array untuk menyimpan daftar bidang
 $bidang_options = [];
-
-// Periksa apakah query berhasil dijalankan
-if ($result_bidang && $result_bidang->num_rows > 0) {
-    // Mendapatkan daftar bidang
-    while ($row_bidang = $result_bidang->fetch_assoc()) {
-        $bidang_options[$row_bidang['nama_bidang']] = $row_bidang['nama_bidang'];
-    }
+if ($res = $koneksi->query("SELECT nama_bidang FROM bidang ORDER BY nama_bidang")) {
+    while ($r = $res->fetch_assoc()) { $bidang_options[] = $r['nama_bidang']; }
 }
+
+$page_title  = 'Tambah Seksi';
+$active_menu = 'tu-kepegawaian';
+include_once 'header.php';
 ?>
-<?php include_once 'header.php'; ?>
-<div class="container mt-5">
-    <h1>Tambah Seksi</h1>
-    <form action="" method="post"><?php echo csrf_field(); ?>
-        <div class="form-group">
-            <label for="bidang">Bidang:</label>
-            <select class="form-control" id="bidang" name="bidang" required>
-                <option value="">Pilih Bidang</option>
-                <?php foreach ($bidang_options as $bidang) : ?>
-                    <option value="<?php echo $bidang; ?>"><?php echo $bidang; ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="nama_seksi">Nama Seksi:</label>
-            <input type="text" class="form-control" id="nama_seksi" name="nama_seksi" required>
-        </div>
-        <?php if ($error) : ?>
-            <div class="alert alert-danger" role="alert">
-                <?php echo $error; ?>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-plus-lg me-2"></i>Tambah Seksi</h5>
+                    <a href="seksi.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                </div>
+                <div class="card-body">
+                    <?php if ($error !== ''): ?><div class="alert alert-danger"><?php echo e($error); ?></div><?php endif; ?>
+                    <form method="post" action="tambah_seksi.php"><?php echo csrf_field(); ?>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="bidang" class="form-label fw-semibold">Bidang <span class="text-danger">*</span></label>
+                                <select class="form-select" id="bidang" name="bidang" required>
+                                    <option value="">— Pilih Bidang —</option>
+                                    <?php foreach ($bidang_options as $b): ?>
+                                        <option value="<?php echo e($b); ?>" <?php echo ($_POST['bidang'] ?? '') === $b ? 'selected' : ''; ?>><?php echo e($b); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="nama_seksi" class="form-label fw-semibold">Nama Seksi <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nama_seksi" name="nama_seksi" value="<?php echo e($_POST['nama_seksi'] ?? ''); ?>" required>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan</button>
+                            <a href="seksi.php" class="btn btn-outline-secondary">Batal</a>
+                        </div>
+                    </form>
+                </div>
             </div>
-        <?php endif; ?>
-        <button type="submit" class="btn btn-primary">Tambah Seksi</button>
-        <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
-    </form>
+        </div>
+    </div>
 </div>
-<div style="height: 100px;"></div>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <?php include_once 'footer.php'; ?>

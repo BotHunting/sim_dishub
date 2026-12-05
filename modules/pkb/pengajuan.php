@@ -43,8 +43,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (!$errors) {
-            $nomor_kendaraan = strtoupper(trim($input['nomor_kendaraan']));
-            $nomor_uji       = strtoupper(trim($input['nomor_uji']));
+            $nomor_kendaraan = sim_clean_vehicle_code($input['nomor_kendaraan'] ?? '');
+            $nomor_uji       = sim_clean_vehicle_code($input['nomor_uji'] ?? '');
+
+            // Aturan 1 permohonan per nomor uji dalam 3 bulan (kecuali reject)
+            $dup = pkb_cari_anti_duplikat($koneksi, $nomor_uji);
+            if ($dup !== null) {
+                $tgl = date('d-m-Y', strtotime($dup['created_at']));
+                $errors[] = "Nomor uji {$nomor_uji} sudah memiliki permohonan {$dup['layanan']} berstatus " . strtoupper($dup['status_verifikasi']) . " pada {$tgl}. Pengajuan baru hanya dapat dilakukan setelah 3 bulan, kecuali permohonan sebelumnya berstatus REJECT.";
+            }
+        }
+
+        if (!$errors) {
             $nama_pemilik    = trim($input['nama_pemilik']);
             $nomor_surat     = trim((string)($input['nomor_surat'] ?? '')) ?: '-';
             $link_gdrive     = trim((string)($input['link_file_gdrive'] ?? '')) ?: '-';
@@ -168,11 +178,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label">Nomor Kendaraan <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" name="nomor_kendaraan" id="f_nokend" value="<?= e($input['nomor_kendaraan'] ?? '') ?>" required>
+                                        <input type="text" class="form-control" name="nomor_kendaraan" id="f_nokend" style="text-transform:uppercase" placeholder="Contoh: L1401ZF" value="<?= e($input['nomor_kendaraan'] ?? '') ?>" required>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label">Nomor Uji <span class="text-danger">*</span></label>
-                                        <input type="text" class="form-control" name="nomor_uji" id="f_nouji" value="<?= e($input['nomor_uji'] ?? '') ?>" required>
+                                        <input type="text" class="form-control" name="nomor_uji" id="f_nouji" style="text-transform:uppercase" placeholder="Contoh: 123456789012" value="<?= e($input['nomor_uji'] ?? '') ?>" required>
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label">Nama Pemilik <span class="text-danger">*</span></label>

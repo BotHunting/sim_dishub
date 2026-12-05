@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/_init.php';
+pkb_ensure_verifikasi($koneksi);
 
 // ============================================================
 // Cek Status Berkas — publik, lacak pengajuan via Nomor Uji
@@ -24,7 +25,8 @@ if ($keyword !== '') {
     $like = '%' . strtoupper($keyword) . '%';
     foreach ($TABEL as $tabel => $label) {
         $stmt = $koneksi->prepare(
-            "SELECT nomor_kendaraan, nomor_uji, nama_pemilik, nomor_surat, created_at
+            "SELECT nomor_kendaraan, nomor_uji, nama_pemilik, nomor_surat, created_at,
+                    status_verifikasi, alasan_status, ditandatangani
              FROM `$tabel`
              WHERE UPPER(nomor_uji) LIKE ? OR UPPER(nomor_kendaraan) LIKE ?
              ORDER BY created_at DESC LIMIT 20"
@@ -95,6 +97,16 @@ if ($keyword !== '') {
                             </thead>
                             <tbody>
                                 <?php foreach ($hasil as $row): ?>
+                                    <?php
+                                    $sv = $row['status_verifikasi'] ?? 'pending';
+                                    if ($sv === 'approve' && !empty($row['ditandatangani'])) {
+                                        $badge = '<span class="badge bg-dark"><i class="bi bi-pen"></i> Disetujui &amp; Ditandatangani</span>';
+                                    } elseif ($sv === 'approve') {
+                                        $badge = '<span class="badge bg-info text-dark">Disetujui — Menunggu Tanda Tangan</span>';
+                                    } else {
+                                        $badge = pkb_badge_status($sv);
+                                    }
+                                    ?>
                                     <tr>
                                         <td><?= e($row['layanan']) ?></td>
                                         <td><strong><?= e($row['nomor_uji']) ?></strong></td>
@@ -102,14 +114,23 @@ if ($keyword !== '') {
                                         <td><?= e($row['nama_pemilik']) ?></td>
                                         <td><?= e($row['nomor_surat']) ?></td>
                                         <td><?= e(date('d-m-Y H:i', strtotime($row['created_at']))) ?></td>
-                                        <td><span class="badge bg-success">Terdaftar</span></td>
+                                        <td>
+                                            <?= $badge ?>
+                                            <?php if (!empty($row['alasan_status'])): ?>
+                                                <div class="text-muted small mt-1"><?= e($row['alasan_status']) ?></div>
+                                            <?php endif; ?>
+                                        </td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
                     <div class="alert alert-info small">
-                        <i class="bi bi-info-circle"></i> Status "Terdaftar" berarti pengajuan sudah masuk sistem dan menunggu diproses petugas. Surat rekomendasi akan diterbitkan setelah verifikasi berkas.
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Pending</strong> = menunggu verifikasi petugas ·
+                        <strong>Approve</strong> = disetujui, menunggu tanda tangan Kepala ·
+                        <strong>Ditandatangani</strong> = dokumen rekomendasi siap diterbitkan ·
+                        <strong>Reject</strong> = ditolak (lihat alasan di kolom Status).
                     </div>
                 <?php endif; ?>
             <?php endif; ?>

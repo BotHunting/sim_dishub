@@ -12,7 +12,7 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
     echo '<script>';
     echo 'var confirmation = confirm("Apakah Anda yakin ingin menghapus testimoni ini?");';
     echo 'if (confirmation) {';
-    echo '  window.location.href = "proses_hapus_testimoni_pegawai.php?csrf_token=' . csrf_token() . '&id=' . $id . '";';
+    echo '  window.location.href = "proses.php?aksi=hapus&jenis=pegawai&csrf_token=' . csrf_token() . '&id=' . $id . '";';
     echo '}';
     echo '</script>';
 } else {

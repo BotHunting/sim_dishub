@@ -1,159 +1,82 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
+require_once '../../core/auth.php';
+sim_require_login('../auth/login.php');
+require_once '../../core/Csrf.php';
+require_once '../../assets/config.php';
 
-include_once '../../assets/config.php';
+$page_title  = 'Testimoni Sistem';
+$active_menu = 'sistem-layanan';
 
-// Inisialisasi variabel $logout_button
-$logout_button = '';
-
-// Cek apakah pengguna sudah login atau belum
-if (isset($_SESSION['username'])) {
-    // Jika sudah login, tampilkan tombol logout
-    $logout_button = '<a class="nav-link" href="../auth/logout.php">Logout</a>';
-} else {
-    // Jika belum login, tampilkan tombol login
-    $logout_button = '<a class="nav-link" href="../auth/login.php">Login</a>';
-    $whatsapp_button = ''; // Jangan tampilkan tombol WhatsApp jika belum login
+$sql = "SELECT * FROM testimoni_sistem ORDER BY id DESC";
+$testimoni = [];
+if ($result = $koneksi->query($sql)) {
+    while ($row = $result->fetch_assoc()) $testimoni[] = $row;
 }
 
+include("../../views/layouts/admin_header.php");
 ?>
-<?php include("../../views/layouts/header.php"); ?>
-<main class="main">
-
-    <!-- Page Title -->
-    <div class="page-title" data-aos="fade">
-        <div class="heading">
-            <div class="container">
-                <div class="row d-flex justify-content-center text-center">
-                    <div class="col-lg-8">
-                        <h1 class="">Testimoni Sistem<br></h1>
-                        <p class="mb-0">Website ini hadir sebagai wujud komitmen kami untuk menghadirkan layanan publik yang transparan, akuntabel, dan mudah diakses bagi seluruh masyarakat Fakfak.</p>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-emoji-smile me-2"></i>Testimoni Sistem</h5>
+                    <a href="setting.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali ke Pengaturan</a>
+                </div>
+                <div class="card-body">
+                    <ul class="nav nav-tabs mb-3" role="tablist">
+                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabDaftar" type="button"><i class="bi bi-list-ul me-1"></i>Daftar Testimoni <span class="badge bg-secondary"><?php echo count($testimoni); ?></span></button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabTambah" type="button"><i class="bi bi-plus-lg me-1"></i>Tambah Testimoni</button></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="tabDaftar">
+                            <?php if (empty($testimoni)): ?>
+                                <p class="text-muted text-center py-4">Tidak ada testimoni yang tersedia.</p>
+                            <?php else: ?>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light"><tr><th style="width:5%">No</th><th>Nama &amp; Jabatan</th><th>Keterangan</th><th style="width:16%" class="text-end">Aksi</th></tr></thead>
+                                    <tbody>
+                                    <?php foreach ($testimoni as $i => $row): ?>
+                                        <tr>
+                                            <td><?php echo $i + 1; ?></td>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <img src="../../assets/img/testimonials/<?php echo e($row['foto']); ?>" class="rounded" style="width:38px;height:38px;object-fit:cover" alt="">
+                                                    <div><div class="fw-semibold"><?php echo e($row['nama']); ?></div><div class="text-muted small"><?php echo e($row['jabatan']); ?></div></div>
+                                                </div>
+                                            </td>
+                                            <td class="text-muted"><?php echo e(mb_strimwidth($row['keterangan'], 0, 120, '…', 'UTF-8')); ?></td>
+                                            <td class="text-end text-nowrap">
+                                                <a href="edit_testimoni_sistem.php?id=<?php echo e($row['id']); ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                                <form action="hapus_testimoni_sistem.php" method="post" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus testimoni <?php echo e(addslashes($row['nama'])); ?>?')"><?php echo csrf_field(); ?>
+                                                    <input type="hidden" name="id" value="<?php echo e($row['id']); ?>">
+                                                    <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="bi bi-trash"></i></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="tab-pane fade" id="tabTambah">
+                            <form action="proses.php?aksi=simpan&jenis=sistem" method="POST" enctype="multipart/form-data" class="row g-3"><?php echo csrf_field(); ?>
+                                <div class="col-md-6"><label class="form-label">Nama</label><input type="text" class="form-control" name="nama" required></div>
+                                <div class="col-md-6"><label class="form-label">Jabatan</label><input type="text" class="form-control" name="jabatan" required></div>
+                                <div class="col-12"><label class="form-label">Keterangan</label><textarea class="form-control" name="keterangan" rows="4" required></textarea></div>
+                                <div class="col-md-6"><label class="form-label">Foto</label><input type="file" class="form-control" name="foto" accept="image/*" required></div>
+                                <div class="col-12"><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Testimoni</button></div>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <nav class="breadcrumbs">
-            <div class="container">
-                <ol>
-                    <li><a href="../../index.php">Home</a></li>
-                    <li class="current">About Us<br></li>
-                </ol>
-            </div>
-        </nav>
-    </div><!-- End Page Title -->
-
-    <div class="container mt-5">
-        <h2>Form Testimoni Sistem</h2>
-        <div class="row">
-            <form action="proses_input_testimoni_sistem.php" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
-                <div class="form-group">
-                    <label for="nama">Nama:</label>
-                    <input type="text" class="form-control" id="nama" name="nama" required><br>
-                </div>
-                <div class="form-group">
-                    <label for="jabatan">Jabatan:</label>
-                    <input type="text" class="form-control" id="jabatan" name="jabatan" required><br>
-                </div>
-                <div class="form-group">
-                    <label for="keterangan">Keterangan:</label>
-                    <textarea class="form-control" id="keterangan" name="keterangan" rows="4" required></textarea><br>
-                </div>
-                <div class="form-group">
-                    <label for="foto">Foto:</label>
-                    <input type="file" class="form-control" id="foto" name="foto" accept="image/*" required><br>
-                </div>
-                <div class="form-group">
-                    <button type="submit" class="btn btn-primary">Submit</button>
-                    <a href="setting.php" class="btn btn-secondary">Kembali</a>
-                </div>
-            </form>
-        </div>
     </div>
-
-
-    <!-- Testimonials Section -->
-    <section id="testimonials" class="testimonials section">
-
-        <!-- Section Title -->
-        <div class="container section-title" data-aos="fade-up">
-            <h2>Testimonials</h2>
-            <p class="">What are they saying</p>
-        </div><!-- End Section Title -->
-
-        <div class="container" data-aos="fade-up" data-aos-delay="100">
-            <div class="swiper">
-                <script type="application/json" class="swiper-config">
-                    {
-                        "loop": true,
-                        "speed": 600,
-                        "autoplay": {
-                            "delay": 5000
-                        },
-                        "slidesPerView": "auto",
-                        "pagination": {
-                            "el": ".swiper-pagination",
-                            "type": "bullets",
-                            "clickable": true
-                        },
-                        "breakpoints": {
-                            "320": {
-                                "slidesPerView": 1,
-                                "spaceBetween": 40
-                            },
-                            "1200": {
-                                "slidesPerView": 2,
-                                "spaceBetween": 20
-                            }
-                        }
-                    }
-                </script>
-                <div class="swiper-wrapper">
-                    <?php
-                    include_once '../../assets/config.php';
-
-                    // Query untuk mengambil data testimoni dari tabel testimoni_sistem
-                    $sql = "SELECT * FROM testimoni_sistem";
-                    $result = $koneksi->query($sql);
-
-                    if ($result->num_rows > 0) {
-                        // Loop untuk menampilkan setiap testimoni dalam slider
-                        while ($row = $result->fetch_assoc()) {
-                            echo '<div class="swiper-slide">';
-                            echo '    <div class="testimonial-wrap">';
-                            echo '        <div class="testimonial-item">';
-                            echo '            <img src="../../assets/img/testimonials/' . $row['foto'] . '" class="testimonial-img" alt="' . $row['nama'] . '">';
-                            echo '            <h3>' . $row['nama'] . '</h3>';
-                            echo '            <h4>' . $row['jabatan'] . '</h4>';
-                            echo '            <div class="stars">';
-                            echo '                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>';
-                            echo '            </div>';
-                            echo '            <p>';
-                            echo '                <i class="bi bi-quote quote-icon-left"></i>';
-                            echo '                <span>' . $row['keterangan'] . '</span>';
-                            echo '                <i class="bi bi-quote quote-icon-right"></i>';
-                            echo '            </p>';
-                            echo '            <div class="actions">';
-                            echo '                <a href="edit_testimoni_sistem.php?id=' . $row['id'] . '" class="btn btn-primary btn-sm">Edit</a>';
-                            echo '                <form action="hapus_testimoni_sistem.php" method="post" class="form-hapus">' . csrf_field() . '';
-                            echo '                    <input type="hidden" name="id" value="' . $row['id'] . '">';
-                            echo '                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>';
-                            echo '                </form>';
-                            echo '            </div>';
-                            echo '        </div>';
-                            echo '    </div>';
-                            echo '</div><!-- End testimonial item -->';
-                        }
-                    } else {
-                        echo "Tidak ada testimoni yang tersedia.";
-                    }
-
-                    // Tutup koneksi database
-                    $koneksi->close();
-                    ?>
-                </div>
-                <div class="swiper-pagination"></div>
-            </div>
-        </div>
-    </section><!-- /Testimonials Section -->
-</main>
-<?php include("../../views/layouts/footer.php"); ?>
+</div>
+<?php
+$koneksi->close();
+include("../../views/layouts/admin_footer.php");
+?>

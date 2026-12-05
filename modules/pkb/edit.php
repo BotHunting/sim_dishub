@@ -42,8 +42,15 @@ if (!$row) {
 
 // Proses update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
-    $nomor_kendaraan = strtoupper(trim((string)$_POST['nomor_kendaraan']));
-    $nomor_uji       = strtoupper(trim((string)$_POST['nomor_uji']));
+    $nomor_kendaraan = sim_clean_vehicle_code($_POST['nomor_kendaraan'] ?? '');
+    $nomor_uji       = sim_clean_vehicle_code($_POST['nomor_uji'] ?? '');
+
+    // Aturan 1 permohonan per nomor uji dalam 3 bulan (kecuali reject)
+    $dup = pkb_cari_anti_duplikat($koneksi, $nomor_uji, $tabel, $id);
+    if ($dup !== null) {
+        $tgl = date('d-m-Y', strtotime($dup['created_at']));
+        $error = "Nomor uji {$nomor_uji} sudah memiliki permohonan {$dup['layanan']} berstatus " . strtoupper($dup['status_verifikasi']) . " pada {$tgl}. Data tidak dapat diubah ke nomor uji tersebut (kecuali status sebelumnya REJECT).";
+    } else {
     $nama_pemilik    = strtoupper(trim((string)$_POST['nama_pemilik']));
     $kolom_val       = strtoupper(trim((string)$_POST[$kolom]));
     $nomor_surat     = strtoupper(trim((string)$_POST['nomor_surat']));
@@ -59,6 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
     error_log("edit PKB gagal [$layanan#$id]: " . $stmt->error);
     $error = 'Gagal menyimpan perubahan. Coba lagi.';
     $stmt->close();
+    }
 }
 ?>
 <?php include '../../views/layouts/admin_header.php'; ?>
@@ -73,11 +81,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
                     <?= csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label">Nomor Kendaraan</label>
-                        <input type="text" class="form-control" name="nomor_kendaraan" value="<?= e($row['nomor_kendaraan']) ?>" required>
+                        <input type="text" class="form-control" name="nomor_kendaraan" style="text-transform:uppercase" placeholder="Contoh: L1401ZF" value="<?= e($row['nomor_kendaraan']) ?>" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Nomor Uji</label>
-                        <input type="text" class="form-control" name="nomor_uji" value="<?= e($row['nomor_uji']) ?>" required>
+                        <input type="text" class="form-control" name="nomor_uji" style="text-transform:uppercase" placeholder="Contoh: 123456789012" value="<?= e($row['nomor_uji']) ?>" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Nama Pemilik</label>

@@ -1,107 +1,90 @@
 <?php
 require_once __DIR__ . '/_init.php';
 sim_require_login('../auth/login.php');
-include '../../views/layouts/admin_header.php';
+$page_title  = 'Edit Pegawai PKB';
+$active_menu = 'pkb-pegawai';
 
-// Mengambil ID pegawai dari URL
-if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
-    die("ID Pegawai tidak valid.");
+// Ambil data pegawai sebelum output HTML
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+if (!$id) {
+    header("Location: trainers.php");
+    exit;
 }
-$id = (int)$_GET['id'];
-
-// Query untuk mengambil data pegawai berdasarkan ID
-$sql = "SELECT * FROM pegawai_pkb WHERE id = ?";
-$stmt = $koneksi->prepare($sql);
+$stmt = $koneksi->prepare("SELECT * FROM pegawai_pkb WHERE id = ?");
 $stmt->bind_param("i", $id);
 $stmt->execute();
-$result = $stmt->get_result();
-
-// Mengecek apakah data pegawai ditemukan
-if ($result->num_rows > 0) {
-    $row = $result->fetch_assoc();
-} else {
-    echo "Data pegawai tidak ditemukan.";
-    exit(); // Hentikan eksekusi jika data tidak ditemukan
+$row = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if (!$row) {
+    header("Location: trainers.php");
+    exit;
 }
+$foto_lama = basename((string)$row['foto']);
+$foto_path = 'assets/img/trainers/' . $foto_lama;
+$ada_foto   = $foto_lama !== '' && is_file(__DIR__ . '/' . $foto_path);
+
+include('../../views/layouts/admin_header.php');
 ?>
-
-<main class="main">
-
-    <!-- Page Title -->
-    <div class="page-title" data-aos="fade">
-        <div class="heading">
-            <div class="container">
-                <div class="row d-flex justify-content-center text-center">
-                    <div class="col-lg-8">
-                        <h1>Edit Pegawai</h1>
-                        <p class="mb-0">Ubah data pegawai sesuai kebutuhan</p>
-                    </div>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Pegawai</h5>
+                    <a href="trainers.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali ke Data Pegawai</a>
+                </div>
+                <div class="card-body">
+                    <form action="proses.php?aksi=update" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
+                        <input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>">
+                        <div class="mb-3">
+                            <label for="nama" class="form-label">Nama Pegawai</label>
+                            <input type="text" class="form-control" id="nama" name="nama" value="<?php echo e($row['nama']); ?>" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="jabatan" class="form-label">Jabatan / Tugas</label>
+                            <input type="text" class="form-control" id="jabatan" name="jabatan" value="<?php echo e($row['jabatan']); ?>" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="deskripsi" class="form-label">Deskripsi / Keterangan</label>
+                            <textarea id="deskripsi" class="form-control" name="deskripsi" rows="3" required><?php echo e($row['deskripsi']); ?></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="foto" class="form-label">Foto Pegawai <small class="text-muted">(kosongkan jika tidak diganti)</small></label>
+                            <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
+                            <?php if ($ada_foto): ?>
+                                <div class="mt-2">
+                                    <img src="<?php echo e($foto_path); ?>" alt="Foto saat ini" class="rounded border" width="90" height="90" style="object-fit:cover">
+                                    <div class="form-text">Foto saat ini</div>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                        <hr>
+                        <h6 class="text-muted">Media Sosial (opsional)</h6>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="twitter" class="form-label">Twitter (URL)</label>
+                                <input type="url" class="form-control" id="twitter" name="twitter" value="<?php echo e($row['twitter']); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="facebook" class="form-label">Facebook (URL)</label>
+                                <input type="url" class="form-control" id="facebook" name="facebook" value="<?php echo e($row['facebook']); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="instagram" class="form-label">Instagram (URL)</label>
+                                <input type="url" class="form-control" id="instagram" name="instagram" value="<?php echo e($row['instagram']); ?>">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="linkedin" class="form-label">LinkedIn (URL)</label>
+                                <input type="url" class="form-control" id="linkedin" name="linkedin" value="<?php echo e($row['linkedin']); ?>">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
+                        <a href="trainers.php" class="btn btn-outline-secondary ms-2">Batal</a>
+                    </form>
                 </div>
             </div>
         </div>
-        <nav class="breadcrumbs">
-            <div class="container">
-                <ol>
-                    <li><a href="index.php">Home</a></li>
-                    <li><a href="trainers.php">Pegawai</a></li>
-                    <li class="current">Edit Pegawai</li>
-                </ol>
-            </div>
-        </nav>
-    </div><!-- End Page Title -->
-
-    <div class="container mt-5">
-        <h2>Form Edit Pegawai</h2>
-        <form action="proses_editpegawai.php" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
-            <input type="hidden" name="id" value="<?php echo htmlspecialchars($row['id']); ?>"> <!-- ID Pegawai -->
-            <div class="form-group">
-                <label for="nama">Nama Pegawai:</label><br>
-                <input type="text" class="form-control" id="nama" name="nama" value="<?php echo htmlspecialchars($row['nama']); ?>" required><br><br>
-            </div>
-            <div class="form-group">
-                <label for="jabatan">Jabatan:</label><br>
-                <input type="text" class="form-control" id="jabatan" name="jabatan" value="<?php echo htmlspecialchars($row['jabatan']); ?>" required><br><br>
-            </div>
-            <div class="form-group">
-                <label for="deskripsi">Deskripsi:</label><br>
-                <textarea id="deskripsi" class="form-control" name="deskripsi" rows="4" required><?php echo htmlspecialchars($row['deskripsi']); ?></textarea><br><br>
-            </div>
-            <div class="form-group">
-                <label for="foto">Foto Pegawai:</label><br>
-                <input type="file" class="form-control" id="foto" name="foto" accept="image/*"><br><br>
-                <img src="assets/img/trainers/<?php echo htmlspecialchars($row['foto']); ?>" class="img-fluid" width="150" alt="Foto Pegawai"><br><br>
-            </div>
-            <div class="form-group">
-                <label for="twitter">Twitter (URL):</label><br>
-                <input type="text" class="form-control" id="twitter" name="twitter" value="<?php echo htmlspecialchars($row['twitter']); ?>"><br><br>
-            </div>
-            <div class="form-group">
-                <label for="facebook">Facebook (URL):</label><br>
-                <input type="text" class="form-control" id="facebook" name="facebook" value="<?php echo htmlspecialchars($row['facebook']); ?>"><br><br>
-            </div>
-            <div class="form-group">
-                <label for="instagram">Instagram (URL):</label><br>
-                <input type="text" class="form-control" id="instagram" name="instagram" value="<?php echo htmlspecialchars($row['instagram']); ?>"><br><br>
-            </div>
-            <div class="form-group">
-                <label for="linkedin">LinkedIn (URL):</label><br>
-                <input type="text" class="form-control" id="linkedin" name="linkedin" value="<?php echo htmlspecialchars($row['linkedin']); ?>"><br><br>
-            </div>
-            <div class="form-group">
-                <label for="username">Username:</label>
-                <input type="text" class="form-control" id="username" name="username" value="<?php echo htmlspecialchars($row['username'] ?? ''); ?>" required>
-            </div>
-            <div class="form-group">
-                <label for="password">Password:</label>
-                <input type="password" class="form-control" id="password" name="password" placeholder="Leave empty if not changing">
-            </div>
-            <div class="form-group">
-                <button type="submit" class="btn btn-primary">Update</button>
-                <a href="trainers.php" class="btn btn-secondary">Kembali</a>
-            </div>
-        </form>
     </div>
-
-</main>
+</div>
 
 <?php include '../../views/layouts/admin_footer.php'; ?>

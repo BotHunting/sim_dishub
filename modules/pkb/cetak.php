@@ -37,21 +37,50 @@ if (!$row) {
     exit;
 }
 
-// Data penandatangan: admin yang sedang login (nama + NIP dari tabel admin)
+// Data penandatangan: utamakan nama tersimpan saat tanda tangan (kolom penandatangan),
+// fallback ke admin yang sedang login.
 $penandatangan = ['nama' => '', 'nip' => '', 'jabatan' => 'Kepala Dinas Perhubungan'];
-$username = $_SESSION['username'] ?? '';
-if ($username !== '') {
-    $stmt_a = $koneksi->prepare("SELECT nama, nip, rules FROM admin WHERE username = ? LIMIT 1");
-    if ($stmt_a) {
-        $stmt_a->bind_param('s', $username);
-        $stmt_a->execute();
-        $stmt_a->bind_result($a_nama, $a_nip, $a_rules);
-        if ($stmt_a->fetch()) {
-            $penandatangan['nama'] = $a_nama;
-            $penandatangan['nip']  = $a_nip;
-            $penandatangan['jabatan'] = $a_rules === 'Kepala' ? 'Kepala Dinas Perhubungan' : 'Pejabat yang berwenang';
+$pen_simpan = trim((string)($row['penandatangan'] ?? ''));
+if ($pen_simpan !== '') {
+    $penandatangan['nama'] = $pen_simpan;
+    // Cari jabatan/NIP pegawai yang cocok (pegawai_pkb lalu pegawai)
+    $stmt_p = $koneksi->prepare("SELECT jabatan FROM pegawai_pkb WHERE nama = ? LIMIT 1");
+    if ($stmt_p) {
+        $stmt_p->bind_param('s', $pen_simpan);
+        $stmt_p->execute();
+        $stmt_p->bind_result($p_jabatan);
+        if ($stmt_p->fetch() && $p_jabatan !== '') {
+            $penandatangan['jabatan'] = $p_jabatan;
         }
-        $stmt_a->close();
+        $stmt_p->close();
+    }
+    $stmt_p2 = $koneksi->prepare("SELECT jabatan, nip FROM pegawai WHERE nama LIKE ? LIMIT 1");
+    if ($stmt_p2) {
+        $like = '%' . $pen_simpan . '%';
+        $stmt_p2->bind_param('s', $like);
+        $stmt_p2->execute();
+        $stmt_p2->bind_result($p_jabatan2, $p_nip2);
+        if ($stmt_p2->fetch()) {
+            if ($p_jabatan2 !== '') { $penandatangan['jabatan'] = $p_jabatan2; }
+            if ($p_nip2 !== '') { $penandatangan['nip'] = $p_nip2; }
+        }
+        $stmt_p2->close();
+    }
+} else {
+    $username = $_SESSION['username'] ?? '';
+    if ($username !== '') {
+        $stmt_a = $koneksi->prepare("SELECT nama, nip, rules FROM admin WHERE username = ? LIMIT 1");
+        if ($stmt_a) {
+            $stmt_a->bind_param('s', $username);
+            $stmt_a->execute();
+            $stmt_a->bind_result($a_nama, $a_nip, $a_rules);
+            if ($stmt_a->fetch()) {
+                $penandatangan['nama'] = $a_nama;
+                $penandatangan['nip']  = $a_nip;
+                $penandatangan['jabatan'] = $a_rules === 'Kepala' ? 'Kepala Dinas Perhubungan' : 'Pejabat yang berwenang';
+            }
+            $stmt_a->close();
+        }
     }
 }
 

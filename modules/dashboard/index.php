@@ -1,5 +1,7 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
+require_once '../../core/auth.php';
+sim_require_login('../auth/login.php');
 require_once '../../assets/config.php';
 
 // --- Role user ---

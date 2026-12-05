@@ -1,32 +1,22 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php');
 require_once '../../core/Csrf.php';
-csrf_verify_request();
-// Sertakan file koneksi.php untuk terhubung ke database
 require_once('../../assets/config.php');
+sim_require_login('login.php');
+csrf_verify_request();
 
-// Periksa apakah ID parkir telah diberikan melalui URL
-if (isset($_GET['id']) && is_numeric($_GET['id'])) {
+if (isset($_GET['id']) && ctype_digit($_GET['id'])) {
     $id = (int) $_GET['id'];
-
-    // Query untuk menghapus data parkir dari database
-    $sql = "DELETE FROM parkir WHERE id=?";
-    $stmt = $koneksi->prepare($sql);
-    $stmt->bind_param("i", $id);
-    if ($stmt->execute()) {
-        // Redirect ke halaman tambah_parkir.php setelah berhasil menghapus
-        header("Location: tambah_parkir.php");
-        exit();
+    $stmt = $koneksi->prepare("DELETE FROM parkir WHERE id = ?");
+    if ($stmt && $stmt->bind_param("i", $id) && $stmt->execute()) {
+        $_SESSION['flash_success'] = "Data lokasi parkir berhasil dihapus.";
     } else {
-        echo "Gagal menghapus data parkir";
+        $_SESSION['flash_error'] = "Gagal menghapus data parkir.";
     }
-    $stmt->close();
+    if ($stmt) $stmt->close();
 } else {
-    // Redirect ke halaman tambah_parkir.php jika ID tidak ditemukan dalam URL
-    header("Location: tambah_parkir.php");
-    exit();
+    $_SESSION['flash_error'] = "Parameter tidak valid.";
 }
-
-// Tutup koneksi database
 $koneksi->close();
+header("Location: info_parkir.php");
+exit();

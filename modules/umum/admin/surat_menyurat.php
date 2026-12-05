@@ -1,128 +1,98 @@
 <?php
 require_once '../../../core/auth.php';
-sim_require_login('../login.php'); include_once 'header.php'; ?>
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-11">
-            <div class="card shadow-sm mb-4">
-                <div class="card-body">
-                    <h2 class="mb-4 text-center text-primary">Surat Menyurat</h2>
-                    <?php if ($rules !== 'Staff') : ?>
-                        <div class="d-flex justify-content-end mb-3 gap-2">
-                            <a href="tambah_surat.php" class="btn btn-gradient me-2">
-                                <i class="fas fa-plus"></i> Tambah Surat
-                            </a>
-                            <a href="riwayat_surat.php" class="btn btn-gradient">
-                                <i class="fas fa-history"></i> Riwayat Surat
-                            </a>
-                        </div>
-                    <?php endif; ?>
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover bg-white">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th>No. Surat</th>
-                                    <th>Tanggal</th>
-                                    <th>Pengirim</th>
-                                    <th>Penerima</th>
-                                    <th>Subjek</th>
-                                    <th>Isi</th>
-                                    <th>Status</th>
-                                    <th>Lampiran</th>
-                                    <?php if ($rules !== 'Staff') echo '<th>Aksi</th>'; ?>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php
-                                require_once '../../../assets/config.php';
-                                $sql = "SELECT * FROM suratmenyurat WHERE status = ? ORDER BY tanggal DESC";
-                                $stmt = $koneksi->prepare($sql);
-                                $status = 'Draft';
-                                $stmt->bind_param("s", $status);
-                                $stmt->execute();
-                                $result = $stmt->get_result();
+sim_require_login('../login.php');
+require_once '../../../assets/config.php';
+include_once '_tu.php';
+tu_aksi_hapus('suratmenyurat', 'surat_menyurat.php');
 
-                                if ($result->num_rows > 0) {
-                                    while ($row = $result->fetch_assoc()) {
-                                        echo "<tr>";
-                                        echo "<td>" . htmlspecialchars($row['nomor_surat']) . "</td>";
-                                        echo "<td>" . htmlspecialchars($row['tanggal']) . "</td>";
-                                        echo "<td>" . htmlspecialchars($row['pengirim']) . "</td>";
-                                        echo "<td>" . htmlspecialchars($row['penerima']) . "</td>";
-                                        echo "<td>" . htmlspecialchars($row['subjek']) . "</td>";
-                                        echo "<td>" . htmlspecialchars($row['isi']) . "</td>";
-                                        // Status badge
-                                        $badgeClass = $row['status'] === 'Draft' ? 'badge-warning' : 'badge-success';
-                                        echo "<td><span class='badge $badgeClass'>" . htmlspecialchars($row['status']) . "</span></td>";
-                                        // Lampiran
-                                        echo "<td>";
-                                        if (!empty($row['file_google_drive'])) {
-                                            echo "<a href='" . htmlspecialchars($row['file_google_drive']) . "' class='btn btn-info btn-sm' target='_blank'><i class='fas fa-file-download'></i> Lihat Lampiran</a>";
-                                        } else {
-                                            echo "<span class='text-muted'>Tidak ada lampiran</span>";
-                                        }
-                                        echo "</td>";
-                                        // Aksi
-                                        if ($rules !== 'Staff') {
-                                            echo "<td>";
-                                            echo "<a href='edit_surat.php?id=" . htmlspecialchars($row['id']) . "' class='btn btn-sm btn-warning me-1'><i class='fas fa-edit'></i> Edit</a> ";
-                                            echo "<a href='hapus_surat.php?csrf_token=" . csrf_token() . "&id=" . htmlspecialchars($row['id']) . "' class='btn btn-sm btn-danger' onclick='return confirm(\"Yakin ingin menghapus data ini?\")'><i class='fas fa-trash'></i> Hapus</a>";
-                                            echo "</td>";
-                                        }
-                                        echo "</tr>";
-                                    }
-                                } else {
-                                    $colspan = ($rules !== 'Staff') ? 9 : 8;
-                                    echo "<tr><td colspan='$colspan' class='text-center'>Tidak ada data surat menyurat.</td></tr>";
-                                }
-                                $stmt->close();
-                                $koneksi->close();
-                                ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+$rows = [];
+$stmt = $koneksi->prepare("SELECT * FROM suratmenyurat WHERE status = ? ORDER BY tanggal DESC");
+$status = 'Draft';
+$stmt->bind_param('s', $status);
+$stmt->execute();
+$res = $stmt->get_result();
+if ($res) {
+    while ($r = $res->fetch_assoc()) { $rows[] = $r; }
+}
+$stmt->close();
+
+$page_title  = 'Surat Menyurat';
+$active_menu = 'tu-surat';
+include_once 'header.php';
+?>
+<div class="container-fluid">
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success alert-dismissible fade show"><?php echo e($_SESSION['flash_success']); unset($_SESSION['flash_success']); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+    <?php if (!empty($_SESSION['flash_error'])): ?>
+        <div class="alert alert-danger alert-dismissible fade show"><?php echo e($_SESSION['flash_error']); unset($_SESSION['flash_error']); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="mb-1"><i class="bi bi-envelope me-2"></i>Surat Menyurat</h5>
+                <span class="badge bg-warning text-dark"><?php echo count($rows); ?> Draft</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <input type="search" id="cariSurat" class="form-control form-control-sm" placeholder="Cari no. surat / subjek..." style="max-width:220px">
+                <?php if ($rules !== 'Staff') : ?>
+                    <a href="tambah_surat.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Surat</a>
+                    <a href="riwayat_surat.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-clock-history me-1"></i>Riwayat</a>
+                    <a href="disposisi.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-diagram-3 me-1"></i>Disposisi</a>
+                <?php endif; ?>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="tabelSurat">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No. Surat</th>
+                            <th>Tanggal</th>
+                            <th>Pengirim</th>
+                            <th>Penerima</th>
+                            <th>Subjek</th>
+                            <th>Isi</th>
+                            <th>Status</th>
+                            <th>Lampiran</th>
+                            <?php if ($rules !== 'Staff') : ?><th style="width:12%" class="text-end">Aksi</th><?php endif; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($rows as $row): ?>
+                            <?php $teks = mb_strtolower($row['nomor_surat'] . ' ' . $row['tanggal'] . ' ' . $row['pengirim'] . ' ' . $row['penerima'] . ' ' . $row['subjek'] . ' ' . $row['isi'] . ' ' . $row['status']); ?>
+                            <tr data-teks="<?php echo e($teks); ?>">
+                                <td class="text-nowrap"><?php echo e($row['nomor_surat']); ?></td>
+                                <td class="text-nowrap"><?php echo e($row['tanggal']); ?></td>
+                                <td><?php echo e($row['pengirim']); ?></td>
+                                <td><?php echo e($row['penerima']); ?></td>
+                                <td><?php echo e($row['subjek']); ?></td>
+                                <td class="text-muted small"><?php echo e(mb_strimwidth((string)$row['isi'], 0, 80, '…')); ?></td>
+                                <td><?php echo tu_badge($row['status']); ?></td>
+                                <td>
+                                    <?php if (!empty($row['file_google_drive'])): ?>
+                                        <a href="<?php echo e($row['file_google_drive']); ?>" class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener" title="Lihat Lampiran"><i class="bi bi-paperclip"></i></a>
+                                    <?php else: ?>
+                                        <span class="text-muted small">-</span>
+                                    <?php endif; ?>
+                                </td>
+                                <?php if ($rules !== 'Staff') : ?>
+                                    <td class="text-end text-nowrap">
+                                        <a href="edit_surat.php?id=<?php echo (int)$row['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                        <a href="surat_menyurat.php?aksi=hapus&csrf_token=<?php echo e(csrf_token()); ?>&id=<?php echo (int)$row['id']; ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus data ini?')"><i class="bi bi-trash"></i></a>
+                                    </td>
+                                <?php endif; ?>
+                            </tr>
+                        <?php endforeach; ?>
+                        <?php if (!$rows): ?>
+                            <tr><td colspan="<?php echo $rules !== 'Staff' ? 9 : 8; ?>" class="text-center text-muted py-4">Tidak ada surat berstatus Draft.</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 </div>
-<style>
-    .btn-gradient {
-        background: linear-gradient(90deg, #2980b9 0%, #6dd5fa 100%);
-        color: #fff;
-        border: none;
-        font-weight: 500;
-        transition: background 0.3s;
-    }
-    .btn-gradient:hover {
-        background: linear-gradient(90deg, #6dd5fa 0%, #2980b9 100%);
-        color: #fff;
-    }
-    .badge-warning {
-        background: #f39c12;
-        color: #fff;
-        font-size: 0.95rem;
-        padding: 6px 16px;
-        border-radius: 12px;
-    }
-    .badge-success {
-        background: #27ae60;
-        color: #fff;
-        font-size: 0.95rem;
-        padding: 6px 16px;
-        border-radius: 12px;
-    }
-    .table th, .table td {
-        vertical-align: middle;
-    }
-    .me-1 { margin-right: 0.25rem; }
-    .me-2 { margin-right: 0.5rem; }
-    .gap-2 > * { margin-left: 0.5rem; }
-    .gap-2 > *:first-child { margin-left: 0; }
-</style>
-<div style="height: 80px;"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/js/all.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php tu_cari_script('cariSurat', 'tabelSurat'); ?>
 <?php include_once 'footer.php'; ?>

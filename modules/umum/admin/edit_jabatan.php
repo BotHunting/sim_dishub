@@ -2,163 +2,135 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../core/Csrf.php';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once '../../../assets/config.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
+
+$id = (int)($_GET['id'] ?? 0);
+if ($id <= 0) { header('Location: jabatan.php'); exit; }
+
+$stmt = $koneksi->prepare("SELECT * FROM jabatan WHERE id = ? LIMIT 1");
+$stmt->bind_param('i', $id);
+$stmt->execute();
+$jabatan = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if (!$jabatan) { header('Location: jabatan.php'); exit; }
+
+$seksi_options = [];
+if ($res = $koneksi->query("SELECT DISTINCT nama_seksi FROM seksi ORDER BY nama_seksi")) {
+    while ($r = $res->fetch_assoc()) { $seksi_options[] = $r['nama_seksi']; }
+}
+$bidang_options = [];
+if ($res = $koneksi->query("SELECT nama_bidang FROM bidang ORDER BY nama_bidang")) {
+    while ($r = $res->fetch_assoc()) { $bidang_options[] = $r['nama_bidang']; }
+}
 
 $error = '';
-$success_message = '';
+$success = '';
 
-// Periksa apakah ID jabatan telah diterima melalui parameter
-if (!isset($_GET['id'])) {
-    header("Location: jabatan.php");
-    exit;
-}
-
-$id = $_GET['id'];
-
-// Query untuk mengambil data jabatan berdasarkan ID
-$query = "SELECT * FROM jabatan WHERE id = ?";
-$stmt = $koneksi->prepare($query);
-$stmt->bind_param("i", $id);
-$stmt->execute();
-$result = $stmt->get_result();
-
-// Ambil data bidang dari tabel bidang
-$query_bidang = "SELECT * FROM bidang";
-$result_bidang = $koneksi->query($query_bidang);
-$bidang_options = [];
-if ($result_bidang && $result_bidang->num_rows > 0) {
-    while ($row_bidang = $result_bidang->fetch_assoc()) {
-        $bidang_options[$row_bidang['nama_bidang']] = $row_bidang['nama_bidang'];
-    }
-}
-
-// Ambil data seksi dari tabel seksi
-$query_seksi = "SELECT DISTINCT nama_seksi FROM seksi";
-$result_seksi = $koneksi->query($query_seksi);
-$seksi_options = [];
-if ($result_seksi && $result_seksi->num_rows > 0) {
-    while ($row_seksi = $result_seksi->fetch_assoc()) {
-        $seksi_options[$row_seksi['nama_seksi']] = $row_seksi['nama_seksi'];
-    }
-}
-
-// Periksa apakah query berhasil dijalankan dan data ditemukan
-if ($result->num_rows > 0) {
-    $jabatan = $result->fetch_assoc();
-} else {
-    header("Location: jabatan.php");
-    exit;
-}
-
-// Jika tombol "Simpan Perubahan" ditekan
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['simpan_perubahan'])) {
-    // Ambil data yang dikirimkan melalui form
-    $nama_jabatan = $_POST['nama_jabatan'];
-    $seksi = $_POST['seksi'];
-    $bidang = $_POST['bidang'];
-
-    if (empty($nama_jabatan)) {
-        $error = "Nama jabatan harus diisi";
+// Form 1: data jabatan
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan_perubahan'])) {
+    $nama_jabatan = trim((string)($_POST['nama_jabatan'] ?? ''));
+    $seksi        = trim((string)($_POST['seksi'] ?? ''));
+    $bidang       = trim((string)($_POST['bidang'] ?? ''));
+    if ($nama_jabatan === '') {
+        $error = 'Nama jabatan harus diisi.';
     } else {
-        // Periksa apakah terdapat perubahan pada data
-        if ($jabatan['nama_jabatan'] !== $nama_jabatan || $jabatan['seksi'] !== $seksi || $jabatan['bidang'] !== $bidang) {
-            $query_update = "UPDATE jabatan SET nama_jabatan = ?, seksi = ?, bidang = ? WHERE id = ?";
-            $stmt_update = $koneksi->prepare($query_update);
-            $stmt_update->bind_param("sssi", $nama_jabatan, $seksi, $bidang, $id);
-
-            // Jalankan query update
-            if ($stmt_update->execute()) {
-                $success_message = "Data jabatan berhasil diperbarui.";
-                $jabatan['nama_jabatan'] = $nama_jabatan; // Perbarui nama jabatan di variabel $jabatan
-                $jabatan['seksi'] = $seksi; // Perbarui seksi di variabel $jabatan
-                $jabatan['bidang'] = $bidang; // Perbarui bidang di variabel $jabatan
-            } else {
-                $error = "Error: " . $koneksi->error;
-            }
-            $stmt_update->close();
+        $stmt = $koneksi->prepare("UPDATE jabatan SET nama_jabatan = ?, seksi = ?, bidang = ? WHERE id = ?");
+        $stmt->bind_param('sssi', $nama_jabatan, $seksi, $bidang, $id);
+        if ($stmt->execute()) {
+            $jabatan['nama_jabatan'] = $nama_jabatan;
+            $jabatan['seksi'] = $seksi;
+            $jabatan['bidang'] = $bidang;
+            $success = 'Data jabatan berhasil diperbarui.';
         } else {
-            $success_message = "Tidak ada perubahan yang disimpan.";
+            $error = 'Gagal memperbarui jabatan.';
         }
+        $stmt->close();
     }
 }
 
-// Jika tombol "Simpan Link Google Drive" ditekan
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['simpan_link'])) {
-    // Ambil link Google Drive yang dikirimkan melalui form
-    $link_google_drive = $_POST['link_google_drive'];
-
-    // Update data pada kolom 'anjab' dalam tabel SQL
-    $query_update_link = "UPDATE jabatan SET anjab = ? WHERE id = ?";
-    $stmt_update_link = $koneksi->prepare($query_update_link);
-    $stmt_update_link->bind_param("si", $link_google_drive, $id);
-    if ($stmt_update_link->execute()) {
-        $success_message = "Link Google Drive berhasil disimpan.";
-        $jabatan['anjab'] = $link_google_drive; // Perbarui link Google Drive di variabel $jabatan
+// Form 2: link ANJAB (Google Drive / file)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['simpan_link'])) {
+    $link = trim((string)($_POST['link_google_drive'] ?? ''));
+    $stmt = $koneksi->prepare("UPDATE jabatan SET anjab = ? WHERE id = ?");
+    $stmt->bind_param('si', $link, $id);
+    if ($stmt->execute()) {
+        $jabatan['anjab'] = $link;
+        $success = 'Link ANJAB berhasil disimpan.';
     } else {
-        $error = "Error: " . $koneksi->error;
+        $error = 'Gagal menyimpan link.';
     }
-    $stmt_update_link->close();
+    $stmt->close();
 }
+
+$page_title  = 'Edit Jabatan';
+$active_menu = 'tu-kepegawaian';
+include_once 'header.php';
 ?>
-<?php include_once 'header.php'; ?>
-<div class="container mt-5">
-    <h1>Edit Jabatan</h1>
-    <form action="" method="post"><?php echo csrf_field(); ?>
-        <div class="form-group">
-            <label for="nama_jabatan">Nama Jabatan:</label>
-            <input type="text" class="form-control" id="nama_jabatan" name="nama_jabatan" value="<?php echo htmlspecialchars($jabatan['nama_jabatan']); ?>" required>
-        </div>
-        <div class="form-group">
-            <label for="seksi">Seksi:</label>
-            <select class="form-control" id="seksi" name="seksi" required>
-                <option value="">Pilih Seksi</option>
-                <?php foreach ($seksi_options as $nama_seksi) : ?>
-                    <option value="<?php echo $nama_seksi; ?>" <?php echo ($nama_seksi == $jabatan['seksi']) ? 'selected' : ''; ?>><?php echo $nama_seksi; ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="bidang">Bidang:</label>
-            <select class="form-control" id="bidang" name="bidang" required>
-                <option value="">Pilih Bidang</option>
-                <?php foreach ($bidang_options as $nama_bidang) : ?>
-                    <option value="<?php echo $nama_bidang; ?>" <?php echo ($nama_bidang == $jabatan['bidang']) ? 'selected' : ''; ?>><?php echo $nama_bidang; ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <?php if ($error) : ?>
-            <div class="alert alert-danger" role="alert">
-                <?php echo $error; ?>
+<div class="container-fluid">
+    <?php if ($success !== ''): ?><div class="alert alert-success alert-dismissible fade show"><?php echo e($success); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><?php endif; ?>
+    <?php if ($error !== ''): ?><div class="alert alert-danger alert-dismissible fade show"><?php echo e($error); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div><?php endif; ?>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Jabatan</h5>
+                    <a href="jabatan.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="edit_jabatan.php?id=<?php echo (int)$id; ?>"><?php echo csrf_field(); ?>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="nama_jabatan" class="form-label fw-semibold">Nama Jabatan <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nama_jabatan" name="nama_jabatan" value="<?php echo e($jabatan['nama_jabatan']); ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="seksi" class="form-label fw-semibold">Seksi <span class="text-danger">*</span></label>
+                                <select class="form-select" id="seksi" name="seksi" required>
+                                    <option value="">— Pilih Seksi —</option>
+                                    <?php foreach ($seksi_options as $s): ?>
+                                        <option value="<?php echo e($s); ?>" <?php echo $s === $jabatan['seksi'] ? 'selected' : ''; ?>><?php echo e($s); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="bidang" class="form-label fw-semibold">Bidang <span class="text-danger">*</span></label>
+                                <select class="form-select" id="bidang" name="bidang" required>
+                                    <option value="">— Pilih Bidang —</option>
+                                    <?php foreach ($bidang_options as $b): ?>
+                                        <option value="<?php echo e($b); ?>" <?php echo $b === $jabatan['bidang'] ? 'selected' : ''; ?>><?php echo e($b); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" name="simpan_perubahan" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
+                            <a href="jabatan.php" class="btn btn-outline-secondary">Batal</a>
+                        </div>
+                    </form>
+                </div>
             </div>
-        <?php endif; ?>
-        <?php if ($success_message) : ?>
-            <div class="alert alert-success" role="alert">
-                <?php echo $success_message; ?>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>ANJAB / Link Google Drive</h6>
+                </div>
+                <div class="card-body">
+                    <?php if (!empty($jabatan['anjab'])): ?>
+                        <?php $anjab_href = (strpos($jabatan['anjab'], 'http') === 0) ? $jabatan['anjab'] : '../view_file.php?file=' . urlencode(basename($jabatan['anjab'])); ?>
+                        <p class="mb-2">File saat ini: <a href="<?php echo e($anjab_href); ?>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info"><i class="bi bi-box-arrow-up-right me-1"></i>Lihat ANJAB</a></p>
+                    <?php endif; ?>
+                    <form method="post" action="edit_jabatan.php?id=<?php echo (int)$id; ?>"><?php echo csrf_field(); ?>
+                        <div class="mb-3">
+                            <label for="link_google_drive" class="form-label fw-semibold">Link Google Drive / File ANJAB</label>
+                            <input type="text" class="form-control" id="link_google_drive" name="link_google_drive" value="<?php echo e($jabatan['anjab']); ?>">
+                        </div>
+                        <button type="submit" name="simpan_link" class="btn btn-success"><i class="bi bi-save me-1"></i>Simpan Link</button>
+                    </form>
+                </div>
             </div>
-        <?php endif; ?>
-        <button type="submit" name="simpan_perubahan" class="btn btn-primary">Simpan Perubahan</button>
-        <a href="jabatan.php" class="btn btn-secondary">Kembali</a>
-    </form>
-    <div class="mt-3">
-        <?php if (!empty($jabatan['anjab'])) : ?>
-            <?php $anjab_href = (strpos($jabatan['anjab'], 'http') === 0) ? $jabatan['anjab'] : '../view_file.php?file=' . urlencode(basename($jabatan['anjab'])); ?>
-            <a href="<?php echo e($anjab_href); ?>" target="_blank" class="btn btn-info">Lihat File Sebelumnya</a>
-        <?php endif; ?>
-    </div>
-    <div class="mt-3">
-        <form action="" method="post"><?php echo csrf_field(); ?>
-            <div class="form-group">
-                <label for="link_google_drive">Link Google Drive:</label>
-                <input type="text" class="form-control" id="link_google_drive" name="link_google_drive" value="<?php echo htmlspecialchars($jabatan['anjab']); ?>" required>
-            </div>
-            <button type="submit" name="simpan_link" class="btn btn-success">Simpan Link Google Drive</button>
-        </form>
+        </div>
     </div>
 </div>
-<div style="height: 100px;"></div>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <?php include_once 'footer.php'; ?>

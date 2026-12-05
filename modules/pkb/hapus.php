@@ -22,10 +22,16 @@ if (!in_array($layanan, $LAYANAN, true) || $id <= 0) {
     exit;
 }
 
+$kembali = (string)($_GET['kembali'] ?? '');
+if (!preg_match('#^dashboard\.php(\?[a-zA-Z0-9_=&%-]*)?$#', $kembali)) {
+    $kembali = 'dashboard.php';
+}
+$sep = str_contains($kembali, '?') ? '&' : '?';
+
 $stmt = $koneksi->prepare("DELETE FROM `$layanan` WHERE id = ?");
 $stmt->bind_param('i', $id);
 $ok = $stmt->execute();
 $stmt->close();
 
-header('Location: dashboard.php?status=' . ($ok ? 'deleted' : 'error'));
+header('Location: ' . $kembali . $sep . 'status=' . ($ok ? 'deleted' : 'error'));
 exit;

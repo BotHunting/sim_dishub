@@ -24,7 +24,7 @@ if (isset($_GET['id']) && is_numeric($_GET['id'])) {
         echo "<script>
                 var konfirmasi = confirm('Apakah Anda yakin ingin menghapus testimoni?');
                 if(konfirmasi) {
-                    window.location.href = 'proses_hapus_testimoni.php?csrf_token=" . csrf_token() . "&id=" . $id . "';
+                    window.location.href = 'proses.php?aksi=hapus&jenis=pelayanan&csrf_token=" . csrf_token() . "&id=" . $id . "';
                 } else {
                     window.location.href = 'setting_pelayanan.php';
                 }

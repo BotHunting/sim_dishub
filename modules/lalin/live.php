@@ -4,8 +4,9 @@ include("header.php");
 // Cek login
 $logged_in = isset($_SESSION['username']);
 
-// Hapus video jika sudah login dan ada parameter hapus
+// Hapus video jika sudah login, ada parameter hapus, dan CSRF valid
 if ($logged_in && isset($_GET['hapus']) && is_numeric($_GET['hapus'])) {
+    csrf_verify_request();
     $hapus_id = $_GET['hapus'];
     $stmt = $koneksi->prepare("DELETE FROM video_cctv WHERE id = ?");
     $stmt->bind_param("i", $hapus_id);
@@ -66,7 +67,7 @@ $videos = $stmt->get_result();
                                         <?php if ($logged_in): ?>
                                             <div>
                                                 <a href="edit_video.php?id=<?= e($video['id']) ?>" class="btn btn-warning btn-sm">Edit</a>
-                                                <a href="live.php?hapus=<?= e($video['id']) ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus video ini?')">Hapus</a>
+                                                <a href="live.php?hapus=<?= e($video['id']) ?>&csrf_token=<?= e(csrf_token()) ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus video ini?')">Hapus</a>
                                             </div>
                                         <?php endif; ?>
                                     </div>

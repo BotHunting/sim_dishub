@@ -1,122 +1,95 @@
 <?php
 require_once '../../../core/auth.php';
-sim_require_login('../login.php'); include_once 'header.php'; // header.php akan diperbarui untuk menunjuk ke config.php yang baru ?>
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-11">
-            <div class="card shadow-sm mb-4">
-                <div class="card-body">
-                    <h2 class="mb-4 text-center text-primary">Laporan</h2>
-                    <?php if ($rules !== 'Staff') : ?>
-                        <div class="d-flex justify-content-end mb-4 gap-2">
-                            <a href="tambah_laporan.php" class="btn btn-gradient me-2"><i class="fas fa-plus"></i> Tambah Laporan</a>
-                            <a href="riwayat_laporan.php" class="btn btn-gradient me-2"><i class="fas fa-history"></i> Riwayat Laporan</a>
-                            <a href="sdm.php" class="btn btn-gradient me-2"><i class="fas fa-users"></i> Laporan SDM</a>
-                            <a href="laporan_absensi.php" class="btn btn-gradient"><i class="fas fa-calendar-alt"></i> Laporan Absensi</a>
-                        </div>
-                    <?php endif; ?>
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover bg-white">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th>No.</th>
-                                    <th>Nomor Surat</th>
-                                    <th>Tanggal</th>
-                                    <th>Jenis Laporan</th>
-                                    <th>Isi</th>
-                                    <th>Status</th>
-                                    <th>Lampiran</th>
-                                    <?php if ($rules !== 'Staff') echo '<th>Aksi</th>'; ?>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php // koneksi.php akan diperbarui untuk menunjuk ke config.php yang baru
-                                include_once 'koneksi.php'; 
-                                $sql = "SELECT * FROM laporan WHERE status != 'Approved' ORDER BY tanggal DESC";
-                                $stmt = $koneksi->prepare($sql);
-                                $stmt->execute();
-                                $result = $stmt->get_result();
-                                if ($result->num_rows > 0) {
-                                    $no = 1;
-                                    while ($row = $result->fetch_assoc()) {
-                                        echo "<tr>";
-                                        echo "<td>" . $no++ . "</td>";
-                                        echo "<td>" . htmlspecialchars($row['nomor_surat']) . "</td>";
-                                        echo "<td>" . htmlspecialchars($row['tanggal']) . "</td>";
-                                        echo "<td>" . htmlspecialchars($row['jenis_laporan']) . "</td>";
-                                        echo "<td>" . htmlspecialchars($row['isi']) . "</td>";
-                                        // Status badge
-                                        $badgeClass = $row['status'] === 'Pending' ? 'badge-warning' : 'badge-info';
-                                        echo "<td><span class='badge $badgeClass'>" . htmlspecialchars($row['status']) . "</span></td>";
-                                        // Lampiran
-                                        echo "<td>";
-                                        if (!empty($row['file_google_drive'])) {
-                                            echo "<a href=\"" . htmlspecialchars($row['file_google_drive']) . "\" class='btn btn-info btn-sm' target='_blank'><i class='fas fa-file-download'></i> View</a>";
-                                        } else {
-                                            echo "<span class='text-muted'>Tidak ada lampiran</span>";
-                                        }
-                                        echo "</td>";
-                                        // Aksi
-                                        if ($rules !== 'Staff') {
-                                            echo "<td>";
-                                            echo "<a href='edit_laporan.php?id=" . htmlspecialchars($row['id']) . "' class='btn btn-warning btn-sm me-1'><i class='fas fa-edit'></i> Edit</a> ";
-                                            echo "<a href='hapus_laporan.php?csrf_token=" . csrf_token() . "&id=" . htmlspecialchars($row['id']) . "' class='btn btn-danger btn-sm' onclick='return confirm(\"Yakin ingin menghapus data ini?\")'><i class='fas fa-trash'></i> Hapus</a>";
-                                            echo "</td>";
-                                        }
-                                        echo "</tr>";
-                                    }
-                                } else {
-                                    $colspan = ($rules !== 'Staff') ? 8 : 7;
-                                    echo "<tr><td colspan='$colspan' class='text-center'>Tidak ada data laporan yang belum disetujui.</td></tr>";
-                                }
-                                $stmt->close();
-                                $koneksi->close();
-                                ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+sim_require_login('../login.php');
+require_once '../../../assets/config.php';
+include_once '_tu.php';
+tu_aksi_hapus('laporan', 'laporan.php');
+
+$rows = [];
+$stmt = $koneksi->prepare("SELECT * FROM laporan WHERE status != 'Approved' ORDER BY tanggal DESC");
+$stmt->execute();
+$res = $stmt->get_result();
+if ($res) {
+    while ($r = $res->fetch_assoc()) { $rows[] = $r; }
+}
+$stmt->close();
+
+$page_title  = 'Laporan Tata Usaha';
+$active_menu = 'tu-laporan';
+include_once 'header.php';
+?>
+<div class="container-fluid">
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success alert-dismissible fade show"><?php echo e($_SESSION['flash_success']); unset($_SESSION['flash_success']); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+    <?php if (!empty($_SESSION['flash_error'])): ?>
+        <div class="alert alert-danger alert-dismissible fade show"><?php echo e($_SESSION['flash_error']); unset($_SESSION['flash_error']); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="mb-1"><i class="bi bi-file-earmark-bar-graph me-2"></i>Laporan</h5>
+                <span class="badge bg-primary"><?php echo count($rows); ?> Belum Disetujui</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <input type="search" id="cariLaporan" class="form-control form-control-sm" placeholder="Cari nomor / jenis..." style="max-width:220px">
+                <?php if ($rules !== 'Staff') : ?>
+                    <a href="tambah_laporan.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah</a>
+                    <a href="riwayat_laporan.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-clock-history me-1"></i>Riwayat</a>
+                    <a href="sdm.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-people me-1"></i>SDM</a>
+                    <a href="laporan_absensi.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-calendar-check me-1"></i>Absensi</a>
+                <?php endif; ?>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="tabelLaporan">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:5%">No</th>
+                            <th>Nomor Surat</th>
+                            <th>Tanggal</th>
+                            <th>Jenis Laporan</th>
+                            <th>Isi</th>
+                            <th>Status</th>
+                            <th>Lampiran</th>
+                            <?php if ($rules !== 'Staff') : ?><th style="width:12%" class="text-end">Aksi</th><?php endif; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($rows as $i => $row): ?>
+                            <?php $teks = mb_strtolower($row['nomor_surat'] . ' ' . $row['tanggal'] . ' ' . $row['jenis_laporan'] . ' ' . $row['isi'] . ' ' . $row['status']); ?>
+                            <tr data-teks="<?php echo e($teks); ?>">
+                                <td><?php echo $i + 1; ?></td>
+                                <td class="text-nowrap"><?php echo e($row['nomor_surat']); ?></td>
+                                <td class="text-nowrap"><?php echo e($row['tanggal']); ?></td>
+                                <td><?php echo e($row['jenis_laporan']); ?></td>
+                                <td class="text-muted small"><?php echo e(mb_strimwidth((string)$row['isi'], 0, 80, '…')); ?></td>
+                                <td><?php echo tu_badge($row['status']); ?></td>
+                                <td>
+                                    <?php if (!empty($row['file_google_drive'])): ?>
+                                        <a href="<?php echo e($row['file_google_drive']); ?>" class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener" title="Lihat Lampiran"><i class="bi bi-paperclip"></i></a>
+                                    <?php else: ?>
+                                        <span class="text-muted small">-</span>
+                                    <?php endif; ?>
+                                </td>
+                                <?php if ($rules !== 'Staff') : ?>
+                                    <td class="text-end text-nowrap">
+                                        <a href="edit_laporan.php?id=<?php echo (int)$row['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                        <a href="laporan.php?aksi=hapus&csrf_token=<?php echo e(csrf_token()); ?>&id=<?php echo (int)$row['id']; ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus data ini?')"><i class="bi bi-trash"></i></a>
+                                    </td>
+                                <?php endif; ?>
+                            </tr>
+                        <?php endforeach; ?>
+                        <?php if (!$rows): ?>
+                            <tr><td colspan="<?php echo $rules !== 'Staff' ? 8 : 7; ?>" class="text-center text-muted py-4">Tidak ada laporan yang belum disetujui.</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 </div>
-<style>
-    .btn-gradient {
-        background: linear-gradient(90deg, #2980b9 0%, #6dd5fa 100%);
-        color: #fff;
-        border: none;
-        font-weight: 500;
-        transition: background 0.3s;
-    }
-    .btn-gradient:hover {
-        background: linear-gradient(90deg, #6dd5fa 0%, #2980b9 100%);
-        color: #fff;
-    }
-    .badge-warning {
-        background: #f39c12;
-        color: #fff;
-        font-size: 0.95rem;
-        padding: 6px 16px;
-        border-radius: 12px;
-    }
-    .badge-info {
-        background: #2980b9;
-        color: #fff;
-        font-size: 0.95rem;
-        padding: 6px 16px;
-        border-radius: 12px;
-    }
-    .table th, .table td {
-        vertical-align: middle;
-    }
-    .me-1 { margin-right: 0.25rem; }
-    .me-2 { margin-right: 0.5rem; }
-    .gap-2 > * { margin-left: 0.5rem; }
-    .gap-2 > *:first-child { margin-left: 0; }
-</style>
-<div style="height: 100px;"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/js/all.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php tu_cari_script('cariLaporan', 'tabelLaporan'); ?>
 <?php include_once 'footer.php'; ?>

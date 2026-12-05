@@ -2,91 +2,99 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../assets/config.php';
+include_once '_tu.php';
+tu_aksi_hapus('pelayananumum', 'riwayat_pelayanan.php');
 
-// Mendapatkan daftar bulan unik dari tabel pelayananumum
-$query_months = "SELECT DISTINCT MONTH(tanggal) AS month, YEAR(tanggal) AS year FROM pelayananumum WHERE status IN ('Approved', 'Rejected') ORDER BY year, month ASC";
-$result_months = mysqli_query($koneksi, $query_months);
+// Bulan unik + data pelayanan Approved/Rejected per bulan
 $months = [];
-while ($row_month = mysqli_fetch_assoc($result_months)) {
-    $month_num = $row_month['month'];
-    $year = $row_month['year'];
-    $month_name = date("F Y", mktime(0, 0, 0, $month_num, 10, $year));
-    $months["$year-$month_num"] = $month_name;
+if ($res = $koneksi->query("SELECT DISTINCT YEAR(tanggal) AS y, MONTH(tanggal) AS m FROM pelayananumum WHERE status IN ('Approved','Rejected') ORDER BY y DESC, m DESC")) {
+    while ($r = $res->fetch_assoc()) {
+        $months[sprintf('%04d-%02d', $r['y'], $r['m'])] = date('F Y', mktime(0, 0, 0, (int)$r['m'], 1, (int)$r['y']));
+    }
 }
+$current_month = $_GET['month'] ?? (count($months) ? array_key_first($months) : date('Y-m'));
+if (!preg_match('/^\d{4}-\d{2}$/', $current_month)) { $current_month = date('Y-m'); }
+[$cy, $cm] = explode('-', $current_month);
 
-// Mengatur default bulan
-$current_month = isset($_GET['month']) ? mysqli_real_escape_string($koneksi, $_GET['month']) : (count($months) > 0 ? array_keys($months)[0] : date('Y-n'));
-list($current_year, $current_month_num) = explode('-', $current_month);
-
-// Mendapatkan data pelayananumum untuk bulan yang dipilih
-$query_pelayananumum = "SELECT * FROM pelayananumum WHERE YEAR(tanggal) = ? AND MONTH(tanggal) = ? AND status IN ('Approved', 'Rejected') ORDER BY tanggal DESC";
-$stmt = $koneksi->prepare($query_pelayananumum);
-$stmt->bind_param("ii", $current_year, $current_month_num);
+$rows = [];
+$stmt = $koneksi->prepare("SELECT * FROM pelayananumum WHERE YEAR(tanggal) = ? AND MONTH(tanggal) = ? AND status IN ('Approved','Rejected') ORDER BY tanggal DESC");
+$stmt->bind_param('ii', $cy, $cm);
 $stmt->execute();
-$result_pelayananumum = $stmt->get_result();
+$res = $stmt->get_result();
+if ($res) { while ($r = $res->fetch_assoc()) { $rows[] = $r; } }
+$stmt->close();
+
+$page_title  = 'Riwayat Pelayanan';
+$active_menu = 'tu-pelayanan';
+include_once 'header.php';
 ?>
-<?php include_once 'header.php'; ?>
-<div class="container mt-5">
-    <h2>Riwayat Pelayanan</h2>
-    <form action="" method="get" class="mb-3">
-        <div class="row">
-            <div class="col-auto">
-                <label for="month">Pilih Bulan:</label>
-                <select name="month" id="month" class="form-control" onchange="this.form.submit()">
-                    <?php foreach ($months as $month_key => $month_name) : ?>
-                        <option value="<?php echo $month_key; ?>" <?php if ($month_key == $current_month) echo 'selected'; ?>><?php echo $month_name; ?></option>
-                    <?php endforeach; ?>
-                </select>
+<div class="container-fluid">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="mb-1"><i class="bi bi-clock-history me-2"></i>Riwayat Pelayanan</h5>
+                <span class="badge bg-success"><?php echo count($rows); ?> Data</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <form method="get" class="d-flex align-items-center gap-2 mb-0">
+                    <label class="form-label fw-semibold mb-0 small">Bulan:</label>
+                    <select name="month" class="form-select form-select-sm" style="width:auto" onchange="this.form.submit()">
+                        <?php if (!$months): ?><option value="<?php echo e($current_month); ?>"><?php echo e(date('F Y', strtotime($current_month . '-01'))); ?></option><?php endif; ?>
+                        <?php foreach ($months as $k => $name): ?>
+                            <option value="<?php echo e($k); ?>" <?php echo $k === $current_month ? 'selected' : ''; ?>><?php echo e($name); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </form>
+                <input type="search" id="cariRiwayat" class="form-control form-control-sm" placeholder="Cari..." style="max-width:200px">
+                <a href="pelayanan.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
             </div>
         </div>
-    </form>
-    <div class="table-responsive mt-3">
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>Tanggal</th>
-                    <th>Nama Layanan</th>
-                    <th>Deskripsi</th>
-                    <th>File</th>
-                    <th>Pemohon</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if ($result_pelayananumum->num_rows > 0) : ?>
-                    <?php while ($row = $result_pelayananumum->fetch_assoc()) : ?>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="tabelRiwayat">
+                    <thead class="table-light">
                         <tr>
-                            <td><?php echo htmlspecialchars($row['tanggal']); ?></td>
-                            <td><?php echo htmlspecialchars($row['nama_layanan']); ?></td>
-                            <td><?php echo htmlspecialchars($row['deskripsi']); ?></td>
-                            <td>
-                                <?php if (!empty($row['file_google_drive'])) : ?>
-                                    <a href="<?php echo htmlspecialchars($row['file_google_drive']); ?>" target="_blank" class="btn btn-sm btn-primary">Lihat File</a>
-                                <?php else : ?>
-                                    <span class="text-muted">Tidak ada file</span>
-                                <?php endif; ?>
-                            </td>
-                            <td><?php echo htmlspecialchars($row['pemohon']); ?></td>
-                            <td><?php echo htmlspecialchars($row['status']); ?></td>
-                            <td>
-                                <a href="edit_layanan.php?id=<?php echo htmlspecialchars($row['id']); ?>" class="btn btn-sm btn-warning">Edit</a>
-                                <a href="hapus_layanan.php?csrf_token=<?php echo csrf_token(); ?>&id=<?php echo htmlspecialchars($row['id']); ?>" class="btn btn-sm btn-danger" onclick="return confirm('Yakin ingin menghapus data ini?')">Hapus</a>
-                            </td>
+                            <th>Tanggal</th>
+                            <th>Nama Layanan</th>
+                            <th>Deskripsi</th>
+                            <th>Pemohon</th>
+                            <th>Status</th>
+                            <th>File</th>
+                            <?php if ($rules !== 'Staff') : ?><th style="width:12%" class="text-end">Aksi</th><?php endif; ?>
                         </tr>
-                    <?php endwhile; ?>
-                <?php else : ?>
-                    <tr>
-                        <td colspan="7" class="text-center">Tidak ada data pelayanan untuk bulan ini.</td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
-        <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($rows as $row): ?>
+                            <?php $teks = mb_strtolower($row['tanggal'] . ' ' . $row['nama_layanan'] . ' ' . $row['deskripsi'] . ' ' . $row['pemohon'] . ' ' . $row['status']); ?>
+                            <tr data-teks="<?php echo e($teks); ?>">
+                                <td class="text-nowrap"><?php echo e($row['tanggal']); ?></td>
+                                <td><?php echo e($row['nama_layanan']); ?></td>
+                                <td class="text-muted small"><?php echo e(mb_strimwidth((string)$row['deskripsi'], 0, 80, '…')); ?></td>
+                                <td><?php echo e($row['pemohon']); ?></td>
+                                <td><?php echo tu_badge($row['status']); ?></td>
+                                <td>
+                                    <?php if (!empty($row['file_google_drive'])): ?>
+                                        <a href="<?php echo e($row['file_google_drive']); ?>" class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener"><i class="bi bi-paperclip"></i></a>
+                                    <?php else: ?>
+                                        <span class="text-muted small">-</span>
+                                    <?php endif; ?>
+                                </td>
+                                <?php if ($rules !== 'Staff') : ?>
+                                    <td class="text-end text-nowrap">
+                                        <a href="edit_layanan.php?id=<?php echo (int)$row['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                        <a href="riwayat_pelayanan.php?aksi=hapus&csrf_token=<?php echo e(csrf_token()); ?>&id=<?php echo (int)$row['id']; ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus data ini?')"><i class="bi bi-trash"></i></a>
+                                    </td>
+                                <?php endif; ?>
+                            </tr>
+                        <?php endforeach; ?>
+                        <?php if (!$rows): ?>
+                            <tr><td colspan="<?php echo $rules !== 'Staff' ? 7 : 6; ?>" class="text-center text-muted py-4">Tidak ada data pelayanan pada bulan ini.</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 </div>
-<div style="height: 100px;"></div>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<?php tu_cari_script('cariRiwayat', 'tabelRiwayat'); ?>
 <?php include_once 'footer.php'; ?>

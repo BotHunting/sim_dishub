@@ -42,3 +42,122 @@ if (!function_exists('pkb_count')) {
         return (int) ($row['total'] ?? 0);
     }
 }
+
+if (!function_exists('pkb_tabel_pengajuan')) {
+    /** Whitelist tabel permohonan PKB. */
+    function pkb_tabel_pengajuan(): array
+    {
+        return [
+            'mutasi_masuk'      => 'Mutasi Masuk',
+            'mutasi_keluar'     => 'Mutasi Keluar',
+            'numpanguji_masuk'  => 'Numpang Uji Masuk',
+            'numpanguji_keluar' => 'Numpang Uji Keluar',
+            'rubah_bentuk'      => 'Rubah Bentuk',
+            'rubah_sifat'       => 'Rubah Sifat',
+        ];
+    }
+}
+
+if (!function_exists('pkb_ensure_verifikasi')) {
+    /**
+     * Auto-migrasi idempotent: tambah kolom status verifikasi
+     * pada seluruh tabel permohonan PKB bila belum ada.
+     */
+    function pkb_ensure_verifikasi(mysqli $koneksi): void
+    {
+        static $done = false;
+        if ($done) {
+            return;
+        }
+        $done = true;
+        $kolom = [
+            'status_verifikasi' => "ALTER TABLE `%s` ADD COLUMN status_verifikasi VARCHAR(20) NOT NULL DEFAULT 'pending'",
+            'alasan_status'     => "ALTER TABLE `%s` ADD COLUMN alasan_status TEXT NULL",
+            'updated_status_at' => "ALTER TABLE `%s` ADD COLUMN updated_status_at DATETIME NULL",
+            'verified_by'       => "ALTER TABLE `%s` ADD COLUMN verified_by VARCHAR(100) NULL",
+            'ditandatangani'    => "ALTER TABLE `%s` ADD COLUMN ditandatangani TINYINT(1) NOT NULL DEFAULT 0",
+            'penandatangan'     => "ALTER TABLE `%s` ADD COLUMN penandatangan VARCHAR(150) NULL",
+        ];
+        foreach (pkb_tabel_pengajuan() as $tabel => $_) {
+            foreach ($kolom as $nama_kolom => $sql_tmpl) {
+                $chk = $koneksi->query("SHOW COLUMNS FROM `$tabel` LIKE '" . $koneksi->real_escape_string($nama_kolom) . "'");
+                if ($chk && $chk->num_rows === 0) {
+                    $koneksi->query(sprintf($sql_tmpl, $tabel));
+                }
+            }
+        }
+    }
+}
+
+if (!function_exists('pkb_cari_anti_duplikat')) {
+    /**
+     * Aturan 1 permohonan per nomor uji dalam 3 bulan terakhir,
+     * kecuali permohonan sebelumnya berstatus 'reject'.
+     * Mengembalikan ['layanan'=>label,'status'=>..,'created_at'=>..] atau null.
+     */
+    function pkb_cari_anti_duplikat(mysqli $koneksi, string $nomor_uji_bersih, string $kecuali_tabel = '', int $kecuali_id = 0): ?array
+    {
+        pkb_ensure_verifikasi($koneksi);
+        $cari = null;
+        foreach (pkb_tabel_pengajuan() as $tabel => $label) {
+            $skip = ($kecuali_tabel === $tabel && $kecuali_id > 0)
+                ? " AND id <> {$kecuali_id} " : '';
+            $stmt = $koneksi->prepare(
+                "SELECT '{$label}' AS layanan, status_verifikasi, created_at
+                 FROM `$tabel`
+                 WHERE REPLACE(UPPER(nomor_uji), ' ', '') = ?
+                   AND created_at >= DATE_SUB(NOW(), INTERVAL 3 MONTH)
+                   AND status_verifikasi <> 'reject'{$skip}
+                 ORDER BY created_at DESC LIMIT 1"
+            );
+            if (!$stmt) {
+                continue;
+            }
+            $stmt->bind_param('s', $nomor_uji_bersih);
+            $stmt->execute();
+            $row = $stmt->get_result()->fetch_assoc();
+            $stmt->close();
+            if ($row) {
+                if ($cari === null || strcmp($row['created_at'], $cari['created_at']) > 0) {
+                    $cari = $row;
+                }
+            }
+        }
+        return $cari;
+    }
+}
+
+if (!function_exists('pkb_daftar_penandatangan')) {
+    /**
+     * Daftar calon penandatangan: pegawai_pkb (nama + jabatan),
+     * fallback ke tabel pegawai (nama + jabatan + nip) bila kosong.
+     * Mengembalikan array ['nama'=>..,'jabatan'=>..,'nip'=>..].
+     */
+    function pkb_daftar_penandatangan(mysqli $koneksi): array
+    {
+        $daftar = [];
+        if ($res = $koneksi->query("SELECT nama, jabatan FROM pegawai_pkb ORDER BY jabatan, nama")) {
+            while ($r = $res->fetch_assoc()) {
+                $daftar[] = ['nama' => $r['nama'], 'jabatan' => $r['jabatan'], 'nip' => ''];
+            }
+        }
+        if (!$daftar && ($res = $koneksi->query("SELECT nama, jabatan, nip FROM pegawai ORDER BY nama"))) {
+            while ($r = $res->fetch_assoc()) {
+                $daftar[] = ['nama' => $r['nama'], 'jabatan' => $r['jabatan'], 'nip' => $r['nip']];
+            }
+        }
+        return $daftar;
+    }
+}
+
+if (!function_exists('pkb_badge_status')) {
+    /** Badge Bootstrap untuk status verifikasi PKB. */
+    function pkb_badge_status(?string $status): string
+    {
+        return match ($status) {
+            'approve' => '<span class="badge bg-success">Approve</span>',
+            'reject'  => '<span class="badge bg-danger">Reject</span>',
+            default   => '<span class="badge bg-warning text-dark">Pending</span>',
+        };
+    }
+}

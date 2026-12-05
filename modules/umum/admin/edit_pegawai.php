@@ -2,128 +2,111 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../core/Csrf.php';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
-if (session_status() === PHP_SESSION_NONE) { session_start(); } // This file includes config.php directly.
 require_once '../../../assets/config.php';
-$error = '';
-$id = $_GET['id'] ?? '';
-$query = "SELECT * FROM pegawai WHERE id = ?";
-$stmt = $koneksi->prepare($query);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
+
+$id = (int)($_GET['id'] ?? 0);
+$stmt = $koneksi->prepare("SELECT * FROM pegawai WHERE id = ? LIMIT 1");
 $stmt->bind_param('i', $id);
 $stmt->execute();
-$result = $stmt->get_result();
-if ($result->num_rows === 0) {
-    echo "Data pegawai tidak ditemukan.";
+$row = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if (!$row) {
+    header('Location: pegawai.php');
     exit;
 }
-$row = $result->fetch_assoc();
-$query_jabatan = "SELECT DISTINCT nama_jabatan FROM jabatan";
-$stmt_jabatan = $koneksi->prepare($query_jabatan);
-$stmt_jabatan->execute();
-$result_jabatan = $stmt_jabatan->get_result();
+
 $jabatan_options = [];
-if ($result_jabatan && $result_jabatan->num_rows > 0) {
-    while ($row_jabatan = $result_jabatan->fetch_assoc()) {
-        $jabatan_options[] = $row_jabatan['nama_jabatan'];
-    }
+if ($res = $koneksi->query("SELECT DISTINCT nama_jabatan FROM jabatan ORDER BY nama_jabatan")) {
+    while ($r = $res->fetch_assoc()) { $jabatan_options[] = $r['nama_jabatan']; }
 }
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $nama = $_POST['nama'];
-    $pangkat = $_POST['pangkat'];
-    $nip = $_POST['nip'];
-    $jabatan = $_POST['jabatan'];
-    $seksi = $_POST['seksi'];
-    $bidang = $_POST['bidang'];
-    if (empty($nama) || empty($pangkat) || empty($nip) || empty($jabatan) || empty($seksi) || empty($bidang)) {
-        $error = "Semua kolom harus diisi";
+
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nama    = trim((string)($_POST['nama'] ?? ''));
+    $pangkat = trim((string)($_POST['pangkat'] ?? ''));
+    $nip     = trim((string)($_POST['nip'] ?? ''));
+    $jabatan = trim((string)($_POST['jabatan'] ?? ''));
+    $seksi   = trim((string)($_POST['seksi'] ?? ''));
+    $bidang  = trim((string)($_POST['bidang'] ?? ''));
+
+    if ($nama === '' || $pangkat === '' || $nip === '' || $jabatan === '' || $seksi === '' || $bidang === '') {
+        $error = 'Semua kolom harus diisi.';
     } else {
-        $query_update = "UPDATE pegawai SET nama=?, pangkat=?, nip=?, jabatan=?, seksi=?, bidang=? WHERE id=?";
-        $stmt_update = $koneksi->prepare($query_update);
-        $stmt_update->bind_param('ssssssi', $nama, $pangkat, $nip, $jabatan, $seksi, $bidang, $id);
-        if ($stmt_update->execute()) {
-            header("Location: pegawai.php");
+        $stmt = $koneksi->prepare("UPDATE pegawai SET nama=?, pangkat=?, nip=?, jabatan=?, seksi=?, bidang=? WHERE id=?");
+        $stmt->bind_param('ssssssi', $nama, $pangkat, $nip, $jabatan, $seksi, $bidang, $id);
+        if ($stmt->execute()) {
+            $_SESSION['flash_success'] = 'Data pegawai berhasil diperbarui.';
+            header('Location: pegawai.php');
             exit;
-        } else {
-            $error = "Error: " . $koneksi->error;
         }
+        $error = 'Gagal memperbarui data pegawai.';
+        $stmt->close();
     }
 }
+
+$page_title  = 'Edit Pegawai';
+$active_menu = 'tu-kepegawaian';
+include_once 'header.php';
 ?>
-<?php include_once 'header.php'; ?>
-<div class="container mt-5">
-    <h1>Edit Pegawai</h1>
-    <form action="" method="post"><?php echo csrf_field(); ?>
-        <input type="hidden" name="id" value="<?php echo htmlspecialchars($row['id']); ?>">
-        <div class="form-group">
-            <label for="nama">Nama:</label>
-            <input type="text" class="form-control" id="nama" name="nama" value="<?php echo htmlspecialchars($row['nama']); ?>" required>
-        </div>
-        <div class="form-group">
-            <label for="pangkat">Pangkat:</label>
-            <input type="text" class="form-control" id="pangkat" name="pangkat" value="<?php echo htmlspecialchars($row['pangkat']); ?>" required>
-        </div>
-        <div class="form-group">
-            <label for="nip">NIP:</label>
-            <input type="text" class="form-control" id="nip" name="nip" value="<?php echo htmlspecialchars($row['nip']); ?>" required oninput="this.value = this.value.replace(/[^0-9]/g, '');">
-        </div>
-        <div class="form-group">
-            <label for="jabatan">Jabatan:</label>
-            <select class="form-control" id="jabatan" name="jabatan" required>
-                <option value="">Pilih Jabatan</option>
-                <?php foreach ($jabatan_options as $jabatan_option) : ?>
-                    <option value="<?php echo htmlspecialchars($jabatan_option); ?>" <?php if ($jabatan_option == $row['jabatan']) echo 'selected'; ?>><?php echo htmlspecialchars($jabatan_option); ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="form-group">
-            <label for="seksi">Seksi:</label>
-            <input type="text" class="form-control" id="seksi" name="seksi" value="<?php echo htmlspecialchars($row['seksi']); ?>" required>
-        </div>
-        <div class="form-group">
-            <label for="bidang">Bidang:</label>
-            <input type="text" class="form-control" id="bidang" name="bidang" value="<?php echo htmlspecialchars($row['bidang']); ?>" required>
-        </div>
-        <?php if ($error) : ?>
-            <div class="alert alert-danger" role="alert">
-                <?php echo htmlspecialchars($error); ?>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Pegawai</h5>
+                    <a href="pegawai.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                </div>
+                <div class="card-body">
+                    <?php if ($error !== ''): ?><div class="alert alert-danger"><?php echo e($error); ?></div><?php endif; ?>
+                    <form method="post" action="edit_pegawai.php?id=<?php echo (int)$id; ?>"><?php echo csrf_field(); ?>
+                        <input type="hidden" name="id" value="<?php echo (int)$row['id']; ?>">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label for="nama" class="form-label fw-semibold">Nama <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nama" name="nama" value="<?php echo e($row['nama']); ?>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="pangkat" class="form-label fw-semibold">Pangkat <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="pangkat" name="pangkat" value="<?php echo e($row['pangkat']); ?>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="nip" class="form-label fw-semibold">NIP <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nip" name="nip" value="<?php echo e($row['nip']); ?>" maxlength="30" oninput="this.value = this.value.replace(/[^0-9]/g, '');" required>
+                            </div>
+                            <div class="col-md-8">
+                                <label for="jabatan" class="form-label fw-semibold">Jabatan <span class="text-danger">*</span></label>
+                                <select class="form-select" id="jabatan" name="jabatan" required>
+                                    <option value="">— Pilih Jabatan —</option>
+                                    <?php foreach ($jabatan_options as $j): ?>
+                                        <option value="<?php echo e($j); ?>" <?php echo $j === $row['jabatan'] ? 'selected' : ''; ?>><?php echo e($j); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="seksi" class="form-label fw-semibold">Seksi <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="seksi" name="seksi" value="<?php echo e($row['seksi']); ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="bidang" class="form-label fw-semibold">Bidang <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="bidang" name="bidang" value="<?php echo e($row['bidang']); ?>" required>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
+                            <a href="pegawai.php" class="btn btn-outline-secondary">Batal</a>
+                        </div>
+                    </form>
+                </div>
             </div>
-        <?php endif; ?>
-        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-        <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
-    </form>
+        </div>
+    </div>
 </div>
 <script>
-    document.getElementById('jabatan').addEventListener('change', function() {
-        var jabatan = this.value;
-        var xhr = new XMLHttpRequest();
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState === XMLHttpRequest.DONE) {
-                if (xhr.status === 200) {
-                    var bidangInput = document.getElementById('bidang');
-                    bidangInput.value = xhr.responseText;
-                }
-            }
-        };
-        xhr.open('GET', 'get_bidang.php?jabatan=' + encodeURIComponent(jabatan), true);
-        xhr.send();
-    });
-    document.getElementById('jabatan').addEventListener('change', function() {
-        var jabatan = this.value;
-        var xhr = new XMLHttpRequest();
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState === XMLHttpRequest.DONE) {
-                if (xhr.status === 200) {
-                    var bidangInput = document.getElementById('seksi');
-                    bidangInput.value = xhr.responseText;
-                }
-            }
-        };
-        xhr.open('GET', 'get_seksi.php?jabatan=' + encodeURIComponent(jabatan), true);
-        xhr.send();
-    });
+document.getElementById('jabatan').addEventListener('change', function () {
+    var j = encodeURIComponent(this.value);
+    fetch('get_bidang.php?jabatan=' + j).then(function (r) { return r.text(); }).then(function (t) { document.getElementById('bidang').value = t.trim(); });
+    fetch('get_seksi.php?jabatan=' + j).then(function (r) { return r.text(); }).then(function (t) { document.getElementById('seksi').value = t.trim(); });
+});
 </script>
-<div style="height: 100px;"></div>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <?php include_once 'footer.php'; ?>

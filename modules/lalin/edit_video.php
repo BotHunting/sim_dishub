@@ -1,16 +1,13 @@
 <?php
-include '../../views/layouts/admin_header.php';
+require_once '../../core/auth.php';
+sim_require_login('../auth/login.php');
 require_once '../../core/Csrf.php';
+require_once '../../assets/config.php';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
-// Cek login, hanya admin yang bisa edit video
-if (!$logged_in) {
-    header("Location: ../auth/login.php");
-    exit;
-}
-
 if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
-    echo "<script>alert('ID video tidak valid'); window.location='live.php';</script>";
+    header("Location: tambah_video.php");
     exit;
 }
 
@@ -22,7 +19,7 @@ $stmt->execute();
 $result = $stmt->get_result();
 
 if ($result->num_rows === 0) {
-    echo "<script>alert('Video tidak ditemukan'); window.location='live.php';</script>";
+    header("Location: tambah_video.php");
     exit;
 }
 $video = $result->fetch_assoc();
@@ -36,7 +33,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $stmt_update = $koneksi->prepare("UPDATE video_cctv SET lokasi = ?, link_embed = ? WHERE id = ?");
         $stmt_update->bind_param("ssi", $lokasi, $link_embed, $id);
         if ($stmt_update->execute()) {
-            echo "<script>alert('Video berhasil diperbarui!'); window.location='live.php';</script>";
+            header("Location: tambah_video.php");
             exit;
         } else {
             $error = "Gagal memperbarui video: " . $stmt_update->error;
@@ -46,66 +43,54 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $error = "Harap isi semua kolom.";
     }
 }
+
+$page_title  = 'Edit Video CCTV';
+$active_menu = 'lalin-kelola';
+include '../../views/layouts/admin_header.php';
 ?>
 
-<main class="main">
-
-    <!-- Page Title -->
-    <div class="page-title" data-aos="fade">
-        <div class="heading">
-            <div class="container">
-                <div class="row d-flex justify-content-center text-center">
-                    <div class="col-lg-8">
-                        <h1>Edit Video CCTV</h1>
-                        <p class="mb-0">Perbarui informasi lokasi atau link video CCTV.</p>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Video CCTV</h5>
+                    <a href="tambah_video.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                </div>
+                <form method="POST" action="">
+                    <?php echo csrf_field(); ?>
+                    <div class="card-body">
+                        <?php if (!empty($error)): ?>
+                            <div class="alert alert-danger py-2"><?php echo e($error); ?></div>
+                        <?php endif; ?>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="lokasi" class="form-label fw-semibold">Lokasi</label>
+                                <input type="text" name="lokasi" id="lokasi" class="form-control"
+                                    value="<?php echo e($video['lokasi']); ?>" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="link_embed" class="form-label fw-semibold">Link Embed Video</label>
+                                <input type="url" name="link_embed" id="link_embed" class="form-control"
+                                    value="<?php echo e($video['link_embed']); ?>"
+                                    placeholder="https://www.youtube.com/embed/..." required>
+                                <div class="form-text">Bisa berupa link YouTube embed, link .m3u8, atau URL blob/iframe lainnya.</div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Preview Video</label>
+                                <div id="video-preview" class="ratio ratio-16x9 border rounded bg-light"></div>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                    <div class="card-footer bg-transparent border-top d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Perbarui</button>
+                        <a href="tambah_video.php" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>Batal</a>
+                    </div>
+                </form>
             </div>
         </div>
-        <nav class="breadcrumbs">
-            <div class="container">
-                <ol>
-                    <li><a href="index.php">Home</a></li>
-                    <li><a href="live.php">Live CCTV</a></li>
-                    <li class="current">Edit Video</li>
-                </ol>
-            </div>
-        </nav>
-    </div><!-- End Page Title -->
-
-    <section class="section">
-        <div class="container">
-            <?php if (!empty($error)): ?>
-                <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
-            <?php endif; ?>
-
-            <form method="POST" action=""><?php echo csrf_field(); ?>
-                <div class="mb-3">
-                    <label for="lokasi" class="form-label">Lokasi</label>
-                    <input type="text" name="lokasi" id="lokasi" class="form-control"
-                        value="<?= htmlspecialchars($video['lokasi']) ?>" required>
-                </div>
-
-                <div class="mb-3">
-                    <label for="link_embed" class="form-label">Link Embed Video</label>
-                    <input type="url" name="link_embed" id="link_embed" class="form-control"
-                        value="<?= htmlspecialchars($video['link_embed']) ?>"
-                        placeholder="https://www.youtube.com/embed/..." required>
-                    <div class="form-text">Bisa berupa link YouTube embed, link .m3u8, atau URL blob/iframe lainnya.</div>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Preview Video</label>
-                    <div id="video-preview" class="ratio ratio-16x9 border rounded bg-light"></div>
-                </div>
-
-                <button type="submit" class="btn btn-success">Perbarui</button>
-                <a href="live.php" class="btn btn-secondary">Batal</a>
-            </form>
-        </div>
-    </section>
-
-</main>
+    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 <script>

@@ -1,125 +1,80 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
+require_once '../../core/Csrf.php';
+require_once '../../assets/config.php';
 
-// Inisialisasi variabel $logout_button
-$logout_button = '';
+$page_title  = 'Waktu Pelayanan';
+$active_menu = 'sistem-layanan';
 
-// Cek apakah pengguna sudah login atau belum
-if (isset($_SESSION['username'])) {
-    // Jika sudah login, tampilkan tombol logout
-    $logout_button = '<a class="nav-link" href="../auth/logout.php">Logout</a>';
-
-    // Tampilkan tombol WhatsApp
-    $whatsapp_button = '<a class="nav-link" href="https://chat.whatsapp.com/LNr7o9wiaNPDtaOedCyxfq" target="_blank">WhatsApp</a>';
-} else {
-    // Jika belum login, tampilkan tombol login
-    $logout_button = '<a class="nav-link" href="../auth/login.php">Login</a>';
-    $whatsapp_button = ''; // Jangan tampilkan tombol WhatsApp jika belum login
+$sql = "SELECT * FROM pelayanan_kantor ORDER BY id DESC";
+$pelayanan = [];
+if ($result = $koneksi->query($sql)) {
+    while ($row = $result->fetch_assoc()) $pelayanan[] = $row;
 }
-?>
-<?php include("../../views/layouts/admin_header.php"); ?>
-<main class="main">
 
-    <!-- Page Title -->
-    <div class="page-title" data-aos="fade">
-        <div class="heading">
-            <div class="container">
-                <div class="row d-flex justify-content-center text-center">
-                    <div class="col-lg-8">
-                        <h1>Pelayanan</h1>
-                        <p class="mb-0">Mitra Anda dalam Mewujudkan Mobilitas yang Aman, Nyaman, dan Ramah Lingkungan</p>
+include("../../views/layouts/admin_header.php");
+?>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Waktu &amp; Hari Pelayanan Kantor</h5>
+                    <a href="setting.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali ke Pengaturan</a>
+                </div>
+                <div class="card-body">
+                    <ul class="nav nav-tabs mb-3" role="tablist">
+                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabDaftar" type="button"><i class="bi bi-list-ul me-1"></i>Daftar Layanan <span class="badge bg-secondary"><?php echo count($pelayanan); ?></span></button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabTambah" type="button"><i class="bi bi-plus-lg me-1"></i>Tambah Layanan</button></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="tabDaftar">
+                            <?php if (empty($pelayanan)): ?>
+                                <p class="text-muted text-center py-4">Data tidak ditemukan.</p>
+                            <?php else: ?>
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead class="table-light"><tr><th style="width:5%">No</th><th>Nama Layanan</th><th>Jadwal</th><th>Keterangan</th><th style="width:16%" class="text-end">Aksi</th></tr></thead>
+                                    <tbody>
+                                    <?php foreach ($pelayanan as $i => $row): ?>
+                                        <tr>
+                                            <td><?php echo $i + 1; ?></td>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <img src="../../assets/img/servis/<?php echo e($row['foto']); ?>" class="rounded" style="width:44px;height:44px;object-fit:cover" alt="">
+                                                    <span class="fw-semibold"><?php echo e($row['nama']); ?></span>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge bg-info text-dark"><?php echo e($row['jadwal']); ?></span></td>
+                                            <td class="text-muted"><?php echo e(mb_strimwidth($row['keterangan'], 0, 100, '…', 'UTF-8')); ?></td>
+                                            <td class="text-end text-nowrap">
+                                                <a href="edit_pelayanan.php?id=<?php echo e($row['id']); ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                                <a href="hapus_pelayanan.php?csrf_token=<?php echo e(csrf_token()); ?>&id=<?php echo e($row['id']); ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus layanan <?php echo e(addslashes($row['nama'])); ?>?')"><i class="bi bi-trash"></i></a>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="tab-pane fade" id="tabTambah">
+                            <form action="proses.php?aksi=simpan&jenis=kantor" method="POST" enctype="multipart/form-data" class="row g-3"><?php echo csrf_field(); ?>
+                                <div class="col-md-6"><label class="form-label">Nama Layanan</label><input type="text" class="form-control" name="nama" required></div>
+                                <div class="col-md-6"><label class="form-label">Jadwal</label><input type="text" class="form-control" name="jadwal" placeholder="cth: Senin–Jumat, 08.00–16.00 WIT" required></div>
+                                <div class="col-12"><label class="form-label">Keterangan</label><textarea class="form-control" name="keterangan" rows="3" required></textarea></div>
+                                <div class="col-md-6"><label class="form-label">Foto</label><input type="file" class="form-control" name="foto" accept="image/*" required></div>
+                                <div class="col-12"><button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Layanan</button></div>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        <nav class="breadcrumbs">
-            <div class="container">
-                <ol>
-                    <li><a href="../../index.php">Home</a></li>
-                    <li class="current">Pelayanan</li>
-                </ol>
-            </div>
-        </nav>
-    </div><!-- End Page Title -->
-
-    <div class="container mt-5">
-        <h2>Form Pelayanan Kantor</h2>
-        <form action="proses_input_pelayanan_kantor.php" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
-            <div class="form-group">
-                <label for="nama">Nama Layanan:</label><br>
-                <input type="text" class="form-control" id="nama" name="nama" required><br><br>
-            </div>
-            <div class="form-group">
-                <label for="jadwal">Jadwal:</label><br>
-                <input type="text" class="form-control" id="jadwal" name="jadwal" required><br><br>
-            </div>
-            <div class="form-group">
-                <label for="keterangan">Keterangan:</label><br>
-                <textarea id="keterangan" class="form-control" name="keterangan" rows="4" required></textarea><br><br>
-            </div>
-            <div class="form-group">
-                <label for="foto">Foto:</label><br>
-                <input type="file" class="form-control" id="foto" name="foto" accept="image/*" required><br><br>
-            </div>
-            <div class="form-group">
-                <button type="submit" class="btn btn-primary">Simpan</button>
-                <a href="setting.php" class="btn btn-secondary">Kembali</a>
-            </div>
-        </form>
     </div>
-
-
-    <!-- Events Section -->
-    <section id="events" class="events section">
-
-        <div class="container" data-aos="fade-up">
-
-            <div class="row">
-
-                <?php
-                // Include file konfigurasi database
-                include_once '../../assets/config.php';
-
-                // Query untuk mengambil data dari tabel pelayanan_kantor
-                $sql = "SELECT * FROM pelayanan_kantor";
-                $result = $koneksi->query($sql);
-
-                if ($result->num_rows > 0) {
-                    // Loop untuk menampilkan data dalam bentuk card
-                    while ($row = $result->fetch_assoc()) {
-                ?>
-                        <div class="col-md-6 d-flex align-items-stretch">
-                            <div class="card">
-                                <div class="card-img">
-                                    <img src="../../assets/img/servis/<?php echo e($row['foto']); ?>" alt="...">
-                                </div>
-                                <div class="card-body">
-                                    <h5 class="card-title"><a href=""><?php echo e($row['nama']); ?></a></h5>
-                                    <p class="fst-italic text-center"><?php echo e($row['jadwal']); ?></p>
-                                    <p class="card-text"><?php echo e($row['keterangan']); ?></p>
-                                    <!-- Tombol Aksi -->
-                                    <div class="d-flex justify-content-between">
-                                        <a href="edit_pelayanan.php?id=<?php echo e($row['id']); ?>" class="btn btn-primary">Edit</a>
-                                        <a href="hapus_pelayanan.php?csrf_token=<?php echo csrf_token(); ?>&id=<?php echo e($row['id']); ?>" class="btn btn-danger">Hapus</a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                <?php
-                    }
-                } else {
-                    echo "Data tidak ditemukan.";
-                }
-                ?>
-
-            </div>
-
-        </div>
-
-    </section><!-- /Events Section -->
-
-</main>
-
-<?php include("../../views/layouts/admin_footer.php"); ?>
+</div>
+<?php
+$koneksi->close();
+include("../../views/layouts/admin_footer.php");
+?>

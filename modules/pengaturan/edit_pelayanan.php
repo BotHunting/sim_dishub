@@ -1,91 +1,73 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
-require_once '../../core/Csrf.php';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 include_once '../../assets/config.php';
 
-// Memeriksa apakah parameter id telah diberikan
-if (isset($_GET['id']) && ctype_digit($_GET['id'])) {
-    $id = (int) $_GET['id'];
+$id = isset($_GET['id']) && ctype_digit($_GET['id']) ? (int) $_GET['id'] : 0;
 
-    // Memeriksa apakah form telah disubmit
-    if ($_SERVER["REQUEST_METHOD"] == "POST") {
-        require_once '../../core/upload.php';
+$stmt = $koneksi->prepare("SELECT * FROM pelayanan_kantor WHERE id = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 
-        // Memperbarui data pelayanan kantor di database
-        $nama = $_POST['nama'];
-        $jadwal = $_POST['jadwal'];
-        $keterangan = $_POST['keterangan'];
-
-        if (isset($_FILES['foto']) && $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
-            $foto = sim_save_upload($_FILES['foto'], '../../assets/img/servis/');
-            if ($foto === null) {
-                echo "Format atau ukuran file foto tidak didukung.";
-                exit();
-            }
-        } else {
-            // Jika tidak ada file yang diunggah, gunakan foto lama
-            $stmt = $koneksi->prepare("SELECT foto FROM pelayanan_kantor WHERE id = ?");
-            $stmt->bind_param("i", $id);
-            $stmt->execute();
-            $result = $stmt->get_result();
-            $stmt->close();
-
-            if ($result->num_rows > 0) {
-                $row = $result->fetch_assoc();
-                $foto = $row['foto'];
-            }
-        }
-
-        $stmt = $koneksi->prepare("UPDATE pelayanan_kantor SET nama=?, jadwal=?, keterangan=?, foto=? WHERE id=?");
-        $stmt->bind_param("ssssi", $nama, $jadwal, $keterangan, $foto, $id);
-        echo $stmt->execute() ? "Data berhasil diperbarui." : "Terjadi kesalahan saat memperbarui data.";
-        $stmt->close();
-    }
-
-    // Mengambil data pelayanan kantor berdasarkan id
-    $stmt = $koneksi->prepare("SELECT * FROM pelayanan_kantor WHERE id = ?");
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
-    $result_select = $stmt->get_result();
-    $stmt->close();
-
-    if ($result_select->num_rows > 0) {
-        $row_select = $result_select->fetch_assoc();
-        $nama = $row_select['nama'];
-        $jadwal = $row_select['jadwal'];
-        $keterangan = $row_select['keterangan'];
-        $foto = $row_select['foto'];
-    } else {
-        echo "Data tidak ditemukan.";
-    }
-} else {
-    echo "Parameter id tidak ditemukan.";
+if (!$row) {
+    header("Location: setting_pelayanan_kantor.php");
+    exit();
 }
+
+$page_title  = 'Edit Pelayanan Kantor';
+$active_menu = 'sistem-layanan';
+include("../../views/layouts/admin_header.php");
 ?>
-<?php include("../../views/layouts/admin_header.php"); ?>
-<main class="main">
-    <div class="container mt-5">
-        <h2>Edit Pelayanan</h2>
-        <form action="" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
-            <label for="nama">Nama:</label><br>
-            <input type="text" id="nama" class="form-control" name="nama" value="<?php echo $nama; ?>" required><br><br>
-
-            <label for="jadwal">Jadwal:</label><br>
-            <input type="text" id="jadwal" class="form-control" name="jadwal" value="<?php echo $jadwal; ?>" required><br><br>
-
-            <label for="keterangan">Keterangan:</label><br>
-            <textarea id="keterangan" class="form-control" name="keterangan" rows="4" required><?php echo $keterangan; ?></textarea><br><br>
-
-            <label for="foto">Foto:</label><br>
-            <input type="file" id="foto" class="form-control" name="foto" accept="image/*"><br><br>
-
-            <img src="../../assets/img/servis/<?php echo $foto; ?>" alt="Foto Lama" width="200"><br><br>
-
-            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-            <a href="setting_pelayanan_kantor.php" class="btn btn-secondary">Kembali</a>
-        </form>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Pelayanan Kantor</h5>
+                    <a href="setting_pelayanan_kantor.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                </div>
+                <form action="proses.php?aksi=update&jenis=kantor" method="POST" enctype="multipart/form-data">
+                    <?php echo csrf_field(); ?>
+                    <input type="hidden" name="id" value="<?php echo e($row['id']); ?>">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="nama" class="form-label fw-semibold">Nama Layanan</label>
+                                <input type="text" class="form-control" id="nama" name="nama" value="<?php echo e($row['nama']); ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="jadwal" class="form-label fw-semibold">Jadwal</label>
+                                <input type="text" class="form-control" id="jadwal" name="jadwal" value="<?php echo e($row['jadwal']); ?>" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="keterangan" class="form-label fw-semibold">Keterangan</label>
+                                <textarea id="keterangan" class="form-control" name="keterangan" rows="4" required><?php echo e($row['keterangan']); ?></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="foto" class="form-label fw-semibold">Foto</label>
+                                <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
+                                <div class="form-text">Kosongkan bila tidak ingin mengganti foto lama.</div>
+                                <?php if (!empty($row['foto'])): ?>
+                                    <div class="mt-2">
+                                        <img src="../../assets/img/servis/<?php echo e($row['foto']); ?>" class="img-thumbnail" alt="Foto saat ini" style="max-height:110px;object-fit:cover">
+                                        <div class="text-muted small"><?php echo e($row['foto']); ?></div>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
+                        <a href="setting_pelayanan_kantor.php" class="btn btn-outline-secondary"><i class="bi bi-x-lg me-1"></i>Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-</main>
-<?php include("../../views/layouts/admin_footer.php"); ?>
+</div>
+<?php
+$koneksi->close();
+include("../../views/layouts/admin_footer.php");
+?>

@@ -2,114 +2,81 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../core/Csrf.php';
+require_once '../../../assets/config.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
-// Mulai sesi
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
-// Sertakan file koneksi ke database
-require_once '../../../assets/config.php'; // Update to use config.php
+$id = (int)($_GET['id'] ?? 0);
+if ($id <= 0) { header('Location: seksi.php'); exit; }
 
-// Periksa apakah ID seksi telah diterima melalui parameter
-if (!isset($_GET['id'])) {
-    header("Location: seksi.php");
-    exit;
-}
-
-$id = ctype_digit((string) ($_GET['id'] ?? '')) ? (int) $_GET['id'] : 0;
-if ($id <= 0) {
-    header("Location: seksi.php");
-    exit;
-}
-
-// Query untuk mengambil data seksi berdasarkan ID
-$stmt = $koneksi->prepare("SELECT * FROM seksi WHERE id = ?");
-$stmt->bind_param("i", $id);
+$stmt = $koneksi->prepare("SELECT * FROM seksi WHERE id = ? LIMIT 1");
+$stmt->bind_param('i', $id);
 $stmt->execute();
-$result = $stmt->get_result();
+$seksi = $stmt->get_result()->fetch_assoc();
 $stmt->close();
+if (!$seksi) { header('Location: seksi.php'); exit; }
 
-// Inisialisasi variabel untuk menyimpan pesan error
-$error = '';
-
-// Query untuk mengambil daftar bidang
-$query_bidang = "SELECT * FROM bidang";
-$result_bidang = $koneksi->query($query_bidang);
-
-// Inisialisasi array untuk menyimpan daftar bidang
 $bidang_options = [];
+if ($res = $koneksi->query("SELECT nama_bidang FROM bidang ORDER BY nama_bidang")) {
+    while ($r = $res->fetch_assoc()) { $bidang_options[] = $r['nama_bidang']; }
+}
 
-// Periksa apakah form telah disubmit
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Ambil data yang dikirimkan melalui form
-    $nama_seksi = $_POST['nama_seksi'];
-    $bidang = $_POST['bidang'];
-
-    // Validasi nama seksi dan bidang
-    if (empty($nama_seksi) || empty($bidang)) {
-        $error = "Nama seksi dan bidang harus diisi";
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nama_seksi = trim((string)($_POST['nama_seksi'] ?? ''));
+    $bidang     = trim((string)($_POST['bidang'] ?? ''));
+    if ($nama_seksi === '' || $bidang === '') {
+        $error = 'Nama seksi dan bidang harus diisi.';
     } else {
-        // Query untuk mengupdate data seksi
-        $query_update = "UPDATE seksi SET nama_seksi = ?, bidang = ? WHERE id = ?";
-
-        // Persiapkan statement
-        $stmt = $koneksi->prepare($query_update);
+        $stmt = $koneksi->prepare("UPDATE seksi SET nama_seksi = ?, bidang = ? WHERE id = ?");
         $stmt->bind_param('ssi', $nama_seksi, $bidang, $id);
-
-        // Jalankan query
         if ($stmt->execute()) {
-            // Redirect ke halaman daftar seksi setelah berhasil mengupdate data seksi
-            header("Location: seksi.php");
+            $_SESSION['flash_success'] = 'Seksi berhasil diperbarui.';
+            header('Location: seksi.php');
             exit;
-        } else {
-            $error = "Error: " . $koneksi->error;
         }
+        $error = 'Gagal memperbarui seksi.';
+        $stmt->close();
     }
 }
 
-// Periksa apakah query berhasil dijalankan dan data ditemukan
-if ($result && $result->num_rows > 0) {
-    $seksi = $result->fetch_assoc();
-} else {
-    // Redirect ke halaman daftar seksi jika data tidak ditemukan
-    header("Location: seksi.php");
-    exit;
-}
-
-// Ambil daftar bidang dari hasil query
-if ($result_bidang && $result_bidang->num_rows > 0) {
-    while ($row_bidang = $result_bidang->fetch_assoc()) {
-        $bidang_options[] = $row_bidang['nama_bidang'];
-    }
-}
+$page_title  = 'Edit Seksi';
+$active_menu = 'tu-kepegawaian';
+include_once 'header.php';
 ?>
-<?php include_once 'header.php'; ?>
-<div class="container mt-5">
-    <h1>Edit Seksi</h1>
-    <form action="" method="post"><?php echo csrf_field(); ?>
-        <div class="form-group">
-            <label for="nama_seksi">Nama Seksi:</label>
-            <input type="text" class="form-control" id="nama_seksi" name="nama_seksi" value="<?php echo e($seksi['nama_seksi']); ?>" required>
-        </div>
-        <div class="form-group">
-            <label for="bidang">Bidang:</label>
-            <select class="form-control" id="bidang" name="bidang" required>
-                <option value="">Pilih Bidang</option>
-                <?php foreach ($bidang_options as $bidang_option) : ?>
-                    <option value="<?php echo $bidang_option; ?>" <?php echo ($bidang_option == $seksi['bidang']) ? 'selected' : ''; ?>><?php echo $bidang_option; ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <?php if ($error) : ?>
-            <div class="alert alert-danger" role="alert">
-                <?php echo $error; ?>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Seksi</h5>
+                    <a href="seksi.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                </div>
+                <div class="card-body">
+                    <?php if ($error !== ''): ?><div class="alert alert-danger"><?php echo e($error); ?></div><?php endif; ?>
+                    <form method="post" action="edit_seksi.php?id=<?php echo (int)$id; ?>"><?php echo csrf_field(); ?>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="nama_seksi" class="form-label fw-semibold">Nama Seksi <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nama_seksi" name="nama_seksi" value="<?php echo e($seksi['nama_seksi']); ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="bidang" class="form-label fw-semibold">Bidang <span class="text-danger">*</span></label>
+                                <select class="form-select" id="bidang" name="bidang" required>
+                                    <option value="">— Pilih Bidang —</option>
+                                    <?php foreach ($bidang_options as $b): ?>
+                                        <option value="<?php echo e($b); ?>" <?php echo $b === $seksi['bidang'] ? 'selected' : ''; ?>><?php echo e($b); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
+                            <a href="seksi.php" class="btn btn-outline-secondary">Batal</a>
+                        </div>
+                    </form>
+                </div>
             </div>
-        <?php endif; ?>
-        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-        <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
-    </form>
+        </div>
+    </div>
 </div>
-<div style="height: 100px;"></div>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <?php include_once 'footer.php'; ?>

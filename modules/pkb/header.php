@@ -54,22 +54,8 @@ require_once __DIR__ . '/../../assets/config.php';
                 <li><a href="cek_status.php">Cek Status Berkas</a></li>
                 <?php
                 $pkb_login = isset($_SESSION['username']);
-                $pkb_role  = strtolower((string)($_SESSION['rules'] ?? ''));
-                if ($pkb_login && $pkb_role === '') {
-                    $st = $koneksi->prepare("SELECT rules FROM admin WHERE username = ? LIMIT 1");
-                    if ($st) {
-                        $st->bind_param('s', $_SESSION['username']);
-                        $st->execute();
-                        $st->bind_result($pkb_role);
-                        $st->fetch();
-                        $st->close();
-                        $pkb_role = strtolower((string)$pkb_role);
-                    }
-                }
-                if ($pkb_login && in_array($pkb_role, ['kepala', 'admin'], true)): ?>
-                    <li><a href="dashboard.php">Dashboard Admin PKB</a></li>
-                <?php elseif ($pkb_login): ?>
-                    <li><a href="../dashboard/index.php">Admin Workspace</a></li>
+                if ($pkb_login): ?>
+                    <li><a href="dashboard.php">Dashboard PKB</a></li>
                 <?php else: ?>
                     <li><a href="../auth/login.php?redirect=../pkb/dashboard.php">Login Petugas</a></li>
                 <?php endif; ?>

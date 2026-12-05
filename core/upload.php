@@ -39,7 +39,7 @@ if (!function_exists('sim_save_upload')) {
             mkdir($dir, 0755, true);
         }
 
-        $filename = bin2hex(random_bytes(8)) . '../core/' . $ext;
+        $filename = bin2hex(random_bytes(8)) . '.' . $ext;
         if (!move_uploaded_file($file['tmp_name'], $dir . $filename)) {
             return null;
         }

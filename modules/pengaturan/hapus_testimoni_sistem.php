@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['id']) && is_numeric($_
     echo "<script>
             var confirmation = confirm('Apakah Anda yakin ingin menghapus testimoni ini?');
             if(confirmation){
-                window.location.href = 'proses_hapus_testimoni_sistem.php?csrf_token=" . csrf_token() . "&id=" . $testimoni_id . "';
+                window.location.href = 'proses.php?aksi=hapus&jenis=sistem&csrf_token=" . csrf_token() . "&id=" . $testimoni_id . "';
             } else {
                 window.location.href = 'testi_sistem.php';
             }

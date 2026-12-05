@@ -133,6 +133,8 @@ sim_require_login('login.php');
             <h1>Laporan Pendapatan Terminal</h1>
             <?php
             include_once '../../assets/config.php';
+require_once __DIR__ . '/_kendaraan_lib.php';
+armada_ensure_jenis($koneksi);
             $bulan = isset($_GET['bulan']) && ctype_digit($_GET['bulan']) ? (int)$_GET['bulan'] : (int)date('m');
             $tahun = isset($_GET['tahun']) && ctype_digit($_GET['tahun']) ? (int)$_GET['tahun'] : (int)date('Y');
             $petugas_data = [];
@@ -171,6 +173,7 @@ sim_require_login('login.php');
             <thead>
                 <tr>
                     <th>Nomor Kendaraan</th>
+                    <th>Jenis Angkutan</th>
                     <th>Trayek</th>
                     <th>Waktu Kedatangan</th>
                     <th>Jumlah Penumpang Masuk</th>
@@ -187,6 +190,7 @@ sim_require_login('login.php');
                     while ($row = $result->fetch_assoc()) {
                         echo "<tr>";
                         echo "<td>" . htmlspecialchars($row['nomor_kendaraan']) . "</td>";
+                        echo "<td>" . htmlspecialchars($row['jenis_angkutan'] ?? '') . "</td>";
                         echo "<td>" . htmlspecialchars($row['trayek']) . "</td>";
                         echo "<td>" . htmlspecialchars($row['waktu_kedatangan']) . "</td>";
                         echo "<td>" . htmlspecialchars($row['jumlah_penumpang_masuk']) . "</td>";

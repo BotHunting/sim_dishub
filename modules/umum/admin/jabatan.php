@@ -1,143 +1,134 @@
 <?php
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once '../../../assets/config.php';
-$query_bidang = "SELECT * FROM bidang";
-$stmt_bidang = $koneksi->prepare($query_bidang);
-$stmt_bidang->execute();
-$result_bidang = $stmt_bidang->get_result();
+include_once '_tu.php';
+tu_aksi_hapus('jabatan', 'jabatan.php');
+
+// Struktur bidang -> seksi -> jabatan (dengan jumlah pegawai)
 $jabatan_per_bidang = [];
-if ($result_bidang && $result_bidang->num_rows > 0) {
-    while ($row_bidang = $result_bidang->fetch_assoc()) {
-        $bidang_id = $row_bidang['id'];
-        $nama_bidang = $row_bidang['nama_bidang'];
-        $query_seksi = "SELECT * FROM seksi WHERE bidang = ?";
-        $stmt_seksi = $koneksi->prepare($query_seksi);
-        $stmt_seksi->bind_param("s", $nama_bidang);
-        $stmt_seksi->execute();
-        $result_seksi = $stmt_seksi->get_result();
-        $jabatan_per_seksi = [];
-        if ($result_seksi && $result_seksi->num_rows > 0) {
-            while ($row_seksi = $result_seksi->fetch_assoc()) {
-                $seksi_id = $row_seksi['id'];
-                $nama_seksi = $row_seksi['nama_seksi'];
-                $query_jabatan = "SELECT *, (SELECT COUNT(*) FROM pegawai WHERE jabatan = jabatan.nama_jabatan) as jumlah_pegawai FROM jabatan WHERE bidang = ? AND seksi = ?";
-                $stmt_jabatan = $koneksi->prepare($query_jabatan);
-                $stmt_jabatan->bind_param("ss", $nama_bidang, $nama_seksi);
-                $stmt_jabatan->execute();
-                $result_jabatan = $stmt_jabatan->get_result();
-                $jabatan_list = [];
-                if ($result_jabatan && $result_jabatan->num_rows > 0) {
-                    while ($row_jabatan = $result_jabatan->fetch_assoc()) {
-                        $jabatan_list[] = $row_jabatan;
-                    }
-                }
-                $jabatan_per_seksi[$nama_seksi] = $jabatan_list;
+if ($res = $koneksi->query("SELECT * FROM bidang ORDER BY nama_bidang")) {
+    while ($b = $res->fetch_assoc()) {
+        $nama_bidang = $b['nama_bidang'];
+        $per_seksi = [];
+        $stmt = $koneksi->prepare("SELECT * FROM seksi WHERE bidang = ? ORDER BY nama_seksi");
+        $stmt->bind_param('s', $nama_bidang);
+        $stmt->execute();
+        $res_seksi = $stmt->get_result();
+        if ($res_seksi) {
+            while ($s = $res_seksi->fetch_assoc()) {
+                $stmt_j = $koneksi->prepare("SELECT j.*, (SELECT COUNT(*) FROM pegawai WHERE jabatan = j.nama_jabatan) AS jumlah_pegawai FROM jabatan j WHERE j.bidang = ? AND j.seksi = ? ORDER BY j.nama_jabatan");
+                $stmt_j->bind_param('ss', $nama_bidang, $s['nama_seksi']);
+                $stmt_j->execute();
+                $rj = $stmt_j->get_result();
+                $list = [];
+                if ($rj) { while ($j = $rj->fetch_assoc()) { $list[] = $j; } }
+                $stmt_j->close();
+                if ($list) { $per_seksi[$s['nama_seksi']] = $list; }
             }
         }
-        $jabatan_per_bidang[$nama_bidang] = $jabatan_per_seksi;
+        $stmt->close();
+        if ($per_seksi) { $jabatan_per_bidang[$nama_bidang] = $per_seksi; }
     }
 }
+
+$page_title  = 'Jabatan, Seksi & Bidang';
+$active_menu = 'tu-kepegawaian';
+include_once 'header.php';
 ?>
-<?php include_once 'header.php'; ?>
-<div class="container mt-5">
-    <div class="card shadow-sm mb-4">
+<div class="container-fluid">
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success alert-dismissible fade show"><?php echo e($_SESSION['flash_success']); unset($_SESSION['flash_success']); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+    <?php if (!empty($_SESSION['flash_error'])): ?>
+        <div class="alert alert-danger alert-dismissible fade show"><?php echo e($_SESSION['flash_error']); unset($_SESSION['flash_error']); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="mb-1"><i class="bi bi-person-badge me-2"></i>Struktur Jabatan</h5>
+                <span class="badge bg-primary"><?php echo count($jabatan_per_bidang); ?> Bidang</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <input type="search" id="cariJabatan" class="form-control form-control-sm" placeholder="Cari jabatan..." style="max-width:220px">
+                <?php if ($rules !== 'Staff') : ?>
+                    <a href="tambah_jabatan.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Jabatan</a>
+                    <a href="tambah_seksi.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>Seksi</a>
+                    <a href="tambah_bidang.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>Bidang</a>
+                <?php endif; ?>
+            </div>
+        </div>
         <div class="card-body">
-            <h1 class="mb-4 text-center text-primary">Daftar Jabatan</h1>
-            <?php if ($rules !== 'Staff') : ?>
-                <div class="d-flex justify-content-end mb-4 gap-2">
-                    <a href="tambah_jabatan.php" class="btn btn-gradient me-2"><i class="fas fa-plus"></i> Tambah Jabatan</a>
-                    <a href="seksi.php" class="btn btn-gradient me-2"><i class="fas fa-plus"></i> Tambah Seksi</a>
-                    <a href="bidang.php" class="btn btn-gradient"><i class="fas fa-plus"></i> Tambah Bidang</a>
-                </div>
+            <?php if (!$jabatan_per_bidang): ?>
+                <p class="text-center text-muted py-4 mb-0">Tidak ada data jabatan.</p>
             <?php endif; ?>
-            <?php if (!empty($jabatan_per_bidang)) : ?>
-                <?php foreach ($jabatan_per_bidang as $bidang => $seksi_list) : ?>
-                    <div class="mb-5">
-                        <h3 class="mb-3 text-info"><i class="fas fa-layer-group"></i> <?php echo $bidang; ?></h3>
-                        <?php foreach ($seksi_list as $seksi => $jabatan_list) : ?>
-                            <h4 class="mb-2 text-secondary"><i class="fas fa-stream"></i> <?php echo $seksi; ?></h4>
-                            <div class="table-responsive mb-4">
-                                <table class="table table-bordered table-hover bg-white">
-                                    <thead class="thead-light">
-                                        <tr>
-                                            <th style="width:5%;">No.</th>
-                                            <th>Jabatan</th>
-                                            <th>Anjab</th>
-                                            <th>Jumlah Pegawai</th>
-                                            <?php if ($rules !== 'Staff') : ?>
-                                                <th style="width:15%;">Aksi</th>
+            <?php foreach ($jabatan_per_bidang as $bidang => $seksi_list): ?>
+                <div class="tuple-bidang">
+                <h6 class="fw-bold text-primary mt-3 mb-2"><i class="bi bi-buildings me-1"></i><?php echo e($bidang); ?></h6>
+                <?php foreach ($seksi_list as $seksi => $jabatan_list): ?>
+                <div class="tuple-seksi">
+                    <h6 class="fw-semibold text-secondary mb-1" style="font-size:.85rem"><i class="bi bi-diagram-3 me-1"></i><?php echo e($seksi); ?></h6>
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm table-hover align-middle mb-0 tabel-jabatan">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width:5%">No</th>
+                                    <th>Jabatan</th>
+                                    <th>Anjab</th>
+                                    <th>Jumlah Pegawai</th>
+                                    <?php if ($rules !== 'Staff') : ?><th style="width:14%" class="text-end">Aksi</th><?php endif; ?>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($jabatan_list as $idx => $j): ?>
+                                    <?php $teks = mb_strtolower($j['nama_jabatan'] . ' ' . $j['seksi'] . ' ' . $j['bidang']); ?>
+                                    <tr data-teks="<?php echo e($teks); ?>">
+                                        <td><?php echo $idx + 1; ?></td>
+                                        <td class="fw-semibold"><?php echo e($j['nama_jabatan']); ?></td>
+                                        <td>
+                                            <?php if (!empty($j['anjab'])): ?>
+                                                <?php $anjab_href = (strpos($j['anjab'], 'http') === 0) ? $j['anjab'] : '../view_file.php?file=' . urlencode(basename($j['anjab'])); ?>
+                                                <a href="<?php echo e($anjab_href); ?>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-info"><i class="bi bi-file-earmark-text me-1"></i>ANJAB</a>
+                                            <?php else: ?>
+                                                <span class="text-muted small">-</span>
                                             <?php endif; ?>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($jabatan_list as $index => $jabatan) : ?>
-                                            <tr>
-                                                <td><?php echo $index + 1; ?></td>
-                                                <td><?php echo htmlspecialchars($jabatan['nama_jabatan']); ?></td>
-                                                <td>
-                                                    <?php if (!empty($jabatan['anjab'])) : ?>
-                                                        <?php $anjab_href = (strpos($jabatan['anjab'], 'http') === 0) ? $jabatan['anjab'] : '../view_file.php?file=' . urlencode(basename($jabatan['anjab'])); ?>
-                                                        <a href="<?php echo e($anjab_href); ?>" target="_blank" class="btn btn-info btn-sm"><i class="fas fa-file-alt"></i> View</a>
-                                                    <?php else : ?>
-                                                        <span class="text-muted">File Belum Upload</span>
-                                                    <?php endif; ?>
-                                                </td>
-                                                <td>
-                                                    <span class="badge badge-jumlah"><?php echo e($jabatan['jumlah_pegawai']); ?></span>
-                                                </td>
-                                                <?php if ($rules !== 'Staff') : ?>
-                                                    <td>
-                                                        <a href="edit_jabatan.php?id=<?php echo e($jabatan['id']); ?>" class="btn btn-warning btn-sm me-1"><i class="fas fa-edit"></i> Edit</a>
-                                                        <a href="hapus_jabatan.php?csrf_token=<?php echo csrf_token(); ?>&id=<?php echo e($jabatan['id']); ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus data ini?')"><i class="fas fa-trash"></i> Hapus</a>
-                                                    </td>
-                                                <?php endif; ?>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        <?php endforeach; ?>
+                                        </td>
+                                        <td><span class="badge bg-primary rounded-pill"><?php echo (int)$j['jumlah_pegawai']; ?></span></td>
+                                        <?php if ($rules !== 'Staff') : ?>
+                                            <td class="text-end text-nowrap">
+                                                <a href="edit_jabatan.php?id=<?php echo (int)$j['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                                <a href="jabatan.php?aksi=hapus&csrf_token=<?php echo e(csrf_token()); ?>&id=<?php echo (int)$j['id']; ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus jabatan ini?')"><i class="bi bi-trash"></i></a>
+                                            </td>
+                                        <?php endif; ?>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
                     </div>
+                </div>
                 <?php endforeach; ?>
-            <?php else : ?>
-                <p class="text-center text-muted">Tidak ada data jabatan.</p>
-            <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
         </div>
     </div>
 </div>
-<style>
-    .btn-gradient {
-        background: linear-gradient(90deg, #2980b9 0%, #6dd5fa 100%);
-        color: #fff;
-        border: none;
-        font-weight: 500;
-        transition: background 0.3s;
-    }
-    .btn-gradient:hover {
-        background: linear-gradient(90deg, #6dd5fa 0%, #2980b9 100%);
-        color: #fff;
-    }
-    .badge-jumlah {
-        background: #2980b9;
-        color: #fff;
-        font-size: 0.95rem;
-        padding: 6px 16px;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(44,62,80,0.08);
-    }
-    .table th, .table td {
-        vertical-align: middle;
-    }
-    .me-1 { margin-right: 0.25rem; }
-    .me-2 { margin-right: 0.5rem; }
-    .gap-2 > * { margin-left: 0.5rem; }
-    .gap-2 > *:first-child { margin-left: 0; }
-</style>
-<div style="height: 100px;"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/js/all.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var input = document.getElementById('cariJabatan');
+    var rows = document.querySelectorAll('.tabel-jabatan tbody tr[data-teks]');
+    input.addEventListener('input', function () {
+        var q = input.value.toLowerCase();
+        rows.forEach(function (tr) { tr.style.display = tr.dataset.teks.indexOf(q) === -1 ? 'none' : ''; });
+        document.querySelectorAll('.tuple-seksi').forEach(function (blk) {
+            var visible = blk.querySelectorAll('tbody tr:not([style*="none"])').length > 0;
+            blk.style.display = visible ? '' : 'none';
+        });
+        document.querySelectorAll('.tuple-bidang').forEach(function (blk) {
+            var visible = blk.querySelectorAll('.tuple-seksi:not([style*="none"])').length > 0;
+            blk.style.display = visible ? '' : 'none';
+        });
+    });
+});
+</script>
 <?php include_once 'footer.php'; ?>

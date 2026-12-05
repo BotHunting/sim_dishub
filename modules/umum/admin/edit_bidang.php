@@ -2,88 +2,65 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../core/Csrf.php';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
-// Mulai sesi
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
-
-// Sertakan file koneksi ke database
 require_once '../../../assets/config.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
-// Inisialisasi variabel untuk menyimpan pesan error
-$error = '';
-
-// Periksa apakah parameter id bidang telah diterima dari URL
-if (isset($_GET['id']) && ctype_digit((string) $_GET['id'])) {
-    $id_bidang = (int) $_GET['id'];
-
-    // Query untuk mengambil data bidang berdasarkan ID
-    $stmt = $koneksi->prepare("SELECT * FROM bidang WHERE id = ?");
-    $stmt->bind_param("i", $id_bidang);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $stmt->close();
-
-    // Periksa apakah query berhasil dijalankan
-    if ($result && $result->num_rows > 0) {
-        // Ambil data bidang
-        $bidang = $result->fetch_assoc();
-    } else {
-        // Redirect ke halaman daftar bidang jika data bidang tidak ditemukan
-        header("Location: jabatan.php");
-        exit;
-    }
-} else {
-    // Redirect ke halaman daftar bidang jika parameter id bidang tidak diterima
-    header("Location: jabatan.php");
+$id_bidang = (int)($_GET['id'] ?? 0);
+$stmt = $koneksi->prepare("SELECT * FROM bidang WHERE id = ? LIMIT 1");
+$stmt->bind_param('i', $id_bidang);
+$stmt->execute();
+$bidang = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if (!$bidang) {
+    header('Location: bidang.php');
     exit;
 }
 
-// Periksa apakah form telah disubmit
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Ambil data yang dikirimkan melalui form dan gunakan mysqli_real_escape_string
-    $nama_bidang_baru = mysqli_real_escape_string($koneksi, $_POST['nama_bidang']);
-
-    // Validasi nama bidang baru
-    if (empty($nama_bidang_baru)) {
-        $error = "Nama bidang harus diisi";
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nama_bidang = trim((string)($_POST['nama_bidang'] ?? ''));
+    if ($nama_bidang === '') {
+        $error = 'Nama bidang harus diisi.';
     } else {
-        // Query untuk memperbarui nama bidang
-        $stmt_update = $koneksi->prepare("UPDATE bidang SET nama_bidang = ? WHERE id = ?");
-        $nama_bidang_baru = $_POST['nama_bidang'];
-        $stmt_update->bind_param("si", $nama_bidang_baru, $id_bidang);
-
-        // Jalankan query
-        if ($stmt_update->execute()) {
-            $stmt_update->close();
-            // Redirect ke halaman daftar bidang setelah berhasil mengupdate data bidang
-            header("Location: jabatan.php");
+        $stmt = $koneksi->prepare("UPDATE bidang SET nama_bidang = ? WHERE id = ?");
+        $stmt->bind_param('si', $nama_bidang, $id_bidang);
+        if ($stmt->execute()) {
+            $_SESSION['flash_success'] = 'Bidang berhasil diperbarui.';
+            header('Location: bidang.php');
             exit;
-        } else {
-            $error = "Error: " . $koneksi->error;
         }
+        $error = 'Gagal memperbarui bidang.';
+        $stmt->close();
     }
 }
+
+$page_title  = 'Edit Bidang';
+$active_menu = 'tu-kepegawaian';
+include_once 'header.php';
 ?>
-<?php include_once 'header.php'; ?>
-<div class="container mt-5">
-    <h1>Edit Bidang</h1>
-    <!-- Form untuk mengedit bidang -->
-    <form action="" method="post"><?php echo csrf_field(); ?>
-        <div class="form-group">
-            <label for="nama_bidang">Nama Bidang:</label>
-            <input type="text" class="form-control" id="nama_bidang" name="nama_bidang" value="<?php echo htmlspecialchars($bidang['nama_bidang']); ?>" required>
-        </div>
-        <?php if ($error) : ?>
-            <div class="alert alert-danger" role="alert">
-                <?php echo htmlspecialchars($error); ?>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Bidang</h5>
+                    <a href="bidang.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                </div>
+                <div class="card-body">
+                    <?php if ($error !== ''): ?><div class="alert alert-danger"><?php echo e($error); ?></div><?php endif; ?>
+                    <form method="post" action="edit_bidang.php?id=<?php echo (int)$id_bidang; ?>"><?php echo csrf_field(); ?>
+                        <div class="mb-3">
+                            <label for="nama_bidang" class="form-label fw-semibold">Nama Bidang <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="nama_bidang" name="nama_bidang" value="<?php echo e($bidang['nama_bidang']); ?>" required>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
+                            <a href="bidang.php" class="btn btn-outline-secondary">Batal</a>
+                        </div>
+                    </form>
+                </div>
             </div>
-        <?php endif; ?>
-        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-        <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
-    </form>
+        </div>
+    </div>
 </div>
-<div style="height: 100px;"></div>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <?php include_once 'footer.php'; ?>

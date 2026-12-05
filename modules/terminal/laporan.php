@@ -1,147 +1,241 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php'); include_once '../../views/layouts/admin_header.php'; ?>
-<div class="container mt-5">
-    <h1>Laporan Kendaraan Keluar</h1>
-    <form action="" method="get" class="mb-3">
-        <div class="row">
-            <div class="col-md-3 mb-3">
-                <label for="bulan" class="form-label">Pilih Bulan:</label>
-                <select name="bulan" id="bulan" class="form-select">
-                    <option value="01">Januari</option>
-                    <option value="02">Februari</option>
-                    <option value="03">Maret</option>
-                    <option value="04">April</option>
-                    <option value="05">Mei</option>
-                    <option value="06">Juni</option>
-                    <option value="07">Juli</option>
-                    <option value="08">Agustus</option>
-                    <option value="09">September</option>
-                    <option value="10">Oktober</option>
-                    <option value="11">November</option>
-                    <option value="12">Desember</option>
-                </select>
+require_once '../../assets/config.php';
+require_once __DIR__ . '/_kendaraan_lib.php';
+armada_ensure_jenis($koneksi);
+sim_require_login('login.php');
+$page_title  = 'Petugas & Laporan Terminal';
+$active_menu = 'terminal-laporan';
+
+// Data petugas
+$petugas = [];
+if ($r = $koneksi->query("SELECT * FROM petugas ORDER BY nama")) {
+    while ($row = $r->fetch_assoc()) $petugas[] = $row;
+}
+
+// Parameter laporan
+$bulan = isset($_GET['bulan']) && ctype_digit($_GET['bulan']) ? (int)$_GET['bulan'] : (int)date('m');
+$tahun = isset($_GET['tahun']) && ctype_digit($_GET['tahun']) ? (int)$_GET['tahun'] : (int)date('Y');
+$asal_terminal = isset($_GET['asal_terminal']) ? trim($_GET['asal_terminal']) : '';
+
+if ($asal_terminal !== '') {
+    $stmt = $koneksi->prepare("SELECT * FROM kendaraan_keluar WHERE MONTH(waktu_keberangkatan)=? AND YEAR(waktu_keberangkatan)=? AND asal_terminal=? ORDER BY waktu_keberangkatan DESC");
+    $stmt->bind_param("iis", $bulan, $tahun, $asal_terminal);
+} else {
+    $stmt = $koneksi->prepare("SELECT * FROM kendaraan_keluar WHERE MONTH(waktu_keberangkatan)=? AND YEAR(waktu_keberangkatan)=? ORDER BY waktu_keberangkatan DESC");
+    $stmt->bind_param("ii", $bulan, $tahun);
+}
+$stmt->execute();
+$laporan_rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
+$total_retribusi = array_sum(array_map(fn($r) => (float)$r['retribusi'], $laporan_rows));
+$total_penumpang = array_sum(array_map(fn($r) => (int)$r['jumlah_penumpang_keluar'], $laporan_rows));
+
+// Opsi terminal untuk filter
+$lokasi_terminal = [];
+if ($r = $koneksi->query("SELECT DISTINCT asal_terminal FROM kendaraan_keluar WHERE asal_terminal <> '' ORDER BY asal_terminal")) {
+    while ($row = $r->fetch_assoc()) $lokasi_terminal[] = $row['asal_terminal'];
+}
+
+include_once '../../views/layouts/admin_header.php';
+?>
+<div class="container-fluid">
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success alert-dismissible fade show"><?php echo e($_SESSION['flash_success']); unset($_SESSION['flash_success']); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+    <?php if (!empty($_SESSION['flash_error'])): ?>
+        <div class="alert alert-danger alert-dismissible fade show"><?php echo e($_SESSION['flash_error']); unset($_SESSION['flash_error']); ?><button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <?php endif; ?>
+    <?php
+    $alert = null;
+    if (($_GET['delete'] ?? '') === 'success') $alert = ['success', 'Petugas berhasil dihapus.'];
+    elseif (($_GET['delete'] ?? '') === 'error') $alert = ['danger', 'Gagal menghapus petugas.'];
+    elseif (($_GET['edit'] ?? '') === 'success') $alert = ['success', 'Data petugas berhasil diperbarui.'];
+    if ($alert):
+    ?>
+        <div class="alert alert-<?php echo $alert[0]; ?> alert-dismissible fade show">
+            <?php echo $alert[1]; ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    <?php endif; ?>
+
+    <!-- Manajemen Petugas -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="mb-1"><i class="bi bi-person-badge me-2"></i>Data Petugas Terminal</h5>
+                <span class="badge bg-primary"><?php echo count($petugas); ?> Petugas</span>
             </div>
-            <div class="col-md-3 mb-3">
-                <label for="tahun" class="form-label">Pilih Tahun:</label>
-                <select name="tahun" id="tahun" class="form-select">
-                    <?php
-                    // Mendapatkan tahun saat ini
-                    $tahun_sekarang = date('Y');
-                    // Menampilkan pilihan tahun dari tahun saat ini sampai 10 tahun ke belakang
-                    for ($i = $tahun_sekarang; $i >= $tahun_sekarang - 10; $i--) {
-                        echo "<option value='$i'>$i</option>";
-                    }
-                    ?>
-                </select>
-            </div>
-            <div class="col-md-3 mb-3">
-                <label for="asal_terminal" class="form-label">Pilih Terminal:</label>
-                <select name="asal_terminal" id="asal_terminal" class="form-select">
-                    <option value="">Semua Terminal</option>
-                    <?php
-                    // Ambil data terminal dari database
-                    include_once 'koneksi.php';
-                    $sql = "SELECT DISTINCT asal_terminal FROM kendaraan_keluar";
-                    $result = $koneksi->query($sql);
-                    if ($result->num_rows > 0) {
-                        while ($row = $result->fetch_assoc()) {
-                            echo "<option value='" . $row['asal_terminal'] . "'>" . $row['asal_terminal'] . "</option>";
-                        }
-                    }
-                    ?>
-                </select>
-            </div>
-            <div class="col-md-3 mb-3">
-                <label for="">&nbsp;</label>
-                <button type="submit" class="btn btn-primary form-control">Tampilkan</button>
+            <div class="d-flex gap-2">
+                <input type="search" class="form-control form-control-sm" style="max-width:200px" placeholder="Cari petugas..." id="cariPetugas">
+                <a href="tambah_petugas.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Petugas</a>
             </div>
         </div>
-    </form>
-    <div class="table-responsive">
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>Nomor Kendaraan</th>
-                    <th>Trayek</th>
-                    <th>Waktu Kedatangan</th>
-                    <th>Jumlah Penumpang Masuk</th>
-                    <th>Asal Terminal</th>
-                    <th>Waktu Keberangkatan</th>
-                    <th>Jumlah Penumpang Keluar</th>
-                    <th>Tujuan Terminal</th>
-                    <th>Retribusi</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php
-                // Mengambil parameter bulan, tahun, dan asal terminal dari URL
-                $bulan = isset($_GET['bulan']) && ctype_digit($_GET['bulan']) ? (int)$_GET['bulan'] : (int)date('m');
-                $tahun = isset($_GET['tahun']) && ctype_digit($_GET['tahun']) ? (int)$_GET['tahun'] : (int)date('Y');
-                $asal_terminal = isset($_GET['asal_terminal']) ? trim($_GET['asal_terminal']) : '';
-                // Membuat query berdasarkan parameter yang dipilih
-                if ($asal_terminal !== '') {
-                    $sql = "SELECT * FROM kendaraan_keluar WHERE MONTH(waktu_keberangkatan) = ? AND YEAR(waktu_keberangkatan) = ? AND asal_terminal = ? ORDER BY waktu_keberangkatan";
-                    $stmt = $koneksi->prepare($sql);
-                    $stmt->bind_param("iis", $bulan, $tahun, $asal_terminal);
-                } else {
-                    $sql = "SELECT * FROM kendaraan_keluar WHERE MONTH(waktu_keberangkatan) = ? AND YEAR(waktu_keberangkatan) = ? ORDER BY waktu_keberangkatan";
-                    $stmt = $koneksi->prepare($sql);
-                    $stmt->bind_param("ii", $bulan, $tahun);
-                }
-                $stmt->execute();
-                $result = $stmt->get_result();
-                if ($result->num_rows > 0) {
-                    while ($row = $result->fetch_assoc()) {
-                        echo "<tr>";
-                        echo "<td>" . $row['nomor_kendaraan'] . "</td>";
-                        echo "<td>" . $row['trayek'] . "</td>";
-                        echo "<td>" . $row['waktu_kedatangan'] . "</td>";
-                        echo "<td>" . $row['jumlah_penumpang_masuk'] . "</td>";
-                        echo "<td>" . $row['asal_terminal'] . "</td>";
-                        echo "<td>" . $row['waktu_keberangkatan'] . "</td>";
-                        echo "<td>" . $row['jumlah_penumpang_keluar'] . "</td>";
-                        echo "<td>" . $row['tujuan_terminal'] . "</td>";
-                        echo "<td>Rp " . number_format($row['retribusi'], 0, ',', '.') . "</td>";
-                        echo "</tr>";
-                    }
-                } else {
-                    echo "<tr><td colspan='9'>Tidak ada data kendaraan keluar untuk bulan ini.</td></tr>";
-                }
-                ?>
-            </tbody>
-        </table>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="tabelPetugas">
+                    <thead class="table-light">
+                        <tr><th style="width:5%">No</th><th>Petugas</th><th>NIP</th><th>Jabatan</th><th>Terminal</th><th>Telepon</th><th style="width:14%" class="text-end">Aksi</th></tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($petugas as $i => $p): ?>
+                        <?php
+                        $foto_name = trim((string)$p['foto']);
+                        $foto_url  = $foto_name !== '' ? 'assets/img/petugas/' . basename($foto_name) : '';
+                        $inisial   = mb_strtoupper(mb_substr(trim($p['nama']), 0, 1));
+                        ?>
+                        <tr data-teks="<?php echo e(mb_strtolower($p['nama'] . ' ' . $p['nip'] . ' ' . $p['jabatan'] . ' ' . $p['jadwal_kerja'])); ?>">
+                            <td><?php echo $i + 1; ?></td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <?php if ($foto_url !== ''): ?>
+                                        <img src="<?php echo e($foto_url); ?>" alt="" class="rounded-circle border" width="40" height="40" style="object-fit:cover" onerror="this.style.display='none'">
+                                    <?php endif; ?>
+                                    <span class="fw-semibold"><?php echo e($p['nama']); ?></span>
+                                </div>
+                            </td>
+                            <td><span class="text-muted"><?php echo e($p['nip']); ?></span></td>
+                            <td><span class="badge bg-info text-dark"><?php echo e($p['jabatan']); ?></span></td>
+                            <td><?php echo e($p['jadwal_kerja']); ?></td>
+                            <td><?php echo e($p['telepon']); ?></td>
+                            <td class="text-end text-nowrap">
+                                <a href="edit_petugas.php?id=<?php echo (int)$p['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a href="hapus_petugas.php?id=<?php echo (int)$p['id']; ?>&csrf_token=<?php echo e(csrf_token()); ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus petugas ini?')"><i class="bi bi-trash"></i></a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php if (empty($petugas)): ?>
+                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data petugas.</td></tr>
+                    <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-    <?php
-    // Menghitung total retribusi
-    $total_retribusi = 0;
-    $result = $koneksi->query($sql);
-    if ($result->num_rows > 0) {
-        while ($row = $result->fetch_assoc()) {
-            $total_retribusi += $row['retribusi'];
-        }
-    }
-    ?>
-    <h3 class="mt-5">Total Retribusi: Rp <?php echo number_format($total_retribusi, 0, ',', '.'); ?></h3>
-    <form action="cetak_laporan.php" method="get" target="_blank" class="mt-3">
-        <input type="hidden" name="bulan" value="<?php echo $bulan; ?>">
-        <input type="hidden" name="tahun" value="<?php echo $tahun; ?>">
-        <input type="hidden" name="asal_terminal" value="<?php echo $asal_terminal; ?>">
-        <select name="petugas" id="petugas" class="form-select mb-3">
-            <?php
-            include_once 'koneksi.php';
-            $sql_petugas = "SELECT * FROM petugas";
-            $result_petugas = $koneksi->query($sql_petugas);
-            if ($result_petugas->num_rows > 0) {
-                while ($row = $result_petugas->fetch_assoc()) {
-                    echo "<option value='" . $row['nip'] . "'>" . $row['nama'] . "</option>";
-                }
-            } else {
-                echo "<option value=''>Tidak ada data petugas</option>";
-            }
-            ?>
-        </select>
-        <button type="submit" class="btn btn-primary">Cetak Laporan</button>
-    </form>
+
+    <!-- Laporan Retribusi -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Rekapitulasi Laporan Retribusi &amp; Arus Terminal</h5>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end mb-3">
+                <div class="col-6 col-md-2">
+                    <label class="form-label small mb-1">Bulan</label>
+                    <select name="bulan" class="form-select form-select-sm">
+                        <?php
+                        $nama_bulan = [1=>'Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+                        for ($m = 1; $m <= 12; $m++) {
+                            echo '<option value="' . $m . '"' . ($bulan === $m ? ' selected' : '') . '>' . $nama_bulan[$m] . '</option>';
+                        }
+                        ?>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small mb-1">Tahun</label>
+                    <select name="tahun" class="form-select form-select-sm">
+                        <?php for ($y = (int)date('Y'); $y >= (int)date('Y') - 10; $y--): ?>
+                            <option value="<?php echo $y; ?>" <?php echo $tahun === $y ? 'selected' : ''; ?>><?php echo $y; ?></option>
+                        <?php endfor; ?>
+                    </select>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label small mb-1">Terminal</label>
+                    <select name="asal_terminal" class="form-select form-select-sm">
+                        <option value="">Semua Terminal</option>
+                        <?php foreach ($lokasi_terminal as $lok): ?>
+                            <option value="<?php echo e($lok); ?>" <?php echo $asal_terminal === $lok ? 'selected' : ''; ?>><?php echo e($lok); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-12 col-md-3">
+                    <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-funnel me-1"></i>Tampilkan</button>
+                    <a href="laporan.php" class="btn btn-sm btn-outline-secondary">Reset</a>
+                </div>
+                <div class="col-12 col-md-2 text-md-end">
+                    <a href="cetak_laporan.php?bulan=<?php echo $bulan; ?>&tahun=<?php echo $tahun; ?>&asal_terminal=<?php echo urlencode($asal_terminal); ?>" target="_blank" class="btn btn-sm btn-success"><i class="bi bi-printer me-1"></i>Cetak Laporan</a>
+                </div>
+            </form>
+
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-lg-3">
+                    <div class="border rounded p-3 text-center">
+                        <div class="fs-4 fw-bold text-primary"><?php echo count($laporan_rows); ?></div>
+                        <div class="text-muted small">Total Keberangkatan</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="border rounded p-3 text-center">
+                        <div class="fs-4 fw-bold text-success"><?php echo number_format($total_penumpang, 0, ',', '.'); ?></div>
+                        <div class="text-muted small">Total Penumpang</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="border rounded p-3 text-center">
+                        <div class="fs-4 fw-bold text-warning">Rp <?php echo number_format($total_retribusi, 0, ',', '.'); ?></div>
+                        <div class="text-muted small">Total Retribusi</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="border rounded p-3 text-center">
+                        <div class="fs-4 fw-bold text-info"><?php echo $nama_bulan[$bulan] . ' ' . $tahun; ?></div>
+                        <div class="text-muted small">Periode</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>No</th><th>Nomor Kendaraan</th><th>Jenis Angkutan</th><th>Trayek</th><th>Waktu Berangkat</th>
+                            <th>Penumpang</th><th>Tujuan</th><th>Asal Terminal</th><th>Retribusi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($laporan_rows as $i => $row): ?>
+                        <tr>
+                            <td><?php echo $i + 1; ?></td>
+                            <td class="fw-semibold"><?php echo e($row['nomor_kendaraan']); ?></td>
+                            <td><?php echo !empty($row['jenis_angkutan']) ? '<span class="badge bg-info text-dark">' . e($row['jenis_angkutan']) . '</span>' : '<span class="text-muted">-</span>'; ?></td>
+                            <td><?php echo e($row['trayek']); ?></td>
+                            <td><?php echo e($row['waktu_keberangkatan']); ?></td>
+                            <td><?php echo (int)$row['jumlah_penumpang_keluar']; ?></td>
+                            <td><?php echo e($row['tujuan_terminal']); ?></td>
+                            <td><?php echo e($row['asal_terminal']); ?></td>
+                            <td>Rp <?php echo number_format((float)$row['retribusi'], 0, ',', '.'); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php if (empty($laporan_rows)): ?>
+                        <tr><td colspan="9" class="text-center text-muted py-4">Tidak ada data untuk periode ini.</td></tr>
+                    <?php endif; ?>
+                    </tbody>
+                    <?php if (!empty($laporan_rows)): ?>
+                    <tfoot class="table-light fw-semibold">
+                        <tr>
+                            <td colspan="5" class="text-end">Total</td>
+                            <td><?php echo $total_penumpang; ?></td>
+                            <td colspan="2"></td>
+                            <td>Rp <?php echo number_format($total_retribusi, 0, ',', '.'); ?></td>
+                        </tr>
+                    </tfoot>
+                    <?php endif; ?>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var input = document.getElementById('cariPetugas');
+    if (input) {
+        input.addEventListener('input', function () {
+            var q = input.value.toLowerCase();
+            document.querySelectorAll('#tabelPetugas tbody tr[data-teks]').forEach(function (tr) {
+                tr.style.display = tr.dataset.teks.indexOf(q) === -1 ? 'none' : '';
+            });
+        });
+    }
+});
+</script>
 <?php include_once '../../views/layouts/admin_footer.php'; ?>

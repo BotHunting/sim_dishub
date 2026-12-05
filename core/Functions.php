@@ -43,6 +43,17 @@ if (!function_exists('flash_render')) {
     }
 }
 
+if (!function_exists('sim_clean_vehicle_code')) {
+    /**
+     * Normalisasi kode identitas kendaraan (plat/nomor uji/rangka/mesin):
+     * HURUF KAPITAL dan TANPA SPASI. Contoh: "l 1401 zf" -> "L1401ZF".
+     */
+    function sim_clean_vehicle_code(?string $val): string
+    {
+        return preg_replace('/\s+/', '', mb_strtoupper(trim((string) $val), 'UTF-8'));
+    }
+}
+
 if (!function_exists('format_rupiah')) {
     function format_rupiah($n): string
     {

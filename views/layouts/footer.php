@@ -87,6 +87,7 @@ if (!defined('BASE_URL')) {
 <script src="<?php echo BASE_URL; ?>/assets/vendor/swiper/swiper-bundle.min.js"></script>
 
 <!-- Main JS File -->
+<script src="<?php echo BASE_URL; ?>/assets/js/vehicle-format.js"></script>
 <script src="<?php echo BASE_URL; ?>/assets/js/main.js"></script>
 
 </body>

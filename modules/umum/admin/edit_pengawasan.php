@@ -2,115 +2,109 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../core/Csrf.php';
+require_once '../../../assets/config.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
-require_once '../../../assets/config.php'; // Update to use config.php
-$id = $nomor_surat = $jenis_pengawasan = $tanggal = $deskripsi = $status = $file_google_drive = '';
+
+$id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
+$stmt = $koneksi->prepare("SELECT * FROM pengawasan WHERE id = ? LIMIT 1");
+$stmt->bind_param('i', $id);
+$stmt->execute();
+$d = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if (!$d) {
+    header('Location: pengawasan.php');
+    exit;
+}
+
 $error = '';
-if (isset($_GET['id']) && !empty($_GET['id'])) {
-    $id = $_GET['id'];
-    // Menggunakan prepared statement untuk menghindari SQL Injection
-    $query = "SELECT * FROM pengawasan WHERE id = ?";
-    $stmt = $koneksi->prepare($query);
-    $stmt->bind_param('i', $id);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    if ($result->num_rows == 1) {
-        $row = $result->fetch_assoc();
-        $nomor_surat = $row['nomor_surat'];
-        $jenis_pengawasan = $row['jenis_pengawasan'];
-        $tanggal = $row['tanggal'];
-        $deskripsi = $row['deskripsi'];
-        $status = $row['status'];
-        $file_google_drive = $row['file_google_drive'];  // Mengambil link Google Drive
-    } else {
-        header("Location: pengawasan.php");
-        exit();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nomor_surat       = trim((string)($_POST['nomor_surat'] ?? ''));
+    $jenis_pengawasan  = trim((string)($_POST['jenis_pengawasan'] ?? ''));
+    $tanggal           = trim((string)($_POST['tanggal'] ?? ''));
+    $deskripsi         = trim((string)($_POST['deskripsi'] ?? ''));
+    $status            = trim((string)($_POST['status'] ?? 'Pending'));
+    $file_drive        = trim((string)($_POST['file_google_drive'] ?? ''));
+    if ($file_drive === '') {
+        $file_drive = $d['file_google_drive']; // pertahankan link lama bila kosong
     }
-} else {
-    header("Location: pengawasan.php");
-    exit();
-}
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Menggunakan prepared statement untuk menghindari SQL Injection
-    $nomor_surat = $_POST['nomor_surat'];
-    $jenis_pengawasan = $_POST['jenis_pengawasan'];
-    $tanggal = $_POST['tanggal'];
-    $deskripsi = $_POST['deskripsi'];
-    $status = $_POST['status'];
-
-    // Jika link Google Drive baru diinputkan, update link
-    if (!empty($_POST['file_google_drive'])) {
-        $file_google_drive = $_POST['file_google_drive'];
+    if (!in_array($status, ['Pending', 'Approved', 'Rejected'], true)) {
+        $status = 'Pending';
     }
-
-    // Validasi jika kolom wajib kosong
-    if (empty($nomor_surat) || empty($jenis_pengawasan) || empty($tanggal) || empty($deskripsi) || empty($status)) {
-        $error = "Semua kolom harus diisi";
+    if ($nomor_surat === '' || $jenis_pengawasan === '' || $tanggal === '' || $deskripsi === '') {
+        $error = 'Semua kolom wajib harus diisi.';
     } else {
-        // Menggunakan prepared statement untuk menghindari SQL Injection
-        $query = "UPDATE pengawasan SET nomor_surat = ?, jenis_pengawasan = ?, tanggal = ?, deskripsi = ?, status = ?, file_google_drive = ? WHERE id = ?";
-        $stmt = $koneksi->prepare($query);
-        $stmt->bind_param('ssssssi', $nomor_surat, $jenis_pengawasan, $tanggal, $deskripsi, $status, $file_google_drive, $id);
+        $stmt = $koneksi->prepare("UPDATE pengawasan SET nomor_surat=?, jenis_pengawasan=?, tanggal=?, deskripsi=?, status=?, file_google_drive=? WHERE id=?");
+        $stmt->bind_param('ssssssi', $nomor_surat, $jenis_pengawasan, $tanggal, $deskripsi, $status, $file_drive, $id);
         if ($stmt->execute()) {
-            header("Location: pengawasan.php");
+            $_SESSION['flash_success'] = 'Data pengawasan berhasil diperbarui.';
+            header('Location: pengawasan.php');
             exit;
-        } else {
-            $error = "Error: " . $query . "<br>" . $koneksi->error;
         }
+        $error = 'Gagal memperbarui data.';
+        $stmt->close();
     }
 }
+
+$page_title  = 'Edit Surat Perintah';
+$active_menu = 'tu-spt';
+include_once 'header.php';
 ?>
-<?php include("header.php"); ?>
-<div class="container mt-5">
-    <h2>Edit Surat Perintah</h2>
-    <form method="POST" action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]) . "?id=" . $id; ?>"><?php echo csrf_field(); ?>
-        <div class="form-group">
-            <label for="nomor_surat" class="form-label">Nomor Surat</label>
-            <input type="text" class="form-control" id="nomor_surat" name="nomor_surat" value="<?php echo e($nomor_surat); ?>">
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Surat Perintah Tugas</h5>
+                    <a href="pengawasan.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                </div>
+                <div class="card-body">
+                    <?php if ($error !== ''): ?><div class="alert alert-danger"><?php echo e($error); ?></div><?php endif; ?>
+                    <form method="post" action="edit_pengawasan.php?id=<?php echo (int)$id; ?>"><?php echo csrf_field(); ?>
+                        <input type="hidden" name="id" value="<?php echo (int)$id; ?>">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label for="nomor_surat" class="form-label fw-semibold">Nomor Surat <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nomor_surat" name="nomor_surat" value="<?php echo e($d['nomor_surat']); ?>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="tanggal" class="form-label fw-semibold">Tanggal <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" id="tanggal" name="tanggal" value="<?php echo e($d['tanggal']); ?>" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="jenis_pengawasan" class="form-label fw-semibold">Jenis SPT <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="jenis_pengawasan" name="jenis_pengawasan" value="<?php echo e($d['jenis_pengawasan']); ?>" required>
+                            </div>
+                            <div class="col-12">
+                                <label for="deskripsi" class="form-label fw-semibold">Deskripsi <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="deskripsi" name="deskripsi" rows="4" required><?php echo e($d['deskripsi']); ?></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="status" class="form-label fw-semibold">Status <span class="text-danger">*</span></label>
+                                <select class="form-select" id="status" name="status" required>
+                                    <?php foreach (['Pending', 'Approved', 'Rejected'] as $s): ?>
+                                        <option value="<?php echo $s; ?>" <?php echo $d['status'] === $s ? 'selected' : ''; ?>><?php echo $s; ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">File / Link Sebelumnya</label>
+                                <?php if (!empty($d['file_google_drive'])): ?>
+                                    <div><a href="<?php echo e($d['file_google_drive']); ?>" class="btn btn-sm btn-outline-info" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>Lihat File</a></div>
+                                <?php else: ?>
+                                    <span class="text-muted small">Tidak ada file sebelumnya.</span>
+                                <?php endif; ?>
+                                <div class="form-text mt-2">Link Google Drive baru (opsional — kosongkan bila tidak ingin mengubah).</div>
+                                <input type="url" class="form-control" name="file_google_drive" value="<?php echo e($d['file_google_drive']); ?>" placeholder="https://drive.google.com/...">
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
+                            <a href="pengawasan.php" class="btn btn-outline-secondary">Batal</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
-        <div class="form-group">
-            <label>Jenis SPT:</label>
-            <input type="text" name="jenis_pengawasan" class="form-control" value="<?php echo e($jenis_pengawasan); ?>">
-        </div>
-        <div class="form-group">
-            <label>Tanggal:</label>
-            <input type="date" name="tanggal" class="form-control" value="<?php echo e($tanggal); ?>">
-        </div>
-        <div class="form-group">
-            <label>Deskripsi:</label>
-            <textarea name="deskripsi" class="form-control"><?php echo e($deskripsi); ?></textarea>
-        </div>
-        <div class="form-group">
-            <label>Status:</label>
-            <select name="status" class="form-control">
-                <option value="Pending" <?php if ($status == 'Pending') echo 'selected'; ?>>Pending</option>
-                <option value="Approved" <?php if ($status == 'Approved') echo 'selected'; ?>>Approved</option>
-                <option value="Rejected" <?php if ($status == 'Rejected') echo 'selected'; ?>>Rejected</option>
-            </select>
-        </div>
-        <div class="mb-3">
-            <label>Link Google Drive Sebelumnya:</label>
-            <?php if (!empty($file_google_drive)) : ?>
-                <a href="<?php echo e($file_google_drive); ?>" class="btn btn-info" target="_blank">Lihat File</a>
-            <?php else : ?>
-                <span class="text-muted">Tidak ada link file sebelumnya</span>
-            <?php endif; ?>
-        </div>
-        <div class="mb-3">
-            <label>Masukkan Link Google Drive Baru (jika ingin diperbarui):</label>
-            <input type="text" class="form-control" name="file_google_drive" value="<?php echo e($file_google_drive); ?>" placeholder="Masukkan link Google Drive">
-        </div>
-        <button type="submit" class="btn btn-primary">Update</button>
-        <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
-        <?php if (!empty($error)) : ?>
-            <div class="alert alert-danger mt-3"><?php echo $error; ?></div>
-        <?php endif; ?>
-    </form>
+    </div>
 </div>
-<div style="height: 100px;"></div>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <?php include_once 'footer.php'; ?>

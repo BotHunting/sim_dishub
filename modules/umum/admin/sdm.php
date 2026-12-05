@@ -2,114 +2,100 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../assets/config.php';
+include_once '_tu.php';
 
-// Inisialisasi variabel untuk menyimpan data pegawai berdasarkan jabatan, seksi, atau bidang
+// Statistik pegawai per jabatan/seksi/bidang
+$allowed_sort = ['nama_jabatan', 'seksi', 'bidang'];
+$sort_by = $_GET['sort'] ?? 'nama_jabatan';
+if (!in_array($sort_by, $allowed_sort, true)) { $sort_by = 'nama_jabatan'; }
+
 $data = [];
-
-// Periksa apakah parameter sort telah diterima melalui URL
-// Whitelist kolom yang boleh dipakai untuk sorting
-$allowedSort = ['nama_jabatan', 'seksi', 'bidang'];
-if (isset($_GET['sort']) && in_array($_GET['sort'], $allowedSort, true)) {
-    $sortBy = $_GET['sort'];
-
-    // Query untuk mengambil data jumlah pegawai berdasarkan jabatan, seksi, atau bidang
-    $query = "SELECT $sortBy, SUM(jumlah_pegawai) as total FROM jabatan GROUP BY $sortBy";
-    $result = $koneksi->query($query);
-
-    // Periksa apakah query berhasil dijalankan
-    if ($result && $result->num_rows > 0) {
-        while ($row = $result->fetch_assoc()) {
-            $data[$row[$sortBy]] = $row['total'];
-        }
+$stmt = $koneksi->prepare("SELECT `$sort_by` AS kunci, SUM(jumlah_pegawai) AS total FROM jabatan GROUP BY `$sort_by` ORDER BY total DESC");
+if ($stmt) {
+    $stmt->execute();
+    $res = $stmt->get_result();
+    if ($res) {
+        while ($r = $res->fetch_assoc()) { $data[$r['kunci']] = (int)$r['total']; }
     }
+    $stmt->close();
 }
+$total_pegawai = array_sum($data);
+
+$sort_label = ['nama_jabatan' => 'Jabatan', 'seksi' => 'Seksi', 'bidang' => 'Bidang'][$sort_by];
+
+$page_title  = 'Laporan SDM';
+$active_menu = 'tu-laporan';
+include_once 'header.php';
 ?>
-<?php include_once 'header.php'; ?>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-    .chart-container { position: relative; height: 350px; margin-bottom: 30px; }
-    .table th, .table td { vertical-align: middle; }
-</style>
-<div class="container-fluid py-4">
-        <div class="row justify-content-center">
-            <div class="col-lg-10">
-                <div class="card mb-4">
-                    <div class="card-body">
-                        <h2 class="card-title mb-4 text-center">Data SDM</h2>
-                        <div class="btn-group d-flex justify-content-center mb-4" role="group">
-                            <a href="sdm.php?sort=nama_jabatan" class="btn btn-primary">Jabatan</a>
-                            <a href="sdm.php?sort=seksi" class="btn btn-primary">Seksi</a>
-                            <a href="sdm.php?sort=bidang" class="btn btn-primary">Bidang</a>
-                        </div>
-                        <div class="chart-container">
-                            <canvas id="pegawaiChart"></canvas>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-bordered table-hover mt-3 bg-white">
-                                <thead class="thead-light">
-                                    <tr>
-                                        <th style="width:5%;">No.</th>
-                                        <th><?php echo isset($sortBy) ? ucfirst($sortBy) : ''; ?></th>
-                                        <th>Jumlah Pegawai</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php
-                                    if (!empty($data)) {
-                                        $i = 1;
-                                        foreach ($data as $key => $value) :
-                                    ?>
-                                            <tr>
-                                                <td><?php echo $i++; ?></td>
-                                                <td><?php echo e($key); ?></td>
-                                                <td><?php echo $value; ?></td>
-                                            </tr>
-                                    <?php endforeach;
-                                    } else {
-                                        echo '<tr><td colspan="3" class="text-center">Tidak ada data</td></tr>';
-                                    }
-                                    ?>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="d-flex justify-content-end mt-3">
-                            <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
-                        </div>
-                    </div>
+<div class="container-fluid">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="mb-1"><i class="bi bi-people me-2"></i>Laporan SDM</h5>
+                <span class="badge bg-primary"><?php echo $total_pegawai; ?> Pegawai</span>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+                <div class="btn-group btn-group-sm">
+                    <?php foreach ($allowed_sort as $s): ?>
+                        <a href="sdm.php?sort=<?php echo $s; ?>" class="btn btn-<?php echo $sort_by === $s ? 'primary' : 'outline-primary'; ?>"><?php echo ucfirst(str_replace('_', ' ', $s)); ?></a>
+                    <?php endforeach; ?>
                 </div>
+                <a href="laporan.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
             </div>
         </div>
+        <div class="card-body">
+            <?php if ($data): ?>
+                <div style="position:relative;height:320px" class="mb-4">
+                    <canvas id="pegawaiChart"></canvas>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:5%">No</th>
+                                <th><?php echo e($sort_label); ?></th>
+                                <th>Jumlah Pegawai</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php $i = 1; foreach ($data as $k => $v): ?>
+                                <tr>
+                                    <td><?php echo $i++; ?></td>
+                                    <td class="fw-semibold"><?php echo e($k); ?></td>
+                                    <td><span class="badge bg-primary rounded-pill"><?php echo $v; ?></span></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <p class="text-center text-muted py-4 mb-0">Tidak ada data.</p>
+            <?php endif; ?>
+        </div>
     </div>
-    <script>
-        var ctx = document.getElementById('pegawaiChart').getContext('2d');
-        var myChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: <?php echo isset($data) ? json_encode(array_keys($data)) : '[]'; ?>,
-                datasets: [{
-                    label: 'Jumlah Pegawai',
-                    data: <?php echo isset($data) ? json_encode(array_values($data)) : '[]'; ?>,
-                    backgroundColor: 'rgba(54, 162, 235, 0.5)',
-                    borderColor: 'rgba(54, 162, 235, 1)',
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: false
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: {
-                            stepSize: 1
-                        }
-                    }
-                }
-            }
-        });
-    </script>
+</div>
+<?php if ($data): ?>
+<script>
+new Chart(document.getElementById('pegawaiChart'), {
+    type: 'bar',
+    data: {
+        labels: <?php echo json_encode(array_keys($data)); ?>,
+        datasets: [{
+            label: 'Jumlah Pegawai',
+            data: <?php echo json_encode(array_values($data)); ?>,
+            backgroundColor: 'rgba(13,110,253,.55)',
+            borderColor: 'rgba(13,110,253,1)',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+});
+</script>
+<?php endif; ?>
 <?php include_once 'footer.php'; ?>

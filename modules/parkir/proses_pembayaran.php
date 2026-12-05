@@ -12,9 +12,9 @@ $id_kendaraan = $waktu_masuk = $waktu_keluar = $biaya = $status = $bulan_laporan
 // Memeriksa apakah data dikirim melalui metode POST
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Mendapatkan data dari form
-    $id_kendaraan = $_POST["kendaraan"];
-    $biaya = $_POST["biaya"];
-    $petugas_id = $_POST["petugas"];
+    $id_kendaraan = (int) $_POST["kendaraan"];
+    $biaya = (int) $_POST["biaya"];
+    $petugas_id = (int) $_POST["petugas"];
 
     // Mendapatkan nomor kendaraan, jenis kendaraan, dan waktu masuk dari tabel kendaraan
     $sql_kendaraan = "SELECT nomor_kendaraan, jenis_kendaraan, waktu_masuk, lokasi_parkir FROM kendaraan WHERE id = ?";
@@ -40,8 +40,55 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     date_default_timezone_set('Asia/Jayapura'); // Set zona waktu WIT (Asia/Jayapura)
     $waktu_keluar = date('Y-m-d H:i:s');
 
+    // Hitung ulang biaya di server berdasarkan tarif_parkir (jangan percaya nilai POST)
+    $koneksi->query("CREATE TABLE IF NOT EXISTS tarif_parkir (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        jenis_kendaraan VARCHAR(50) NOT NULL UNIQUE,
+        tarif_jam_pertama INT NOT NULL DEFAULT 0,
+        tarif_per_jam INT NOT NULL DEFAULT 0,
+        batas_maksimal_24jam INT NOT NULL DEFAULT 0,
+        tarif_lebih_24jam INT NOT NULL DEFAULT 0,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $tarif_default = ['Motor' => [2000,2000,10000,10000], 'Mobil' => [3000,3000,20000,20000], 'Truk/Bus' => [5000,5000,40000,40000]];
+    $tarif_row = null;
+    if ($stmt_t = $koneksi->prepare("SELECT tarif_jam_pertama, tarif_per_jam, batas_maksimal_24jam, tarif_lebih_24jam FROM tarif_parkir WHERE jenis_kendaraan = ?")) {
+        $stmt_t->bind_param("s", $jenis_kendaraan);
+        $stmt_t->execute();
+        $tarif_row = $stmt_t->get_result()->fetch_assoc();
+        $stmt_t->close();
+    }
+    if (!$tarif_row && isset($tarif_default[$jenis_kendaraan])) {
+        [$tarif_row['tarif_jam_pertama'], $tarif_row['tarif_per_jam'], $tarif_row['batas_maksimal_24jam'], $tarif_row['tarif_lebih_24jam']] = $tarif_default[$jenis_kendaraan];
+    }
+    $durasi_menit = max(1, (int)ceil((strtotime($waktu_keluar) - strtotime($waktu_masuk)) / 60));
+    $durasi_jam   = $durasi_menit / 60;
+    if ($tarif_row) {
+        $jp  = (int)$tarif_row['tarif_jam_pertama'];
+        $pj  = (int)$tarif_row['tarif_per_jam'];
+        $bm  = (int)$tarif_row['batas_maksimal_24jam'];
+        $t24 = (int)$tarif_row['tarif_lebih_24jam'];
+        $jam_bulat = max(1, (int)ceil($durasi_jam));
+        if ($jam_bulat <= 24) {
+            $biaya = $jp + ($jam_bulat - 1) * $pj;
+            if ($bm > 0 && $biaya > $bm) $biaya = $bm;
+        } else {
+            $hari   = intdiv($jam_bulat, 24);
+            $sisa   = $jam_bulat % 24;
+            $perHari = $t24 > 0 ? $t24 : ($bm > 0 ? $bm : 0);
+            $biaya = $hari * $perHari;
+            if ($sisa > 0) {
+                $biayaSisa = $jp + ($sisa - 1) * $pj;
+                if ($bm > 0 && $biayaSisa > $bm) $biayaSisa = $bm;
+                $biaya += $biayaSisa;
+            }
+        }
+    } else {
+        $biaya = 0;
+    }
+
     // Mendapatkan nama petugas berdasarkan id
-    $sql_petugas = "SELECT nama FROM petugas WHERE id = ?";
+    $sql_petugas = "SELECT nama FROM petugas_parkir WHERE id = ?";
     if ($stmt_petugas = $koneksi->prepare($sql_petugas)) {
         // Bind parameter ke query
         $stmt_petugas->bind_param("i", $petugas_id);
@@ -72,14 +119,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $stmt_laporan_parkir->close();
     }
 
-    // Query untuk menghapus data kendaraan dari tabel kendaraan
-    $sql_hapus_kendaraan = "DELETE FROM kendaraan WHERE id = ?";
-    if ($stmt_hapus_kendaraan = $koneksi->prepare($sql_hapus_kendaraan)) {
-        $stmt_hapus_kendaraan->bind_param("i", $id_kendaraan);
-        $stmt_hapus_kendaraan->execute();
-        $stmt_hapus_kendaraan->close();
+    // Update status kendaraan menjadi Keluar (kolom waktu_keluar tidak ada di tabel kendaraan;
+    // waktu keluar tersimpan di laporan_parkir.waktu_keluar)
+    $sql_update = "UPDATE kendaraan SET status = 'Keluar' WHERE id = ? AND status = 'Masuk'";
+    if ($stmt_update = $koneksi->prepare($sql_update)) {
+        $stmt_update->bind_param("i", $id_kendaraan);
+        $stmt_update->execute();
+        $stmt_update->close();
     }
 
+    $_SESSION['flash_success'] = "Pembayaran retribusi " . $nomor_kendaraan . " berhasil dicatat.";
     header("Location: pembayaran.php");
     exit();
 }

@@ -2,109 +2,136 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../core/Csrf.php';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
-// Pastikan sesi dimulai
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
-
-// Include koneksi ke database
 require_once '../../../assets/config.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
-// Periksa apakah id barang telah diberikan melalui parameter URL
-if (isset($_GET['id'])) {
-    // Gunakan fungsi mysqli_real_escape_string untuk menghindari SQL Injection
-    $id_barang = mysqli_real_escape_string($koneksi, $_GET['id']);
+$id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
+$stmt = $koneksi->prepare("SELECT * FROM pengelolaan WHERE id = ? LIMIT 1");
+$stmt->bind_param('i', $id);
+$stmt->execute();
+$barang = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if (!$barang) {
+    header('Location: pengelolaan.php');
+    exit;
+}
 
-    // Ambil detail barang dari database berdasarkan id yang diberikan
-    $query = "SELECT * FROM pengelolaan WHERE id = '$id_barang'";
-    $result = $koneksi->query($query);
+// Proses update (digabung dari proses_edit_barang.php)
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nomor_inventaris = trim((string)($_POST['nomor_inventaris'] ?? ''));
+    $nama_barang      = trim((string)($_POST['nama_barang'] ?? ''));
+    $jumlah           = (int)($_POST['jumlah'] ?? 0);
+    $kondisi          = trim((string)($_POST['kondisi'] ?? 'Baik'));
+    $tahun            = (int)($_POST['tahun'] ?? 0);
 
-    // Periksa apakah query berhasil dijalankan
-    if ($result && $result->num_rows > 0) {
-        $barang = $result->fetch_assoc();
-
-        // Proses form jika tombol "Update" ditekan
-        if ($_SERVER["REQUEST_METHOD"] == "POST") {
-            // Ambil data dari form dan gunakan fungsi mysqli_real_escape_string
-            $nomor_inventaris = mysqli_real_escape_string($koneksi, $_POST['nomor_inventaris']);
-            $nama_barang = mysqli_real_escape_string($koneksi, $_POST['nama_barang']);
-            $jumlah = mysqli_real_escape_string($koneksi, $_POST['jumlah']);
-            $kondisi = mysqli_real_escape_string($koneksi, $_POST['kondisi']);
-            $tahun = mysqli_real_escape_string($koneksi, $_POST['tahun']);
-
-            // Upload foto baru jika ada
-            if ($_FILES['foto']['name']) {
+    if ($nomor_inventaris === '' || $nama_barang === '' || $jumlah < 0 || $tahun <= 0) {
+        $error = 'Semua kolom wajib harus diisi dengan benar.';
+    } else {
+        $foto_baru = null;
+        if (!empty($_FILES['foto']['name'])) {
+            $ext = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
+            if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif'], true)) {
+                $error = 'File harus berupa gambar (jpg, jpeg, png, gif).';
             } else {
-                // Jika tidak ada foto yang diunggah, hanya update informasi barang lainnya
-                $query = "UPDATE pengelolaan SET nomor_inventaris='$nomor_inventaris', nama_barang='$nama_barang', jumlah='$jumlah', kondisi='$kondisi', tahun='$tahun' WHERE id='$id_barang'";
-                if ($koneksi->query($query) === TRUE) {
-                    // Redirect ke halaman pengelolaan barang setelah berhasil
-                    header("Location: pengelolaan.php");
-                    exit();
-                } else {
-                    // Jika gagal, tampilkan pesan error
-                    echo "Error: " . $query . "<br>" . $koneksi->error;
+                $dir = '../templates/pengelolaan/';
+                if (!is_dir($dir)) { mkdir($dir, 0755, true); }
+                $nama_safe = preg_replace('/[^\w\-]/', '_', $nama_barang);
+                $foto_baru = $dir . $nama_safe . '_' . uniqid() . '.' . $ext;
+                if (!move_uploaded_file($_FILES['foto']['tmp_name'], $foto_baru)) {
+                    $error = 'Gagal mengupload foto.';
+                    $foto_baru = null;
                 }
             }
         }
-    } else {
-        // Jika id barang tidak ditemukan dalam database, tampilkan pesan error
-        echo "Barang tidak ditemukan.";
+
+        if ($error === '') {
+            if ($foto_baru !== null) {
+                // Hapus foto lama
+                if (!empty($barang['foto'])) {
+                    $lama = $dir . basename((string)$barang['foto']);
+                    if (is_file($lama)) { unlink($lama); }
+                }
+                $stmt = $koneksi->prepare("UPDATE pengelolaan SET nomor_inventaris=?, nama_barang=?, jumlah=?, kondisi=?, foto=?, tahun=? WHERE id=?");
+                $stmt->bind_param('ssissii', $nomor_inventaris, $nama_barang, $jumlah, $kondisi, $foto_baru, $tahun, $id);
+            } else {
+                $stmt = $koneksi->prepare("UPDATE pengelolaan SET nomor_inventaris=?, nama_barang=?, jumlah=?, kondisi=?, tahun=? WHERE id=?");
+                $stmt->bind_param('ssisii', $nomor_inventaris, $nama_barang, $jumlah, $kondisi, $tahun, $id);
+            }
+            if ($stmt->execute()) {
+                $_SESSION['flash_success'] = 'Barang berhasil diperbarui.';
+                header('Location: pengelolaan.php');
+                exit;
+            }
+            $error = 'Gagal memperbarui barang.';
+            $stmt->close();
+        }
     }
-} else {
-    // Jika id barang tidak disediakan dalam parameter URL, tampilkan pesan error
-    echo "ID barang tidak diberikan.";
 }
+
+$page_title  = 'Edit Barang';
+$active_menu = 'tu-inventaris';
+include_once 'header.php';
 ?>
-<?php include_once 'header.php'; ?>
-<div class="container">
-    <h1 class="mt-5">Edit Barang</h1>
-    <div class="row mt-4">
-        <div class="col-md-6">
-            <form action="proses_edit_barang.php?id=<?php echo urlencode($id_barang); ?>" method="POST" enctype="multipart/form-data"><?php echo csrf_field(); ?>
-                <div class="form-group">
-                    <label for="nomor_inventaris">Nomor Inventaris:</label>
-                    <input type="text" class="form-control" id="nomor_inventaris" name="nomor_inventaris" value="<?php echo e($barang['nomor_inventaris']); ?>" required>
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Barang Inventaris</h5>
+                    <a href="pengelolaan.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
                 </div>
-                <div class="form-group">
-                    <label for="nama_barang">Nama Barang:</label>
-                    <input type="text" class="form-control" id="nama_barang" name="nama_barang" value="<?php echo e($barang['nama_barang']); ?>" required>
+                <div class="card-body">
+                    <?php if ($error !== ''): ?><div class="alert alert-danger"><?php echo e($error); ?></div><?php endif; ?>
+                    <form method="POST" action="edit_barang.php?id=<?php echo (int)$id; ?>" enctype="multipart/form-data"><?php echo csrf_field(); ?>
+                        <input type="hidden" name="id" value="<?php echo (int)$id; ?>">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="nomor_inventaris" class="form-label fw-semibold">Nomor Inventaris <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nomor_inventaris" name="nomor_inventaris" value="<?php echo e($barang['nomor_inventaris']); ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="nama_barang" class="form-label fw-semibold">Nama Barang <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nama_barang" name="nama_barang" value="<?php echo e($barang['nama_barang']); ?>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="jumlah" class="form-label fw-semibold">Jumlah <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="jumlah" name="jumlah" min="0" value="<?php echo (int)$barang['jumlah']; ?>" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="kondisi" class="form-label fw-semibold">Kondisi <span class="text-danger">*</span></label>
+                                <select class="form-select" id="kondisi" name="kondisi" required>
+                                    <?php foreach (['Baik', 'Rusak', 'Rusak Berat'] as $k): ?>
+                                        <option value="<?php echo $k; ?>" <?php echo $barang['kondisi'] === $k ? 'selected' : ''; ?>><?php echo $k; ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="tahun" class="form-label fw-semibold">Tahun <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="tahun" name="tahun" value="<?php echo (int)$barang['tahun']; ?>" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Foto Saat Ini</label>
+                                <?php if (!empty($barang['foto'])): ?>
+                                    <div><img src="../pengelolaan/<?php echo e(basename((string)$barang['foto'])); ?>" alt="" class="img-thumbnail" style="max-height:110px;object-fit:cover"></div>
+                                <?php else: ?>
+                                    <span class="text-muted small">Tidak ada foto.</span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="foto" class="form-label fw-semibold">Foto Baru <small class="text-muted fw-normal">(opsional)</small></label>
+                                <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
+                                <div class="form-text">Kosongkan bila tidak ingin mengganti foto.</div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
+                            <a href="pengelolaan.php" class="btn btn-outline-secondary">Batal</a>
+                        </div>
+                    </form>
                 </div>
-                <div class="form-group">
-                    <label for="jumlah">Jumlah:</label>
-                    <input type="number" class="form-control" id="jumlah" name="jumlah" value="<?php echo e($barang['jumlah']); ?>" required>
-                </div>
-                <div class="form-group">
-                    <label for="kondisi">Kondisi:</label>
-                    <select class="form-control" id="kondisi" name="kondisi" required>
-                        <option value="Baik" <?php if ($barang['kondisi'] == 'Baik') echo 'selected'; ?>>Baik</option>
-                        <option value="Rusak" <?php if ($barang['kondisi'] == 'Rusak') echo 'selected'; ?>>Rusak</option>
-                        <option value="Rusak Berat" <?php if ($barang['kondisi'] == 'Rusak Berat') echo 'selected'; ?>>Rusak Berat</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="tahun">Tahun:</label>
-                    <input type="year" class="form-control" id="tahun" name="tahun" value="<?php echo e($barang['tahun']); ?>" required>
-                </div>
-                <div class="mb-3">
-                    <label>Foto Sebelumnya:</label>
-                    <?php if (!empty($barang['foto'])) : ?>
-                        <img src="../pengelolaan/<?php echo e($barang['foto']); ?>" class="img-fluid" alt="Foto Sebelumnya">
-                    <?php else : ?>
-                        <span class="text-muted">Tidak ada foto sebelumnya</span>
-                    <?php endif; ?>
-                </div>
-                <div class="mb-3">
-                    <label>Upload File Baru (jika ingin diperbarui):</label>
-                    <input type="file" class="form-control" id="foto" name="foto">
-                </div>
-                <button type="submit" class="btn btn-primary">Update</button>
-                <a href="javascript:history.go(-1);" class="btn btn-secondary">Kembali</a>
-            </form>
+            </div>
         </div>
     </div>
 </div>
-<div style="height: 100px;"></div>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <?php include_once 'footer.php'; ?>
