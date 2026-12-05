@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- Host: localhost:3306
--- Waktu pembuatan: 08 Jul 2026 pada 13.40
--- Versi server: 8.0.40
--- Versi PHP: 8.5.7
+-- Host: localhost
+-- Waktu pembuatan: 05 Des 2026 pada 20.07
+-- Versi server: 9.4.0
+-- Versi PHP: 8.6.0
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `dishub_sim`
+-- Basis data: `dishub_sim`
 --
 
 -- --------------------------------------------------------
@@ -110,11 +110,11 @@ INSERT INTO `disposisi` (`id`, `tanggal`, `pengirim`, `penerima`, `judul`, `isi`
 (4, '2024-03-11', 'Kasubag Umum', 'Kepala Dinas', 'Pinjam dulu seratus', 'agar silaturrahmi tidak putus', NULL, 'Approved'),
 (5, '2024-03-11', 'Sub Bagian Umum', 'Kepala Dinas', 'tindak lanjut pinjam bahu jalan', 'axaxa', 'Kasubag Umum_5_ACC.pdf', 'Rejected'),
 (10, '2024-03-12', 'Kepala Dinas', 'Kabag Umum', 'Apel', 'segera', 'Kepala Dinas_10_ACC.pdf', 'Approved'),
-(11, '2024-03-17', 'Kepala Dinas', 'Kepala Dinas', 'Tindak lanjut', 'laksanakan  sesuai aturan', 'https://drive.google.com/file/d/16UaJ1AwEveftybC7i7Pa6cnU4zZjjP_r/view?usp=drive_link', 'Approved'),
-(12, '2024-03-25', 'Kepala Dinas', 'Kepala Dinas', 'Tindak lanjut  pindah trayek', 'ikuti aturan berlaku', 'https://drive.google.com/file/d/16c2GpK8Lwn4isxxMG9QdcF6Y-j8qevs2/view?usp=drive_link', 'Pending'),
-(13, '2024-11-21', 'Kepala Dinas', 'Kepala Dinas', 'Pinjam Pick Up', 'Sudah ACC lanjut ke pengujian', 'https://drive.google.com/file/d/16Unc3bAQkOeIGzBXAH2zY7KMJ1DVK3vc/view?usp=drive_link', 'Pending'),
+(11, '2024-03-17', 'Kepala Dinas', 'Seksi Pengelolan Perparkiran', 'Tindak lanjut', 'laksanakan  sesuai aturan', 'https://drive.google.com/file/d/16UaJ1AwEveftybC7i7Pa6cnU4zZjjP_r/view?usp=drive_link', 'Approved'),
+(12, '2026-12-05', 'Kepala Dinas', 'UPTD Pengujian Kendaraan Bermotor', 'Tindak lanjut  pindah trayek', 'ikuti aturan berlaku', 'https://drive.google.com/file/d/16c2GpK8Lwn4isxxMG9QdcF6Y-j8qevs2/view?usp=drive_link', 'Pending'),
+(13, '2024-11-21', 'Kepala Dinas', 'Kepala Dinas', 'Pinjam Pick Up', 'Sudah ACC lanjut ke pengujian', 'https://drive.google.com/file/d/16Unc3bAQkOeIGzBXAH2zY7KMJ1DVK3vc/view?usp=drive_link', 'Approved'),
 (14, '2025-05-03', 'Sekertaris', 'UPTD Pengujian Kendaraan Bermotor', 'Pengadaan alat', 'isinya salah, tolong ganti', 'https://drive.google.com/file/d/16Unc3bAQkOeIGzBXAH2zY7KMJ1DVK3vc/view?usp=drive_link', 'Approved'),
-(15, '2025-05-02', 'UPTD Pengujian Kendaraan Bermotor', 'Sekertaris', 'Pengadaan alat', 'lantujtkan', '-', 'Pending');
+(15, '2026-12-05', 'Kepala Dinas', 'UPTD Pengujian Kendaraan Bermotor', 'Pengadaan alat', 'lantujtkan', '-', 'Approved');
 
 -- --------------------------------------------------------
 
@@ -232,7 +232,8 @@ CREATE TABLE `kendaraan` (
 --
 
 INSERT INTO `kendaraan` (`id`, `nomor_kendaraan`, `jenis_kendaraan`, `waktu_masuk`, `lokasi_parkir`, `status`) VALUES
-(142, 'PB3517F', 'Mobil', '2024-03-29 06:20:36', 'Terminal Torea', 'Masuk');
+(143, 'PB3866F', 'Motor', '2026-12-05 03:17:52', 'Jalan Reklamasi', 'Masuk'),
+(146, 'W8656R', 'Motor', '2026-12-06 00:28:58', 'TERMINAL TOREA', 'Masuk');
 
 -- --------------------------------------------------------
 
@@ -243,7 +244,7 @@ INSERT INTO `kendaraan` (`id`, `nomor_kendaraan`, `jenis_kendaraan`, `waktu_masu
 CREATE TABLE `kendaraan_keluar` (
   `id` int NOT NULL,
   `nomor_kendaraan` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `jenis_angkutan` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `jenis_angkutan` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `trayek` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `waktu_keberangkatan` datetime NOT NULL,
   `jumlah_penumpang_keluar` int NOT NULL,
@@ -258,52 +259,34 @@ CREATE TABLE `kendaraan_keluar` (
 -- Dumping data untuk tabel `kendaraan_keluar`
 --
 
-INSERT INTO `kendaraan_keluar` (`id`, `nomor_kendaraan`, `trayek`, `waktu_keberangkatan`, `jumlah_penumpang_keluar`, `tujuan_terminal`, `retribusi`, `waktu_kedatangan`, `jumlah_penumpang_masuk`, `asal_terminal`) VALUES
-(3, 'PB1234F', 'A', '2024-03-06 20:27:00', 2, 'Terminal Torea', 2000, NULL, NULL, ''),
-(4, 'PB1234F', 'B', '2024-03-06 23:06:00', 5, 'Terminal Kokas', 2000, NULL, NULL, ''),
-(5, 'PB1234F', 'B', '2024-03-06 15:46:00', 21, 'Terminal Torea', 2000, NULL, NULL, ''),
-(6, 'PB1234F', 'A', '2024-03-06 16:24:00', 7, 'Terminal Sebrang', 2000, NULL, NULL, ''),
-(7, 'PB1234F', 'A', '2024-03-06 17:11:00', 7, 'Terminal Kokas', 2000, NULL, NULL, ''),
-(8, 'PB1234F', 'A', '2024-03-07 03:31:00', 4, 'Terminal Wartutin', 2000, NULL, NULL, ''),
-(9, 'PB1234F', 'C', '2024-03-07 03:31:00', 7, 'Terminal Kokas', 2000, NULL, NULL, ''),
-(10, 'PB1234F', 'B', '2024-03-07 03:34:00', 3, 'Terminal Kokas', 2000, NULL, NULL, ''),
-(11, 'PB7891F', 'A', '2024-03-07 03:35:00', 1, 'Terminal Bomberai', 2000, NULL, NULL, ''),
-(12, 'PB1234F', 'A', '2024-03-07 03:57:00', 6, 'Terminal Bomberai', 2000, NULL, NULL, ''),
-(13, 'PB3121F', 'A', '2024-03-07 04:01:00', 4, 'Terminal Wartutin', 5000, NULL, NULL, ''),
-(14, 'PB4141F', 'A', '2024-02-07 04:08:00', 4, 'Terminal Kokas', 2000, NULL, NULL, ''),
-(15, 'PB7891F', 'A', '2024-01-07 04:45:00', 5, 'Terminal Wartutin', 2000, NULL, NULL, ''),
-(16, 'PB7891F', 'B', '2024-03-08 15:17:00', 20, 'Terminal Sebrang', 2000, '2024-03-08 14:40:00', 4, ''),
-(17, '', '', '2024-03-08 17:08:00', 0, 'Terminal Sebrang', 2000, '0000-00-00 00:00:00', 0, ''),
-(18, 'PB4741F', 'A', '2024-03-08 17:09:00', 0, 'Terminal Sebrang', 2000, '2024-03-08 14:54:00', 3, ''),
-(19, 'PB7891F', 'A', '2024-03-08 17:10:00', 1, 'Terminal Sebrang', 2000, '2024-03-08 17:07:00', 5, ''),
-(20, 'PB3121F', 'B', '2024-03-09 19:28:00', 2, 'Terminal Kokas', 2000, '2024-03-08 17:20:00', 3, ''),
-(21, 'PB1234F', 'B', '2024-03-10 00:24:00', 3, 'Terminal Bomberai', 2000, '2024-03-09 19:14:00', 1, ''),
-(22, 'PB9999F', 'D', '2024-03-10 16:22:00', 3, 'Terminal Sebrang', 2000, '2024-03-10 16:00:00', 10, 'Terminal Kokas'),
-(23, 'PB1234F', 'D', '2024-03-10 20:28:00', 1, 'Terminal Torea', 2000, '2024-03-10 15:57:00', 7, 'Terminal Tambaruni'),
-(24, 'PB666F', 'D', '2024-03-10 21:04:00', 2, 'Terminal Sebrang', 2000, '2024-03-10 15:59:00', 5, 'Terminal Werba'),
-(25, 'PB9999F', 'C', '2024-03-10 21:04:00', 1, 'Terminal Sebrang', 2000, '2024-03-10 19:43:00', 3, 'Terminal Bomberai'),
-(26, 'PB7891F', 'A', '2024-03-10 21:04:00', 3, 'Terminal Sebrang', 2000, '2024-03-10 00:24:00', 2, 'Terminal Kokas'),
-(27, 'PB3121F', 'B', '2024-03-10 21:04:00', 4, 'Terminal Sebrang', 2000, '2024-03-10 19:30:00', 1, 'Terminal Wartutin'),
-(28, 'PB4141F', 'B', '2024-03-10 21:04:00', 5, 'Terminal Sebrang', 2000, '2024-03-10 19:49:00', 4, 'Terminal Torea'),
-(29, 'PB5828F', 'B', '2024-03-10 21:04:00', 1, 'Terminal Sebrang', 2000, '2024-03-10 20:27:00', 6, 'Terminal Wartutin'),
-(30, 'PB3212F', 'D', '2024-03-13 23:13:00', 3, 'Terminal Kokas', 2000, '2024-03-10 20:15:00', 5, 'Terminal Torea'),
-(31, 'PB7891F', 'B', '2024-03-13 23:14:00', 5, 'Terminal Sebrang', 2000, '2024-03-13 23:14:00', 3, 'Terminal Bomberai'),
-(32, 'PB7891F', 'C', '2024-03-17 20:31:00', 0, 'Terminal Torea', 2000, '2024-03-17 18:04:00', 2, 'Terminal Thumburuni'),
-(33, 'PB666F', 'A', '2024-03-17 20:32:00', 2, 'Terminal Wartutin', 2000, '2023-11-23 00:00:00', 3, 'Terminal Torea'),
-(34, 'PB3254F', 'B', '2024-03-17 21:08:00', 3, 'Terminal Sebrang', 2000, '2024-03-13 22:53:00', 3, 'Terminal Torea'),
-(35, 'PB3121F', 'B', '2024-03-17 21:09:00', 6, 'Terminal Sebrang', 2000, '2024-03-17 21:08:00', 3, 'Terminal Thumburuni'),
-(36, 'PB1234F', 'A', '2024-03-17 23:47:00', 0, 'Terminal Kokas', 2000, '2024-03-17 20:28:00', 3, 'Terminal Thumburuni'),
-(37, 'PB7891F', 'C', '2024-03-19 02:40:00', 0, 'Terminal Torea', 2000, '2024-03-17 23:46:00', 2, 'Terminal Thumburuni'),
-(38, 'PB1234F', 'A', '2024-03-29 06:36:00', 2, 'Terminal Sebrang', 2000, '2024-03-19 02:39:00', 3, 'Terminal Thumburuni'),
-(39, 'PB4141F', 'B', '2024-03-29 06:47:00', 9, 'Terminal Sebrang', 2000, '2024-03-17 20:30:00', 2, 'Terminal Sebrang'),
-(40, 'PB3517F', 'A', '2024-03-29 19:46:00', 1, 'Terminal Torea', 2000, '2024-03-29 06:28:00', 3, 'Terminal Thumburuni'),
-(41, 'PB1254F', 'C', '2024-03-30 01:34:00', 0, 'Terminal Sebrang', 2000, '2024-03-29 19:42:00', 3, 'Terminal Thumburuni'),
-(42, 'PB6485F', 'D', '2024-03-30 01:35:00', 1, 'Terminal Wartutin', 2000, '2024-03-30 01:00:00', 4, 'Terminal Sebrang'),
-(43, 'PB3252F', 'A', '2024-03-30 01:36:00', 3, 'Terminal Puncak', 2000, '2024-03-30 01:01:00', 2, 'Terminal Wartutin'),
-(44, 'PB2145F', 'C', '2024-03-30 01:39:00', 6, 'Terminal Bomberai', 2000, '2024-03-30 01:16:00', 3, 'Terminal Thumburuni'),
-(45, 'PB 6464 F', 'A', '2025-03-14 13:29:00', 0, 'Terminal Kokas', 2000, '2025-03-14 13:29:00', 3, 'Terminal Bomberai'),
-(46, 'PB3517F', 'A', '2025-03-14 13:30:00', 9, 'Terminal Kokas', 2000, '2024-03-30 00:59:00', 3, 'Terminal Thumburuni'),
-(47, 'PB4614F', 'E', '2025-04-14 23:54:00', 0, 'Terminal Torea', 2000, '2024-03-30 01:01:00', 5, 'Terminal Bomberai');
+INSERT INTO `kendaraan_keluar` (`id`, `nomor_kendaraan`, `jenis_angkutan`, `trayek`, `waktu_keberangkatan`, `jumlah_penumpang_keluar`, `tujuan_terminal`, `retribusi`, `waktu_kedatangan`, `jumlah_penumpang_masuk`, `asal_terminal`) VALUES
+(28, 'PB4141F', NULL, 'B', '2024-03-10 21:04:00', 5, 'Terminal Sebrang', 2000, '2024-03-10 19:49:00', 4, 'Terminal Torea'),
+(29, 'PB5828F', NULL, 'B', '2024-03-10 21:04:00', 1, 'Terminal Sebrang', 2000, '2024-03-10 20:27:00', 6, 'Terminal Wartutin'),
+(30, 'PB3212F', NULL, 'D', '2024-03-13 23:13:00', 3, 'Terminal Kokas', 2000, '2024-03-10 20:15:00', 5, 'Terminal Torea'),
+(31, 'PB7891F', NULL, 'B', '2024-03-13 23:14:00', 5, 'Terminal Sebrang', 2000, '2024-03-13 23:14:00', 3, 'Terminal Bomberai'),
+(32, 'PB7891F', NULL, 'C', '2024-03-17 20:31:00', 0, 'Terminal Torea', 2000, '2024-03-17 18:04:00', 2, 'Terminal Thumburuni'),
+(33, 'PB666F', NULL, 'A', '2024-03-17 20:32:00', 2, 'Terminal Wartutin', 2000, '2023-11-23 00:00:00', 3, 'Terminal Torea'),
+(34, 'PB3254F', NULL, 'B', '2024-03-17 21:08:00', 3, 'Terminal Sebrang', 2000, '2024-03-13 22:53:00', 3, 'Terminal Torea'),
+(35, 'PB3121F', NULL, 'B', '2024-03-17 21:09:00', 6, 'Terminal Sebrang', 2000, '2024-03-17 21:08:00', 3, 'Terminal Thumburuni'),
+(36, 'PB1234F', NULL, 'A', '2024-03-17 23:47:00', 0, 'Terminal Kokas', 2000, '2024-03-17 20:28:00', 3, 'Terminal Thumburuni'),
+(37, 'PB7891F', NULL, 'C', '2024-03-19 02:40:00', 0, 'Terminal Torea', 2000, '2024-03-17 23:46:00', 2, 'Terminal Thumburuni'),
+(38, 'PB1234F', NULL, 'A', '2024-03-29 06:36:00', 2, 'Terminal Sebrang', 2000, '2024-03-19 02:39:00', 3, 'Terminal Thumburuni'),
+(39, 'PB4141F', NULL, 'B', '2024-03-29 06:47:00', 9, 'Terminal Sebrang', 2000, '2024-03-17 20:30:00', 2, 'Terminal Sebrang'),
+(40, 'PB3517F', NULL, 'A', '2024-03-29 19:46:00', 1, 'Terminal Torea', 2000, '2024-03-29 06:28:00', 3, 'Terminal Thumburuni'),
+(41, 'PB1254F', NULL, 'C', '2024-03-30 01:34:00', 0, 'Terminal Sebrang', 2000, '2024-03-29 19:42:00', 3, 'Terminal Thumburuni'),
+(42, 'PB6485F', NULL, 'D', '2024-03-30 01:35:00', 1, 'Terminal Wartutin', 2000, '2024-03-30 01:00:00', 4, 'Terminal Sebrang'),
+(43, 'PB3252F', NULL, 'A', '2024-03-30 01:36:00', 3, 'Terminal Puncak', 2000, '2024-03-30 01:01:00', 2, 'Terminal Wartutin'),
+(44, 'PB2145F', NULL, 'C', '2024-03-30 01:39:00', 6, 'Terminal Bomberai', 2000, '2024-03-30 01:16:00', 3, 'Terminal Thumburuni'),
+(45, 'PB 6464 F', NULL, 'A', '2025-03-14 13:29:00', 0, 'Terminal Kokas', 2000, '2025-03-14 13:29:00', 3, 'Terminal Bomberai'),
+(46, 'PB3517F', NULL, 'A', '2025-03-14 13:30:00', 9, 'Terminal Kokas', 2000, '2024-03-30 00:59:00', 3, 'Terminal Thumburuni'),
+(47, 'PB4614F', NULL, 'E', '2025-04-14 23:54:00', 0, 'Terminal Torea', 2000, '2024-03-30 01:01:00', 5, 'Terminal Bomberai'),
+(48, 'PB9645F', NULL, 'B', '2026-12-05 23:48:00', 0, 'Terminal Thumburuni', 2000, '2024-03-30 00:59:00', 3, 'Terminal Torea'),
+(49, 'W1234A', NULL, 'A', '2026-12-06 00:03:00', 1, 'Terminal Wartutin', 2000, '2026-12-06 00:02:00', 3, 'Terminal Bomberai'),
+(50, 'PB7485F', NULL, 'A', '2026-12-06 00:41:00', 2, 'TERMINAL BOMBERAI', 10000, '2024-03-30 01:30:00', 6, 'TERMINAL THUMBURUNI'),
+(51, 'PB6969F', 'BUS SEDANG', 'A', '2026-12-06 00:55:00', 2, 'TERMINAL BOMBERAI', 5000, '2025-04-14 17:41:00', 3, 'TERMINAL BOMBERAI'),
+(52, 'PB5488F', 'KENDARAAN UMUM LAINNYA', 'C', '2026-12-06 00:56:00', 1, 'TERMINAL BOMBERAI', 2000, '2025-04-14 23:53:00', 6, 'TERMINAL PUNCAK'),
+(53, 'PB5488F', 'BUS BESAR / AKAP', 'C', '2026-12-06 00:57:00', 0, 'TERMINAL BOMBERAI', 10000, '2025-04-14 23:53:00', 6, 'TERMINAL PUNCAK'),
+(54, 'PB1111F', 'ANGKUTAN KOTA / TRAYEK (MIKROLET)', 'A', '2026-12-06 01:00:00', 0, 'TERMINAL BOMBERAI', 2000, '2025-04-15 13:21:00', 0, 'TERMINAL BOMBERAI');
 
 -- --------------------------------------------------------
 
@@ -314,7 +297,7 @@ INSERT INTO `kendaraan_keluar` (`id`, `nomor_kendaraan`, `trayek`, `waktu_kebera
 CREATE TABLE `kendaraan_masuk` (
   `id` int NOT NULL,
   `nomor_kendaraan` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
-  `jenis_angkutan` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `jenis_angkutan` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `trayek` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `waktu_kedatangan` datetime NOT NULL,
   `jumlah_penumpang_masuk` int NOT NULL,
@@ -325,17 +308,16 @@ CREATE TABLE `kendaraan_masuk` (
 -- Dumping data untuk tabel `kendaraan_masuk`
 --
 
-INSERT INTO `kendaraan_masuk` (`id`, `nomor_kendaraan`, `trayek`, `waktu_kedatangan`, `jumlah_penumpang_masuk`, `asal_terminal`) VALUES
-(45, 'PB9645F', 'B', '2024-03-30 00:59:00', 3, 'Terminal Torea'),
-(46, 'PB3254F', 'C', '2024-03-30 00:59:00', 3, 'Terminal Puncak'),
-(48, 'PB8524F', 'E', '2024-03-30 01:00:00', 4, 'Terminal Kokas'),
-(52, 'PB8547F', 'C', '2024-03-30 01:18:00', 3, 'Terminal Thumburuni'),
-(53, 'PB5252F', 'B', '2024-03-30 01:24:00', 2, 'Terminal Thumburuni'),
-(54, 'PB7485F', 'A', '2024-03-30 01:30:00', 6, 'Terminal Thumburuni'),
-(55, 'PB 9999 F', 'A', '2024-07-25 04:22:01', 5, 'Terminal Kokas'),
-(57, 'PB 6969 F', 'A', '2025-04-14 17:41:00', 3, 'Terminal Bomberai'),
-(58, 'PB 5488 F', 'C', '2025-04-14 23:53:00', 6, 'Terminal Puncak'),
-(59, 'PB 11111 F', 'A', '2025-04-15 13:21:00', 0, 'Terminal Bomberai');
+INSERT INTO `kendaraan_masuk` (`id`, `nomor_kendaraan`, `jenis_angkutan`, `trayek`, `waktu_kedatangan`, `jumlah_penumpang_masuk`, `asal_terminal`) VALUES
+(46, 'PB3254F', NULL, 'C', '2024-03-30 00:59:00', 3, 'Terminal Puncak'),
+(48, 'PB8524F', NULL, 'E', '2024-03-30 01:00:00', 4, 'Terminal Kokas'),
+(52, 'PB8547F', NULL, 'C', '2024-03-30 01:18:00', 3, 'Terminal Thumburuni'),
+(53, 'PB5252F', NULL, 'B', '2024-03-30 01:24:00', 2, 'Terminal Thumburuni'),
+(55, 'PB9999F', NULL, 'A', '2024-07-25 04:22:01', 5, 'Terminal Kokas'),
+(57, 'PB6969F', NULL, 'A', '2025-04-14 17:41:00', 3, 'Terminal Bomberai'),
+(61, 'W1932E', NULL, 'E', '2026-12-06 00:10:00', 2, 'TERMINAL KOKAS'),
+(62, 'W8673A', NULL, 'A', '2026-12-06 00:41:00', 1, 'TERMINAL BOMBERAI'),
+(63, 'W1255L', 'BUS BESAR / AKAP', 'B', '2026-12-06 00:51:00', 1, 'TERMINAL THUMBURUNI');
 
 -- --------------------------------------------------------
 
@@ -407,7 +389,10 @@ INSERT INTO `laporan_parkir` (`id`, `id_kendaraan`, `nomor_kendaraan`, `jenis_ke
 (124, 140, 'PB7891F', 'Mobil', '2024-03-18 04:14:21', '2024-03-18 04:14:51', 3000, 'Keluar', 3, 2024, 'Luca Changretta', 'Parkir Kota'),
 (125, 138, 'PB4141F', 'Mobil', '2024-03-18 04:13:48', '2024-03-18 04:14:56', 3000, 'Keluar', 3, 2024, 'Thomas Shelby', 'Pasar Thumburuni'),
 (126, 141, 'PB3121F', 'Motor', '2024-03-19 01:12:50', '2024-03-25 04:39:41', 296000, 'Keluar', 3, 2024, 'Arthur Shelby', 'Jalan Reklamasi'),
-(127, 139, 'PB7891F', 'Motor', '2024-03-18 04:13:56', '2024-03-30 02:55:03', 574000, 'Keluar', 3, 2024, 'AMINUDIN TANGGAHMA', 'Pasar Tanjung Wagom');
+(127, 139, 'PB7891F', 'Motor', '2024-03-18 04:13:56', '2024-03-30 02:55:03', 574000, 'Keluar', 3, 2024, 'AMINUDIN TANGGAHMA', 'Pasar Tanjung Wagom'),
+(128, 142, 'PB3517F', 'Mobil', '2024-03-29 06:20:36', '2026-12-05 05:15:25', 70623000, 'Keluar', 12, 2026, 'JAPARI BIARPRUGA, SE', 'Terminal Torea'),
+(129, 144, 'W3456Y', 'Motor', '2026-12-06 00:26:07', '2026-12-06 02:26:46', 2000, 'Keluar', 12, 2026, 'CHARLES SONNY TALLA', 'JALAN KOTA'),
+(130, 145, 'W8656R', 'Motor', '2026-12-06 00:26:22', '2026-12-06 02:27:47', 2000, 'Keluar', 12, 2026, 'ELIZA DOMINGGUS RISAMBESSY', 'PASAR THUMBURUNI');
 
 -- --------------------------------------------------------
 
@@ -423,13 +408,13 @@ CREATE TABLE `mutasi_keluar` (
   `tujuan` varchar(100) NOT NULL,
   `nomor_surat` varchar(50) NOT NULL,
   `link_file_gdrive` text NOT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `status_verifikasi` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'pending',
-  `alasan_status` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
+  `status_verifikasi` enum('pending','approve','reject') NOT NULL DEFAULT 'pending',
+  `alasan_status` text,
+  `verified_by` varchar(100) DEFAULT NULL,
   `updated_status_at` datetime DEFAULT NULL,
-  `verified_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `ditandatangani` tinyint(1) NOT NULL DEFAULT '0',
-  `penandatangan` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
+  `penandatangan` varchar(150) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -446,22 +431,23 @@ CREATE TABLE `mutasi_masuk` (
   `tujuan` varchar(255) DEFAULT NULL,
   `nomor_surat` varchar(255) DEFAULT NULL,
   `link_file_gdrive` varchar(255) DEFAULT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `status_verifikasi` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'pending',
-  `alasan_status` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
+  `status_verifikasi` enum('pending','approve','reject') NOT NULL DEFAULT 'pending',
+  `alasan_status` text,
+  `verified_by` varchar(100) DEFAULT NULL,
   `updated_status_at` datetime DEFAULT NULL,
-  `verified_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `ditandatangani` tinyint(1) NOT NULL DEFAULT '0',
-  `penandatangan` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
+  `penandatangan` varchar(150) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 --
 -- Dumping data untuk tabel `mutasi_masuk`
 --
 
-INSERT INTO `mutasi_masuk` (`id`, `nomor_kendaraan`, `nomor_uji`, `nama_pemilik`, `tujuan`, `nomor_surat`, `link_file_gdrive`, `created_at`) VALUES
-(1, 'W 1234 A', 'SB 12345 G', 'DENNY ES TEH', 'JOGJA', '1552.23/1709/437.55.04/NPU/2024', 'https://drive.google.com/file/d/1cvWZ2gfXFxPXiVcCXS-VixqppRje2a_f/view?usp=drive_link', '2024-12-05 02:22:15'),
-(2, 'W 4321 B', 'SB 54321 G', 'KEPIN', 'MOJOKERTO', '1552.23/1267/437.55.04/NPU/2024', 'https://drive.google.com/file/d/10KUdQeAa3XzBDPT59uzjJDriQkMQwsoY/view?usp=drive_link', '2024-12-05 02:22:15');
+INSERT INTO `mutasi_masuk` (`id`, `nomor_kendaraan`, `nomor_uji`, `nama_pemilik`, `tujuan`, `nomor_surat`, `link_file_gdrive`, `status_verifikasi`, `alasan_status`, `verified_by`, `updated_status_at`, `created_at`, `ditandatangani`, `penandatangan`) VALUES
+(1, 'W 1234 A', 'SB 12345 G', 'DENNY ES TEH', 'JOGJA', '1552.23/1709/437.55.04/NPU/2024', 'https://drive.google.com/file/d/1cvWZ2gfXFxPXiVcCXS-VixqppRje2a_f/view?usp=drive_link', 'approve', 'clear', 'user', '2026-12-06 01:59:21', '2024-12-05 02:22:15', 1, 'DWI FERI ARDIANSAH'),
+(2, 'W 4321 B', 'SB 54321 G', 'KEPIN', 'MOJOKERTO', '1552.23/1267/437.55.04/NPU/2024', 'https://drive.google.com/file/d/10KUdQeAa3XzBDPT59uzjJDriQkMQwsoY/view?usp=drive_link', 'pending', NULL, NULL, NULL, '2024-12-05 02:22:15', 0, NULL),
+(3, 'PB3866F', 'SB123912R', 'Doni', 'Malang', '-', '-', 'pending', NULL, NULL, NULL, '2026-12-04 21:20:20', 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -477,13 +463,13 @@ CREATE TABLE `numpanguji_keluar` (
   `tujuan` varchar(100) NOT NULL,
   `nomor_surat` varchar(50) NOT NULL,
   `link_file_gdrive` text NOT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `status_verifikasi` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'pending',
-  `alasan_status` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
+  `status_verifikasi` enum('pending','approve','reject') NOT NULL DEFAULT 'pending',
+  `alasan_status` text,
+  `verified_by` varchar(100) DEFAULT NULL,
   `updated_status_at` datetime DEFAULT NULL,
-  `verified_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `ditandatangani` tinyint(1) NOT NULL DEFAULT '0',
-  `penandatangan` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
+  `penandatangan` varchar(150) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -500,14 +486,21 @@ CREATE TABLE `numpanguji_masuk` (
   `tujuan` varchar(100) NOT NULL,
   `nomor_surat` varchar(50) NOT NULL,
   `link_file_gdrive` text NOT NULL,
-  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
-  `status_verifikasi` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'pending',
-  `alasan_status` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
+  `status_verifikasi` enum('pending','approve','reject') NOT NULL DEFAULT 'pending',
+  `alasan_status` text,
+  `verified_by` varchar(100) DEFAULT NULL,
   `updated_status_at` datetime DEFAULT NULL,
-  `verified_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `ditandatangani` tinyint(1) NOT NULL DEFAULT '0',
-  `penandatangan` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
+  `penandatangan` varchar(150) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data untuk tabel `numpanguji_masuk`
+--
+
+INSERT INTO `numpanguji_masuk` (`id`, `nomor_kendaraan`, `nomor_uji`, `nama_pemilik`, `tujuan`, `nomor_surat`, `link_file_gdrive`, `status_verifikasi`, `alasan_status`, `verified_by`, `updated_status_at`, `created_at`, `ditandatangani`, `penandatangan`) VALUES
+(1, 'W8656R', 'SB52345G', 'Malika', 'JOMBANG', '123414124', '-', 'reject', 'Berkas rekomendasi belum melampirkan surat keterangan uji berkala yang sah.', 'admin', '2026-12-06 01:38:42', '2026-12-05 18:29:30', 0, NULL);
 
 -- --------------------------------------------------------
 
@@ -698,10 +691,10 @@ INSERT INTO `pelayananumum` (`id`, `tanggal`, `nama_layanan`, `deskripsi`, `file
 (9, '2024-03-12 08:17:45', 'Pinjam truck', '1 minggu', 'https://drive.google.com/file/d/0BzBaCdVh0eMDaXpJWVRwNjFlTGo0S0twSVk3SVdadUdlOGd3/view?usp=drive_link&resourcekey=0-F7hbfHPh4ASeOCshbM7FWw', 'adwdad', 'Approved'),
 (10, '2024-03-12 08:23:23', 'pinjam bahu jalan', '1 bulan', 'https://drive.google.com/file/d/1vW9Eb2QiUWHsntwjZtei_x2yBbIwBYP8/view?usp=drive_link', 'malika', 'Rejected'),
 (11, '2024-03-17 14:53:03', 'Pindah Trayek', 'dari trayek A ke D', 'https://drive.google.com/file/d/16Unc3bAQkOeIGzBXAH2zY7KMJ1DVK3vc/view?usp=drive_link', 'Samsul', 'Approved'),
-(12, '2024-03-22 14:42:18', 'Pinjam Pickup', '2 minggu untuk bandara', 'https://drive.google.com/file/d/0BzBaCdVh0eMDaXpJWVRwNjFlTGo0S0twSVk3SVdadUdlOGd3/view?usp=drive_link&resourcekey=0-F7hbfHPh4ASeOCshbM7FWw', 'Yohanes', 'Approved'),
+(12, '2024-03-22 14:42:18', 'Pinjam Pickup', '2 minggu untuk bandara', 'https://drive.google.com/file/d/0BzBaCdVh0eMDaXpJWVRwNjFlTGo0S0twSVk3SVdadUdlOGd3/view?usp=drive_link&resourcekey=0-F7hbfHPh4ASeOCshbM7FWw', 'Yohanes', 'Pending'),
 (13, '2024-11-20 06:48:16', 'Pinjam Pick Up', 'Pinjam 1 hari', 'https://drive.google.com/file/d/0BzBaCdVh0eMDaXpJWVRwNjFlTGo0S0twSVk3SVdadUdlOGd3/view?usp=drive_link&resourcekey=0-F7hbfHPh4ASeOCshbM7FWw', 'Marsyanda', 'Approved'),
 (14, '2025-03-14 06:11:17', 'Izin Trayek', 'Trayek kokas', 'https://drive.google.com/file/d/0BzBaCdVh0eMDaXpJWVRwNjFlTGo0S0twSVk3SVdadUdlOGd3/view?usp=drive_link&resourcekey=0-F7hbfHPh4ASeOCshbM7FWw', 'Yunica', 'Pending'),
-(15, '2025-03-14 06:19:41', 'Izin Angkutan Pariwisata', 'CV. Jasa Karya', 'https://drive.google.com/file/d/1vW9Eb2QiUWHsntwjZtei_x2yBbIwBYP8/view?usp=drive_link', 'Andik', 'Pending');
+(15, '2025-03-14 06:19:41', 'Izin Angkutan Pariwisata', 'CV. Jasa Karya', 'https://drive.google.com/file/d/1vW9Eb2QiUWHsntwjZtei_x2yBbIwBYP8/view?usp=drive_link', 'Andik P', 'Pending');
 
 -- --------------------------------------------------------
 
@@ -1088,14 +1081,14 @@ CREATE TABLE `rubah_bentuk` (
   `rubah_bentuk_ke` varchar(100) NOT NULL,
   `nomor_surat` varchar(100) NOT NULL,
   `link_file_gdrive` text,
+  `status_verifikasi` enum('pending','approve','reject') NOT NULL DEFAULT 'pending',
+  `alasan_status` text,
+  `verified_by` varchar(100) DEFAULT NULL,
+  `updated_status_at` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `status_verifikasi` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'pending',
-  `alasan_status` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
-  `updated_status_at` datetime DEFAULT NULL,
-  `verified_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `ditandatangani` tinyint(1) NOT NULL DEFAULT '0',
-  `penandatangan` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
+  `penandatangan` varchar(150) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -1112,14 +1105,14 @@ CREATE TABLE `rubah_sifat` (
   `rubah_sifat` varchar(255) NOT NULL,
   `nomor_surat` varchar(50) NOT NULL,
   `link_file_gdrive` text,
+  `status_verifikasi` enum('pending','approve','reject') NOT NULL DEFAULT 'pending',
+  `alasan_status` text,
+  `verified_by` varchar(100) DEFAULT NULL,
+  `updated_status_at` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `status_verifikasi` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'pending',
-  `alasan_status` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci,
-  `updated_status_at` datetime DEFAULT NULL,
-  `verified_by` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
   `ditandatangani` tinyint(1) NOT NULL DEFAULT '0',
-  `penandatangan` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL
+  `penandatangan` varchar(150) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -1188,6 +1181,58 @@ INSERT INTO `suratmenyurat` (`id`, `nomor_surat`, `tanggal`, `pengirim`, `peneri
 (6, '2515/adafsd/2024', '2024-03-23', 'Kepala Dinas', 'Kepala Bidang Lalu Lintas', 'Pengadaan Bus', '3 Unit', 'Draft', 'https://drive.google.com/file/d/16Unc3bAQkOeIGzBXAH2zY7KMJ1DVK3vc/view?usp=drive_link'),
 (7, '5615651/adakah/2024', '2024-11-20', 'Kepala Dinas', 'Wilson', 'Kenaikan Pangkat', 'setujui', 'Draft', 'https://drive.google.com/file/d/16RHeDex6OihlLZeBafcS_USF6zl2Jtct/view?usp=drive_link'),
 (8, '621551/watpad/2024', '2024-11-20', 'Kepala Dinas', 'Horik', 'Naik Pangkat', 'ACC bossqueh', 'Draft', 'https://drive.google.com/file/d/16RHCzs7w6OXHlfGo5siJ3k-D1WJAskO-/view?usp=drive_link');
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `tarif_parkir`
+--
+
+CREATE TABLE `tarif_parkir` (
+  `id` int NOT NULL,
+  `jenis_kendaraan` varchar(50) NOT NULL,
+  `tarif_jam_pertama` int NOT NULL DEFAULT '0',
+  `tarif_per_jam` int NOT NULL DEFAULT '0',
+  `batas_maksimal_24jam` int NOT NULL DEFAULT '0',
+  `tarif_lebih_24jam` int NOT NULL DEFAULT '0',
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data untuk tabel `tarif_parkir`
+--
+
+INSERT INTO `tarif_parkir` (`id`, `jenis_kendaraan`, `tarif_jam_pertama`, `tarif_per_jam`, `batas_maksimal_24jam`, `tarif_lebih_24jam`, `updated_at`) VALUES
+(1, 'Motor', 2000, 2000, 10000, 10000, '2026-12-05 17:33:22'),
+(2, 'Mobil', 3000, 3000, 20000, 20000, '2026-12-05 17:33:22'),
+(3, 'Truk/Bus', 5000, 5000, 40000, 40000, '2026-12-05 17:33:22');
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `tarif_terminal`
+--
+
+CREATE TABLE `tarif_terminal` (
+  `id` int NOT NULL,
+  `jenis_kendaraan` varchar(100) NOT NULL,
+  `tarif_masuk` int NOT NULL DEFAULT '0',
+  `tarif_keluar` int NOT NULL DEFAULT '0',
+  `tarif_inap` int NOT NULL DEFAULT '0',
+  `keterangan` varchar(255) DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data untuk tabel `tarif_terminal`
+--
+
+INSERT INTO `tarif_terminal` (`id`, `jenis_kendaraan`, `tarif_masuk`, `tarif_keluar`, `tarif_inap`, `keterangan`, `updated_at`) VALUES
+(1, 'Angkutan Kota / Trayek (Mikrolet)', 2000, 2000, 5000, 'Angkutan umum dalam kota', '2026-12-05 17:39:11'),
+(2, 'Bus Sedang', 5000, 5000, 15000, 'Bus pariwisata / antar kabupaten', '2026-12-05 17:39:11'),
+(3, 'Bus Besar / AKAP', 10000, 10000, 30000, 'Bus antar kota antar provinsi', '2026-12-05 17:39:11'),
+(4, 'Pick Up / Angkutan Barang', 3000, 3000, 10000, 'Angkutan barang & pick up', '2026-12-05 17:39:11'),
+(5, 'Kendaraan Umum Lainnya', 2000, 2000, 5000, 'Lainnya', '2026-12-05 17:39:11');
 
 -- --------------------------------------------------------
 
@@ -1324,8 +1369,8 @@ INSERT INTO `testimoni_sistem` (`id`, `nama`, `jabatan`, `keterangan`, `foto`) V
 
 CREATE TABLE `video_cctv` (
   `id` int NOT NULL,
-  `lokasi` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
-  `link_embed` text COLLATE utf8mb4_general_ci NOT NULL
+  `lokasi` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `link_embed` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -1342,7 +1387,7 @@ INSERT INTO `video_cctv` (`id`, `lokasi`, `link_embed`) VALUES
 (9, 'Lokasi 7', 'https://www.youtube.com/embed/munLLWuVsLc?si=jLXj7MA0GSqpJAmv');
 
 --
--- Indexes for dumped tables
+-- Indeks untuk tabel yang dibuang
 --
 
 --
@@ -1403,25 +1448,33 @@ ALTER TABLE `laporan_parkir`
 -- Indeks untuk tabel `mutasi_keluar`
 --
 ALTER TABLE `mutasi_keluar`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_mutasi_keluar_uji_created` (`nomor_uji`,`created_at`),
+  ADD KEY `idx_mutasi_keluar_status` (`status_verifikasi`);
 
 --
 -- Indeks untuk tabel `mutasi_masuk`
 --
 ALTER TABLE `mutasi_masuk`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_mutasi_masuk_uji_created` (`nomor_uji`,`created_at`),
+  ADD KEY `idx_mutasi_masuk_status` (`status_verifikasi`);
 
 --
 -- Indeks untuk tabel `numpanguji_keluar`
 --
 ALTER TABLE `numpanguji_keluar`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_numpanguji_keluar_uji_created` (`nomor_uji`,`created_at`),
+  ADD KEY `idx_numpanguji_keluar_status` (`status_verifikasi`);
 
 --
 -- Indeks untuk tabel `numpanguji_masuk`
 --
 ALTER TABLE `numpanguji_masuk`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_numpanguji_masuk_uji_created` (`nomor_uji`,`created_at`),
+  ADD KEY `idx_numpanguji_masuk_status` (`status_verifikasi`);
 
 --
 -- Indeks untuk tabel `parkir`
@@ -1490,13 +1543,17 @@ ALTER TABLE `riwayat_absensi`
 -- Indeks untuk tabel `rubah_bentuk`
 --
 ALTER TABLE `rubah_bentuk`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_rubah_bentuk_uji_created` (`nomor_uji`,`created_at`),
+  ADD KEY `idx_rubah_bentuk_status` (`status_verifikasi`);
 
 --
 -- Indeks untuk tabel `rubah_sifat`
 --
 ALTER TABLE `rubah_sifat`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `idx_rubah_sifat_uji_created` (`nomor_uji`,`created_at`),
+  ADD KEY `idx_rubah_sifat_status` (`status_verifikasi`);
 
 --
 -- Indeks untuk tabel `seksi`
@@ -1509,6 +1566,20 @@ ALTER TABLE `seksi`
 --
 ALTER TABLE `suratmenyurat`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Indeks untuk tabel `tarif_parkir`
+--
+ALTER TABLE `tarif_parkir`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `jenis_kendaraan` (`jenis_kendaraan`);
+
+--
+-- Indeks untuk tabel `tarif_terminal`
+--
+ALTER TABLE `tarif_terminal`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `jenis_kendaraan` (`jenis_kendaraan`);
 
 --
 -- Indeks untuk tabel `terminal`
@@ -1578,19 +1649,19 @@ ALTER TABLE `jabatan`
 -- AUTO_INCREMENT untuk tabel `kendaraan`
 --
 ALTER TABLE `kendaraan`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=143;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=147;
 
 --
 -- AUTO_INCREMENT untuk tabel `kendaraan_keluar`
 --
 ALTER TABLE `kendaraan_keluar`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=48;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=55;
 
 --
 -- AUTO_INCREMENT untuk tabel `kendaraan_masuk`
 --
 ALTER TABLE `kendaraan_masuk`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=60;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=64;
 
 --
 -- AUTO_INCREMENT untuk tabel `laporan`
@@ -1602,7 +1673,7 @@ ALTER TABLE `laporan`
 -- AUTO_INCREMENT untuk tabel `laporan_parkir`
 --
 ALTER TABLE `laporan_parkir`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=128;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=131;
 
 --
 -- AUTO_INCREMENT untuk tabel `mutasi_keluar`
@@ -1614,7 +1685,7 @@ ALTER TABLE `mutasi_keluar`
 -- AUTO_INCREMENT untuk tabel `mutasi_masuk`
 --
 ALTER TABLE `mutasi_masuk`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT untuk tabel `numpanguji_keluar`
@@ -1626,7 +1697,7 @@ ALTER TABLE `numpanguji_keluar`
 -- AUTO_INCREMENT untuk tabel `numpanguji_masuk`
 --
 ALTER TABLE `numpanguji_masuk`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT untuk tabel `parkir`
@@ -1713,6 +1784,18 @@ ALTER TABLE `suratmenyurat`
   MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
+-- AUTO_INCREMENT untuk tabel `tarif_parkir`
+--
+ALTER TABLE `tarif_parkir`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
+-- AUTO_INCREMENT untuk tabel `tarif_terminal`
+--
+ALTER TABLE `tarif_terminal`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
 -- AUTO_INCREMENT untuk tabel `terminal`
 --
 ALTER TABLE `terminal`
@@ -1758,36 +1841,6 @@ ALTER TABLE `video_cctv`
 ALTER TABLE `pinjaman`
   ADD CONSTRAINT `fk_pinjaman_barang` FOREIGN KEY (`id_barang`) REFERENCES `pengelolaan` (`id`),
   ADD CONSTRAINT `fk_pinjaman_pegawai` FOREIGN KEY (`id_pegawai`) REFERENCES `pegawai` (`id`);
-
---
--- Struktur dari tabel `tarif_parkir`
---
-CREATE TABLE `tarif_parkir` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `jenis_kendaraan` varchar(50) NOT NULL,
-  `tarif_jam_pertama` int NOT NULL DEFAULT '0',
-  `tarif_per_jam` int NOT NULL DEFAULT '0',
-  `batas_maksimal_24jam` int NOT NULL DEFAULT '0',
-  `tarif_lebih_24jam` int NOT NULL DEFAULT '0',
-  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `jenis_kendaraan` (`jenis_kendaraan`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Struktur dari tabel `tarif_terminal`
---
-CREATE TABLE `tarif_terminal` (
-  `id` int NOT NULL AUTO_INCREMENT,
-  `jenis_kendaraan` varchar(100) NOT NULL,
-  `tarif_masuk` int NOT NULL DEFAULT '0',
-  `tarif_keluar` int NOT NULL DEFAULT '0',
-  `tarif_inap` int NOT NULL DEFAULT '0',
-  `keterangan` varchar(255) DEFAULT NULL,
-  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `jenis_kendaraan` (`jenis_kendaraan`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
