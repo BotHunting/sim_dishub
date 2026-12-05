@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$ok) {
         error_log('edit_kendaraan_keluar: ' . $err);
-        $gagal('Gagal menyimpan perubahan: ' . $err);
+        $gagal('Gagal menyimpan perubahan.');
     }
     $_SESSION['flash_success'] = 'Data armada keluar berhasil diperbarui.';
     header("Location: info_terminal.php?pesan=edit_sukses");

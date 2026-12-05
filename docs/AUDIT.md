@@ -414,3 +414,71 @@ sebagian dan perubahan arsitektur terbaru.
 Verifikasi: `php -l` seluruh `modules/umum/admin/*.php` (55 file) dan file PKB
 yang diubah — 0 syntax error. Uji fungsional end-to-end via browser
 direkomendasikan sebelum rilis.
+
+---
+
+## Audit Menyeluruh 6 Desember 2026 (putaran 2)
+
+Audit ulang seluruh lini: kebocoran data, SQLi, XSS, injeksi header, upload,
+CORS, dan endpoint publik.
+
+### Diperbaiki pada audit ini
+
+- **`modules/lalin/process_contact.php`** — header injection via
+  `Reply-To: ['email']` mentah + field tanpa validasi diperbaiki:
+  validasi wajib + `filter_var` email + strip CRLF + `From:` dummy tetap.
+- **`modules/pkb/forms/`** — dihapus (3 file `php-email-form` yatim,
+  `contact@example.com`, path include rusak `../assets/vendor/`;
+  vektor spam relay tidak terpakai).
+
+### Temuan — belum diperbaiki (prioritas)
+
+- **TINGGI — `modules/api/read_*.php` (4 file) + `tambah_kendaraan_masuk.php`**
+  memakai `new mysqli("localhost","root","","dishub_sim")` hardcoded,
+  mengabaikan `.env`/`config/database.php`. Bila kredensial produksi
+  beda, endpoint gagal; bila root tanpa password di server produksi, ini
+  celah. Wajib dialihkan ke `koneksi.php`/`config/database.php`.
+  `SELECT *` juga mengekspos seluruh kolom (termasuk yang tidak perlu).
+- **SEDANG — `modules/api/tambah_kendaraan_keluar.php`** memakai
+  `` shim (baik), tapi `read_*` masih hardcoded — inkonsisten.
+- **SEDANG — `modules/pengaturan/key.php`** — `in_array(['key'], )`
+  non-strict + kunci hardcoded; siapa pun yang login bisa set sesi
+  `authenticator_key`. Sudah dicatat sebagai hutang by-design.
+- **SEDANG — login tanpa rate limit** — `password_verify` benar, tapi tidak
+  ada lockout/throttle; brute force dimungkinkan. Tambahkan counter
+  ``/DB + `sleep()` backoff.
+- **RENDAH — session cookie flags** — `session_start()` tanpa
+  `session_set_cookie_params(httponly, secure, samesite)` eksplisit;
+  tidak ada `session_regenerate_id(true)` setelah login sukses.
+- **RENDAH — CORS `Access-Control-Allow-Origin: *`** di `modules/api/` —
+  dimitigasi API key, tapi whitelist domain tetap disarankan.
+- **RENDAH — `modules/umum/admin/tambah_barang.php`** upload manual
+  memeriksa ekstensi saja (tanpa `getimagesize`/MIME) — file PHP tidak
+  bisa lolos karena whitelist jpg/png/gif, tapi konsistensi dengan
+  `sim_save_upload()` disarankan.
+- **INFO — `read_pegawai.php`/`read_pelayanan.php`** `SELECT *` —
+  pertimbangkan kolom minimal untuk prinsip least-privilege.
+
+### Diverifikasi aman
+
+- SQLi: `cek_status.php` (LIKE via prepared), `pk_count()` (tabel/where
+  literal internal), endpoint `get_*` API (`bind_param`), seluruh
+  `proses_*`/handler memakai prepared statement atau whitelist.
+- `view_file.php` (umum + admin): basename + regex nama + `realpath`
+  confinement — aman dari path traversal.
+- `core/api_key.php`: `hash_equals` + env `DISHUB_API_KEY` — solid.
+- `sim_save_upload()`: whitelist ekstensi + `getimagesize` + nama acak.
+- `config/app.php`: `display_errors=0` kecuali `APP_DEBUG=true`.
+- `.htaccess` memblokir `.env`, direktori config/includes, dan file
+  `.sql/.log/.md`.
+- Backtick interpolasi SQL: semua sudah whitelist nama tabel/kolom tetap.
+
+### Tindak lanjut (sesi yang sama)
+
+- **`modules/auth/login.php`** — rate limiting brute-force: maks 5x gagal
+  -> kunci 60 detik (`['login_attempts']`/`login_lock_until`);
+  `session_regenerate_id(true)` setelah `password_verify` sukses
+  (anti session-fixation); counter di-reset saat login berhasil.
+- **`modules/api/read_*.php` (4 file)** — `SELECT *` diganti daftar kolom
+  eksplisit (least-privilege): `kendaraan` (6 kolom), `kendaraan_masuk`
+  (7 kolom), `pegawai` (7 kolom), `pelayananumum` (7 kolom).

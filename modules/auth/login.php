@@ -19,15 +19,25 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
   csrf_verify();
 }
 
+// Rate limiting: maks 5 percobaan gagal -> kunci 60 detik (berbasis sesi)
+$max_attempts   = 5;
+$lock_seconds   = 60;
+$login_attempts = (int)($_SESSION['login_attempts'] ?? 0);
+$lock_until     = (int)($_SESSION['login_lock_until'] ?? 0);
+$login_locked   = ($lock_until > time());
+if ($login_locked) {
+    $form_err = "Terlalu banyak percobaan login. Coba lagi dalam " . ($lock_until - time()) . " detik.";
+}
+
 // Sertakan file koneksi.php
 include_once '../../assets/config.php';
 
 // Definisikan variabel kosong untuk menyimpan pesan error
 $username = $password = "";
-$username_err = $password_err = $form_err = "";
+$username_err = $password_err = $form_err ?? "";
 
-// Tangani form submission saat admin mencoba untuk login
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+// Tangani form submission saat admin mencoba untuk login (lewati bila terkunci)
+if ($_SERVER["REQUEST_METHOD"] == "POST" && !$login_locked) {
   // Validasi username
   if (empty(trim($_POST["username"]))) {
     $username_err = "Mohon masukkan username.";
@@ -61,10 +71,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if ($stmt->fetch()) {
           // Memeriksa apakah password cocok
           if (password_verify($password, $hashed_password)) {
-            // Mulai session baru
-            if (session_status() === PHP_SESSION_NONE) { session_start(); }
+            // Regenerasi ID sesi mencegah session fixation
+            session_regenerate_id(true);
 
             // Menyimpan data di session variables
+            unset($_SESSION['login_attempts'], $_SESSION['login_lock_until']);
             $_SESSION["logged_in"] = true;
             $_SESSION["username"] = $username;
             $_SESSION["rules"] = $rules;
@@ -86,6 +97,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
       // Tutup statement
       $stmt->close();
+    }
+
+    // Catat percobaan kredensial salah (bukan error validasi kosong)
+    if ($username_err === "Username yang Anda masukkan tidak valid." || $password_err === "Password yang Anda masukkan tidak valid.") {
+      $_SESSION['login_attempts'] = $login_attempts + 1;
+      if ($_SESSION['login_attempts'] >= $max_attempts) {
+        $_SESSION['login_lock_until'] = time() + $lock_seconds;
+        $_SESSION['login_attempts'] = 0;
+      }
     }
   }
 

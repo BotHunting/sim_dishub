@@ -2,6 +2,7 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../core/Csrf.php';
+require_once '../../../core/upload.php';
 require_once '../../../assets/config.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
@@ -30,18 +31,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $foto_baru = null;
         if (!empty($_FILES['foto']['name'])) {
-            $ext = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
-            if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif'], true)) {
-                $error = 'File harus berupa gambar (jpg, jpeg, png, gif).';
+            // Gunakan helper upload aman
+            $saved = sim_save_upload($_FILES['foto'], '../templates/pengelolaan/', ['jpg', 'jpeg', 'png', 'gif', 'webp'], 5242880);
+            if ($saved !== null) {
+                $foto_baru = $saved;
             } else {
-                $dir = '../templates/pengelolaan/';
-                if (!is_dir($dir)) { mkdir($dir, 0755, true); }
-                $nama_safe = preg_replace('/[^\w\-]/', '_', $nama_barang);
-                $foto_baru = $dir . $nama_safe . '_' . uniqid() . '.' . $ext;
-                if (!move_uploaded_file($_FILES['foto']['tmp_name'], $foto_baru)) {
-                    $error = 'Gagal mengupload foto.';
-                    $foto_baru = null;
-                }
+                $error = 'File harus berupa gambar (jpg, jpeg, png, gif, webp) maksimal 5MB.';
             }
         }
 
@@ -49,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($foto_baru !== null) {
                 // Hapus foto lama
                 if (!empty($barang['foto'])) {
-                    $lama = $dir . basename((string)$barang['foto']);
+                    $lama = '../templates/pengelolaan/' . basename((string)$barang['foto']);
                     if (is_file($lama)) { unlink($lama); }
                 }
                 $stmt = $koneksi->prepare("UPDATE pengelolaan SET nomor_inventaris=?, nama_barang=?, jumlah=?, kondisi=?, foto=?, tahun=? WHERE id=?");
@@ -113,7 +108,7 @@ include_once 'header.php';
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Foto Saat Ini</label>
                                 <?php if (!empty($barang['foto'])): ?>
-                                    <div><img src="../pengelolaan/<?php echo e(basename((string)$barang['foto'])); ?>" alt="" class="img-thumbnail" style="max-height:110px;object-fit:cover"></div>
+                                    <div><img src="../templates/pengelolaan/<?php echo e(basename((string)$barang['foto'])); ?>" alt="" class="img-thumbnail" style="max-height:110px;object-fit:cover"></div>
                                 <?php else: ?>
                                     <span class="text-muted small">Tidak ada foto.</span>
                                 <?php endif; ?>

@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         error_log('tambah_terminal execute: ' . $stmt->error);
         $err = $stmt->error;
         $stmt->close();
-        $gagal('Gagal menyimpan data terminal: ' . $err);
+        $gagal('Gagal menyimpan data terminal.');
     }
     $stmt->close();
 

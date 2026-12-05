@@ -1,10 +1,11 @@
 <?php
 require_once '../../core/api_key.php';
 sim_api_require_key();
+sim_api_cors_headers();
 header('Content-Type: application/json');
 include_once 'koneksi.php';
 
-$nomor_kendaraan = $_GET['nomor_kendaraan'];
+$nomor_kendaraan = $_GET['nomor_kendaraan'] ?? '';
 
 if (!$nomor_kendaraan) {
     echo json_encode(['error' => 'Nomor kendaraan tidak diberikan']);

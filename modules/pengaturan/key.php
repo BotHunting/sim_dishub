@@ -1,5 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) { session_start(); } 
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 require_once '../../core/Csrf.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
@@ -9,14 +9,18 @@ if (!isset($_SESSION["logged_in"]) || $_SESSION["logged_in"] !== true) {
     exit;
 }
 
-// Inisialisasi array untuk menyimpan kunci
-$keys = array("rumbati", "fatagar", "arguni", "patipi", "atiati", "sekar", "wertuer");
+// Baca kunci yang diizinkan dari environment variable (DISHUB_AUTH_KEYS)
+// Format: comma-separated, contoh: "key1,key2,key3"
+// Fallback ke array kosong (tidak ada kunci valid) agar tidak ada hardcoded secret.
+$env_keys = getenv('DISHUB_AUTH_KEYS');
+$keys = $env_keys !== false && $env_keys !== '' ? array_map('trim', explode(',', $env_keys)) : [];
+
 $error_message = "";
 
 // Cek apakah form telah disubmit
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Periksa apakah kunci yang dimasukkan adalah salah satu dari yang diterima
-    if (in_array($_POST['key'], $keys)) {
+    if (in_array($_POST['key'], $keys, true)) {
         // Jika benar, simpan kunci di session
         $_SESSION['authenticator_key'] = $_POST['key'];
         // Redirect ke halaman panel.php
@@ -33,7 +37,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <h2>Set Authenticator Key</h2>
     <?php if (!empty($error_message)) : ?>
         <div class="alert alert-danger" role="alert">
-            <?php echo $error_message; ?>
+            <?php echo e($error_message); ?>
+        </div>
+    <?php endif; ?>
+    <?php if (empty($keys)): ?>
+        <div class="alert alert-warning">
+            <strong>Peringatan:</strong> Tidak ada kunci autentikator yang dikonfigurasi.
+            Set environment variable <code>DISHUB_AUTH_KEYS</code> (comma-separated) di server.
         </div>
     <?php endif; ?>
     <p>Masukkan kunci dari aplikasi autentikasi:</p>

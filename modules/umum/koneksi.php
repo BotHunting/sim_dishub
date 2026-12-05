@@ -3,11 +3,8 @@
 require_once __DIR__ . '/../../assets/config.php';
 
 // Set encoding UTF-8 untuk koneksi
-$koneksi->set_charset("utf8");
+$koneksi->set_charset("utf8mb4");
 
-// Fungsi untuk membersihkan input
-function bersihkanInput($data)
-{
-    global $koneksi;
-    return mysqli_real_escape_string($koneksi, stripslashes(htmlspecialchars(trim($data))));
-}
+// Fungsi bersihkanInput DIHAPUS — menggunakan mysqli_real_escape_string + htmlspecialchars
+// bersama-sama adalah ANTI-POLA keamanan. Gunakan prepared statement ($koneksi->prepare)
+// untuk query SQL dan fungsi e() dari core/Functions.php untuk output HTML.

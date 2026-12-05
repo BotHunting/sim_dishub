@@ -8,16 +8,15 @@ include_once '../../assets/config.php';
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Periksa apakah ID pegawai telah dikirim melalui metode POST
     if (isset($_POST['id'])) {
-        // Escape input pengguna untuk menghindari serangan SQL Injection
-        $id = mysqli_real_escape_string($koneksi, $_POST['id']);
-
-        // Query SQL untuk mengambil data pegawai berdasarkan ID
-        $sql = "SELECT nip, jabatan FROM pegawai WHERE id = '$id'";
-        $result = mysqli_query($koneksi, $sql);
+        // Gunakan prepared statement untuk mencegah SQL Injection
+        $stmt = $koneksi->prepare("SELECT nip, jabatan FROM pegawai WHERE id = ?");
+        $stmt->bind_param("i", $_POST['id']);
+        $stmt->execute();
+        $result = $stmt->get_result();
 
         if ($result) {
             // Jika query berhasil dieksekusi, kembalikan data sebagai JSON
-            $row = mysqli_fetch_assoc($result);
+            $row = $result->fetch_assoc();
             echo json_encode($row);
             exit();
         } else {
@@ -25,6 +24,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             echo json_encode(["error" => "Gagal mengambil data pegawai."]);
             exit();
         }
+        $stmt->close();
     }
 }
 

@@ -20,7 +20,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             header("Location: tambah_video.php?status=added");
             exit;
         } else {
-            $error = "Gagal menambahkan video: " . $stmt->error;
+            error_log("tambah_video error: " . $stmt->error);
+            $error = "Gagal menambahkan video.";
         }
         $stmt->close();
     } else {

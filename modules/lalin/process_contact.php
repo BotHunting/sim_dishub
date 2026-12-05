@@ -6,27 +6,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Get form data
-    $name = $_POST['nama'];
-    $email = $_POST['email'];
-    $subject = $_POST['subjek'];
-    $message = $_POST['pesan'];
+    $name = trim((string)($_POST['nama'] ?? ''));
+    $email = trim((string)($_POST['email'] ?? ''));
+    $subject_input = trim((string)($_POST['subjek'] ?? ''));
+    $message = trim((string)($_POST['pesan'] ?? ''));
 
-    // Validate data (optional)
-    // You can add checks for empty fields, email format, etc.
+    // Validasi: field wajib + format email + tolak CRLF pada header
+    if ($name === '' || $subject_input === '' || $message === '') {
+        header("Location: kontak.php?message=" . urlencode("Semua field harus diisi."));
+        exit();
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        header("Location: kontak.php?message=" . urlencode("Format email tidak valid."));
+        exit();
+    }
 
-    // Prepare email content (optional)
+    // Prepare email content
     $body = "Nama: $name\n";
     $body .= "Email: $email\n";
-    $body .= "Subjek: $subject\n\n";
+    $body .= "Subjek: $subject_input\n\n";
     $body .= "Pesan:\n$message";
 
-    // Send email notification (optional)
-    // You need to configure your email server settings for this to work.
-    $to = "dishubfakfak.lalulintas@gmail.com"; // Replace with your email address
-    $from = "[Sender Email Address]"; // Replace with a valid email address
+    // Send email notification
+    $to = "dishubfakfak.lalulintas@gmail.com";
     $subject = "Pesan dari Kontak ATCS";
-    $headers = "From: $from \r\n";
-    $headers .= "Reply-To: $email \r\n";
+    // Strip CRLF agar tidak bisa injeksi header email
+    $email_clean = str_replace(["\r", "\n"], '', $email);
+    $headers = "From: Dishub Fakfak <noreply@dishubfakfak.local>\r\n";
+    $headers .= "Reply-To: $email_clean\r\n";
     $headers .= "Content-Type: text/plain; charset=UTF-8";
 
     if (mail($to, $subject, $body, $headers)) {

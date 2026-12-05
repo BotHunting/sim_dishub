@@ -3,14 +3,15 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 require_once __DIR__ . '/../../assets/config.php';
 $query = "SELECT * FROM pelayananumum ORDER BY tanggal DESC";
 $stmt = $koneksi->prepare($query);
+$pelayanan = [];
 if ($stmt->execute()) {
     $result = $stmt->get_result();
-    $pelayanan = [];
     while ($row = $result->fetch_assoc()) {
         $pelayanan[] = $row;
     }
 } else {
-    die("Query error: " . $koneksi->error);
+    error_log("Query error pelayanan: " . $stmt->error);
+    // Generic error untuk halaman publik
 }
 $stmt->close();
 ?>

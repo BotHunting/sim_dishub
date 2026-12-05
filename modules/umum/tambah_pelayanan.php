@@ -42,7 +42,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     header("Location: pelayanan.php");
                     exit;
                 } else {
-                    $error = "Error: " . $stmt->error;
+                    error_log("tambah_pelayanan error: " . $stmt->error);
+                    $error = "Gagal menyimpan data.";
                 }
                 $stmt->close();
             }

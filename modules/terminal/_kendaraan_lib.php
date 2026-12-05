@@ -72,9 +72,8 @@ if (!function_exists('armada_simpan_masuk')) {
         $stmt->bind_param("ssssis", $nomor, $jenis, $trayek, $waktu, $penumpang, $asal);
         if (!$stmt->execute()) {
             error_log('armada_masuk execute: ' . $stmt->error);
-            $err = $stmt->error;
             $stmt->close();
-            return ['ok' => false, 'err' => 'Gagal menyimpan data armada masuk: ' . $err, 'nomor' => $nomor];
+            return ['ok' => false, 'err' => 'Gagal menyimpan data armada masuk.', 'nomor' => $nomor];
         }
         $stmt->close();
         return ['ok' => true, 'err' => '', 'nomor' => $nomor, 'asal' => $asal];
@@ -145,9 +144,8 @@ if (!function_exists('armada_simpan_keluar')) {
         );
         if (!$stmt->execute()) {
             error_log('armada_keluar execute: ' . $stmt->error);
-            $err = $stmt->error;
             $stmt->close();
-            return ['ok' => false, 'err' => 'Gagal menyimpan data armada keluar: ' . $err, 'nomor' => $nomor];
+            return ['ok' => false, 'err' => 'Gagal menyimpan data armada keluar.', 'nomor' => $nomor];
         }
         $stmt->close();
 

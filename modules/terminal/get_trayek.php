@@ -6,12 +6,11 @@ include_once '../../assets/config.php';
 
 // Periksa apakah parameter nomor kendaraan telah diterima dari request GET
 if (isset($_GET['nomor_kendaraan'])) {
-    // Escape input untuk mencegah serangan SQL Injection
-    $nomor_kendaraan = mysqli_real_escape_string($koneksi, $_GET['nomor_kendaraan']);
-
-    // Query untuk mengambil data trayek dari tabel kendaraan_masuk berdasarkan nomor kendaraan yang dipilih
-    $sql = "SELECT trayek FROM kendaraan_masuk WHERE nomor_kendaraan = '$nomor_kendaraan'";
-    $result = $koneksi->query($sql);
+    // Gunakan prepared statement untuk mencegah SQL Injection
+    $stmt = $koneksi->prepare("SELECT trayek FROM kendaraan_masuk WHERE nomor_kendaraan = ?");
+    $stmt->bind_param("s", $_GET['nomor_kendaraan']);
+    $stmt->execute();
+    $result = $stmt->get_result();
 
     // Periksa apakah hasil query mengembalikan baris data
     if ($result->num_rows > 0) {
@@ -26,6 +25,7 @@ if (isset($_GET['nomor_kendaraan'])) {
         echo "";
     }
 
-    // Tutup koneksi ke database
+    // Tutup statement dan koneksi
+    $stmt->close();
     $koneksi->close();
 }

@@ -13,6 +13,19 @@
  */
 
 if (session_status() === PHP_SESSION_NONE) {
+    // Konfigurasi cookie session yang aman — harus dipanggil SEBELUM session_start()
+    // Secure: hanya lewat HTTPS (di produksi)
+    // HttpOnly: tidak aksesible via JavaScript (mitigasi XSS)
+    // SameSite=Lax: perlindungan CSRF dasar untuk navigasi normal
+    $secure = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'domain' => '',
+        'secure' => $secure,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 

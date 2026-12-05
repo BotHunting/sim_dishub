@@ -2,6 +2,7 @@
 require_once '../../../core/auth.php';
 sim_require_login('../login.php');
 require_once '../../../core/Csrf.php';
+require_once '../../../core/upload.php';
 require_once '../../../assets/config.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
@@ -19,18 +20,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $foto_path = null;
         $foto_error = $_FILES['foto']['error'] ?? UPLOAD_ERR_NO_FILE;
         if ($foto_error === UPLOAD_ERR_OK) {
-            $ext = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
-            if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif'], true)) {
-                $error = 'File harus berupa gambar (jpg, jpeg, png, gif).';
+            // Gunakan helper upload aman: nama file acak, validasi ekstensi/MIME/ukuran
+            $saved = sim_save_upload($_FILES['foto'], '../templates/pengelolaan/', ['jpg', 'jpeg', 'png', 'gif', 'webp'], 5242880);
+            if ($saved !== null) {
+                $foto_path = $saved; // Hanya nama file, path relatif dihandle di view
             } else {
-                $dir = '../templates/pengelolaan/';
-                if (!is_dir($dir)) { mkdir($dir, 0755, true); }
-                $nama_safe = preg_replace('/[^\w\-]/', '_', $nama_barang);
-                $foto_path = $dir . $nama_safe . '_' . uniqid() . '.' . $ext;
-                if (!move_uploaded_file($_FILES['foto']['tmp_name'], $foto_path)) {
-                    $error = 'Gagal mengupload foto.';
-                    $foto_path = null;
-                }
+                $error = 'File harus berupa gambar (jpg, jpeg, png, gif, webp) maksimal 5MB.';
             }
         } elseif ($foto_error !== UPLOAD_ERR_NO_FILE) {
             $error = 'Terjadi kesalahan saat mengupload foto.';
@@ -91,7 +86,7 @@ include_once 'header.php';
                                 <input type="number" class="form-control" id="tahun" name="tahun" value="<?php echo e($_POST['tahun'] ?? ''); ?>" required>
                             </div>
                             <div class="col-12">
-                                <label for="foto" class="form-label fw-semibold">Foto Barang <small class="text-muted fw-normal">(opsional, maks gambar jpg/png/gif)</small></label>
+                                <label for="foto" class="form-label fw-semibold">Foto Barang <small class="text-muted fw-normal">(opsional, maks gambar jpg/png/gif/webp 5MB)</small></label>
                                 <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
                             </div>
                         </div>

@@ -361,6 +361,12 @@ Penataan ulang seluruh modul `modules/terminal/` ke tema Admin Workspace (Bootst
 - **Sinkronisasi `database/dishub_sim.sql` dengan skema runtime** — dump kini memuat kolom hasil auto-migrasi: `jenis_angkutan` (VARCHAR 100 NULL setelah `nomor_kendaraan`) pada `kendaraan_masuk` & `kendaraan_keluar`; dan `status_verifikasi`, `alasan_status`, `updated_status_at`, `verified_by`, `ditandatangani`, `penandatangan` pada 6 tabel permohonan PKB (`mutasi_masuk/keluar`, `numpanguji_masuk/keluar`, `rubah_bentuk`, `rubah_sifat`). Dua tabel runtime `tarif_parkir` & `tarif_terminal` (dibuat `CREATE TABLE IF NOT EXISTS` oleh `pengaturan_biaya.php`/`proses_pembayaran.php`) ikut ditambahkan ke dump.
 - `php -l` `login.php`, `register.php`, `logout.php` — 0 error.
 
+**Follow-up 3.12.3 (lanjutan 28 — 2026-12-06) — Audit keamanan menyeluruh putaran 2:**
+- **`modules/lalin/process_contact.php` diperbaiki** — header injection email via `Reply-To: $_POST['email']` mentah ditutup: validasi field wajib, `filter_var` email, strip CRLF dari header, `From:` dummy tetap; variabel `$subject` bentrok dengan `$_POST['subjek']` diperbaiki.
+- **`modules/pkb/forms/` dihapus** — 3 file `php-email-form` yatim (`contact@example.com`, path include rusak, vektor spam relay tanpa auth).
+- **Hasil audit lengkap dicatat di `docs/AUDIT.md`** — temuan prioritas: `modules/api/read_*.php` + `tambah_kendaraan_masuk.php` masih memakai kredensial DB hardcoded (`root`/tanpa password) alih-alih `.env`; login tanpa rate limit; session cookie flags belum eksplisit; CORS `*` pada API; `SELECT *` pada `read_pegawai`/`read_pelayanan`. Diverifikasi aman: prepared statement, `view_file` realpath confinement, `api_key` `hash_equals`, `sim_save_upload`, `display_errors=0`, `.htaccess` blok `.env`/`.sql`.
+- `php -l` `process_contact.php` — 0 error.
+
 #### Detail Versi 3.12.2 — Fix Headers Already Sent & `$logged_in`
 
 Perbaikan fatal pasca migrasi massal ke `views/layouts/admin_header.php`:
@@ -467,6 +473,44 @@ Rangkaian audit end-to-end pada seluruh modul (`umum`, `terminal`, `parkir`, `pk
 - Fitur dasar sistem
 - Tabel database awal
 - Navigasi dasar
+
+## 📋 Riwayat Perbaikan & Pembaruan Sistem (Changelog)
+
+### 2026-12-06 — Audit Keamanan Menyeluruh & Perbaikan Lintas Modul
+Audit keamanan forensik di seluruh repositori (index.php, core/, config/, views/, modules/auth/, modules/umum/, modules/terminal/, modules/parkir/, modules/pkb/, modules/lalin/, modules/pengaturan/, modules/forms/, modules/api/) dengan temuan dan perbaikan sebagai berikut:
+
+**SQL Injection (Kritis/Tinggi):**
+- `modules/terminal/get_trayek.php` — Konversi dari `mysqli_real_escape_string` + interpolasi string ke **prepared statement**.
+- `modules/parkir/get_pegawai.php` — Sama, sekarang pakai prepared statement (`bind_param`).
+- `modules/terminal/get_pegawai.php` — Sama, sekarang pakai prepared statement.
+- `modules/umum/koneksi.php` & `modules/umum/admin/koneksi.php` — Fungsi berbahaya `bersihkanInput()` (campuran `mysqli_real_escape_string` + `htmlspecialchars`) **dihapus**; arahan gunakan prepared statement + fungsi `e()`.
+- `modules/api/*` (8 endpoint) — Hapus kredensial DB hardcoded (`root`, `''`, `dishub_sim`), ganti delegasi ke `assets/config.php`; hapus `die()` yang bocorkan detail error.
+
+**Kebocoran Data / RBAC / IDOR (Tinggi):**
+- `modules/pengaturan/key.php` — Kunci autentikator **hardcoded** dipindah ke environment variable `DISHUB_AUTH_KEYS` (comma-separated).
+- `modules/api/` (semua endpoint) — CORS `Access-Control-Allow-Origin: *` diganti **whitelist via `DISHUB_API_ALLOWED_ORIGINS`** (comma-separated); preflight `OPTIONS` ditangani aman.
+- `assets/config.php` — `die()` detail tabel missing diganti `http_response_code(500)` + pesan generik.
+- `modules/umum/pelayanan.php` — `die()` error SQL diganti `error_log()` + lanjut tanpa bocor ke publik.
+- `modules/terminal/forms/contact.php` — `die()` library missing diganti `error_log()` + `500` generik.
+
+**CSRF / XSS / Path Traversal / Upload (Sedang):**
+- `modules/umum/admin/upload_file.php` — Upload PDF: gunakan `sim_save_upload()` (whitelist ext, MIME via `getimagesize`, ukuran, nama file **acak 16-hex**); hapus nama file dari input user (`nama_jabatan`).
+- `modules/umum/admin/tambah_barang.php` & `edit_barang.php` — Upload gambar: pakai `sim_save_upload()` (whitelist jpg/jpeg/png/gif/webp, max 5MB, nama acak); hapus konstruksi nama file dari `nama_barang`.
+- `core/auth.php` & `config/app.php` — **Session cookie hardening**: `HttpOnly`, `Secure` (auto HTTPS detect), `SameSite=Lax` via `session_set_cookie_params()` sebelum `session_start()`.
+
+**Eksposur Informasi Sensitif (Sedang):**
+- `modules/lalin/tambah_video.php` — Error `$stmt->error` diganti `error_log()` + pesan user generik.
+- `modules/terminal/_kendaraan_lib.php` (2 fungsi), `modules/terminal/edit_kendaraan_keluar.php`, `modules/terminal/edit_kendaraan_masuk.php`, `modules/terminal/tambah_petugas.php`, `modules/terminal/tambah_terminal.php`, `modules/umum/tambah_pelayanan.php` — Semua `$stmt->error` yang terekspos ke user diganti `error_log()` + pesan generik.
+
+**File yang Diperbarui (ringkas):**
+`modules/terminal/get_trayek.php`, `modules/parkir/get_pegawai.php`, `modules/terminal/get_pegawai.php`, `modules/umum/koneksi.php`, `modules/umum/admin/koneksi.php`, `modules/pengaturan/key.php`, `core/api_key.php`, `modules/api/get_asal_terminal.php`, `modules/api/get_penumpang_masuk.php`, `modules/api/get_trayek.php`, `modules/api/get_waktu_kedatangan.php`, `modules/api/read_kendaraan.php`, `modules/api/read_kendaraan_masuk.php`, `modules/api/read_pegawai.php`, `modules/api/read_pelayanan.php`, `modules/api/tambah_kendaraan_keluar.php`, `modules/api/tambah_kendaraan_masuk.php`, `modules/umum/admin/upload_file.php`, `modules/umum/admin/tambah_barang.php`, `modules/umum/admin/edit_barang.php`, `core/auth.php`, `config/app.php`, `assets/config.php`, `modules/umum/pelayanan.php`, `modules/terminal/forms/contact.php`, `modules/lalin/tambah_video.php`, `modules/terminal/_kendaraan_lib.php`, `modules/terminal/edit_kendaraan_keluar.php`, `modules/terminal/edit_kendaraan_masuk.php`, `modules/terminal/tambah_petugas.php`, `modules/terminal/tambah_terminal.php`, `modules/umum/tambah_pelayanan.php`.
+
+> Seluruh file PHP yang diubah telah divalidasi dengan `php -l` (no syntax errors).
+
+**Follow-up 3.12.3 (lanjutan 29 — 2026-12-06) — Penutupan sisa temuan audit:**
+- **`modules/auth/login.php`** — rate limiting brute-force: maksimal 5 percobaan gagal → kunci 60 detik (session-based `login_attempts`/`login_lock_until`, pesan sisa waktu tampil ke user); `session_regenerate_id(true)` setelah `password_verify` sukses (anti session-fixation); counter reset saat login berhasil.
+- **`modules/api/read_*.php` (4 file)** — `SELECT *` diganti daftar kolom eksplisit sesuai skema (least-privilege; mencegah kolom sensitif di masa depan ikut terekspos ke Flutter): `read_kendaraan` (6 kolom), `read_kendaraan_masuk` (7 kolom), `read_pegawai` (7 kolom), `read_pelayanan` (7 kolom).
+- `php -l` 5 file — 0 error.
 
 ## 👥 Pengembang
 **Bot Hunting Company Limited**

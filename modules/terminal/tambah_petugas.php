@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         error_log('tambah_petugas execute: ' . $stmt->error);
         $err = $stmt->error;
         $stmt->close();
-        $gagal('Gagal menyimpan data petugas: ' . $err);
+        $gagal('Gagal menyimpan data petugas.');
     }
     $stmt->close();
 
