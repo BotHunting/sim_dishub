@@ -1,0 +1,145 @@
+- generic [active] [ref=f4e1]:
+  - navigation [ref=f4e2]:
+    - link " Admin Workspace" [ref=f4e3] [cursor=pointer]:
+      - /url: /modules/dashboard/index.php
+      - generic [ref=f4e4]: 
+      - text: Admin Workspace
+    - generic [ref=f4e5]: Utama
+    - link " Command Center" [ref=f4e6] [cursor=pointer]:
+      - /url: /modules/dashboard/index.php
+      - generic [ref=f4e7]: 
+      - text: Command Center
+    - generic [ref=f4e8]: Bidang
+    - button " Tata Usaha " [ref=f4e9] [cursor=pointer]:
+      - generic [ref=f4e10]: 
+      - text: Tata Usaha
+      - generic [ref=f4e11]: 
+    - button " Pengujian (PKB) " [ref=f4e12] [cursor=pointer]:
+      - generic [ref=f4e13]: 
+      - text: Pengujian (PKB)
+      - generic [ref=f4e14]: 
+    - button " Terminal & Angkutan " [ref=f4e15] [cursor=pointer]:
+      - generic [ref=f4e16]: 
+      - text: Terminal & Angkutan
+      - generic [ref=f4e17]: 
+    - button " Perparkiran " [ref=f4e18] [cursor=pointer]:
+      - generic [ref=f4e19]: 
+      - text: Perparkiran
+      - generic [ref=f4e20]: 
+    - button " Lalu Lintas & ATCS " [ref=f4e21] [cursor=pointer]:
+      - generic [ref=f4e22]: 
+      - text: Lalu Lintas & ATCS
+      - generic [ref=f4e23]: 
+    - button " Sistem " [ref=f4e24] [cursor=pointer]:
+      - generic [ref=f4e25]: 
+      - text: Sistem
+      - generic [ref=f4e26]: 
+  - banner [ref=f4e27]:
+    - text: 
+    - navigation "breadcrumb" [ref=f4e28]:
+      - list [ref=f4e29]:
+        - listitem [ref=f4e30]:
+          - link "Beranda" [ref=f4e31] [cursor=pointer]:
+            - /url: /index.php
+        - listitem [ref=f4e32]: / Command Center
+        - listitem [ref=f4e33]: / Command Center
+    - link " Portal Publik" [ref=f4e34] [cursor=pointer]:
+      - /url: /index.php
+      - generic [ref=f4e35]: 
+      - text: Portal Publik
+    - generic [ref=f4e36]: Kepala
+    - generic [ref=f4e37]: admin
+    - link " Logout" [ref=f4e38] [cursor=pointer]:
+      - /url: /modules/auth/logout.php
+      - generic [ref=f4e39]: 
+      - text: Logout
+  - generic [ref=f4e41]:
+    - generic [ref=f4e42]:
+      - generic [ref=f4e43]:
+        - heading "Selamat datang, admin" [level=1] [ref=f4e44]
+        - paragraph [ref=f4e45]:
+          - text: "Peran:"
+          - generic [ref=f4e46]: Kepala
+          - text: — berikut hal yang perlu tindakan Anda.
+      - generic [ref=f4e47]:
+        - link " Tambah Surat" [ref=f4e48] [cursor=pointer]:
+          - /url: ../umum/admin/tambah_surat.php
+          - generic [ref=f4e49]: 
+          - text: Tambah Surat
+        - link " Pelayanan" [ref=f4e50] [cursor=pointer]:
+          - /url: ../umum/admin/pelayanan.php
+          - generic [ref=f4e51]: 
+          - text: Pelayanan
+        - link " Input PKB" [ref=f4e52] [cursor=pointer]:
+          - /url: ../pkb/pengajuan.php
+          - generic [ref=f4e53]: 
+          - text: Input PKB
+        - link " Upload CCTV" [ref=f4e54] [cursor=pointer]:
+          - /url: ../lalin/tambah_video.php
+          - generic [ref=f4e55]: 
+          - text: Upload CCTV
+    - generic [ref=f4e56]:
+      - link [ref=f4e58] [cursor=pointer]:
+        - /url: ../umum/admin/pelayanan.php
+        - generic [ref=f4e60]:
+          - heading "3" [level=2] [ref=f4e61]
+          - text: Pelayanan Pending
+      - link [ref=f4e63] [cursor=pointer]:
+        - /url: ../umum/admin/disposisi.php
+        - generic [ref=f4e65]:
+          - heading "2" [level=2] [ref=f4e66]
+          - text: Disposisi Belum Selesai
+      - link [ref=f4e68] [cursor=pointer]:
+        - /url: ../umum/admin/riwayat_pinjam.php
+        - generic [ref=f4e70]:
+          - heading "7" [level=2] [ref=f4e71]
+          - text: Peminjaman Aktif
+      - link [ref=f4e73] [cursor=pointer]:
+        - /url: ../pkb/dashboard.php
+        - generic [ref=f4e75]:
+          - heading "4" [level=2] [ref=f4e76]
+          - text: Pengajuan PKB
+    - heading "Modul Kerja" [level=5] [ref=f4e77]
+    - generic [ref=f4e78]:
+      - link " Tata Usaha Surat, disposisi, kepegawaian & inventaris" [ref=f4e80] [cursor=pointer]:
+        - /url: ../umum/admin/index.php
+        - generic [ref=f4e82]:
+          - generic [ref=f4e83]: 
+          - generic [ref=f4e84]:
+            - heading "Tata Usaha" [level=6] [ref=f4e85]
+            - paragraph [ref=f4e86]: Surat, disposisi, kepegawaian & inventaris
+      - link " Terminal & Angkutan Armada, retribusi & jadwal terminal" [ref=f4e88] [cursor=pointer]:
+        - /url: ../terminal/index.php
+        - generic [ref=f4e90]:
+          - generic [ref=f4e91]: 
+          - generic [ref=f4e92]:
+            - heading "Terminal & Angkutan" [level=6] [ref=f4e93]
+            - paragraph [ref=f4e94]: Armada, retribusi & jadwal terminal
+      - link " Perparkiran & Retribusi Lokasi parkir, pembayaran & laporan" [ref=f4e96] [cursor=pointer]:
+        - /url: ../parkir/index.php
+        - generic [ref=f4e98]:
+          - generic [ref=f4e99]: 
+          - generic [ref=f4e100]:
+            - heading "Perparkiran & Retribusi" [level=6] [ref=f4e101]
+            - paragraph [ref=f4e102]: Lokasi parkir, pembayaran & laporan
+      - link " Pengujian Kendaraan (PKB) Rekomendasi mutasi, numpang uji & rubah" [ref=f4e104] [cursor=pointer]:
+        - /url: ../pkb/dashboard.php
+        - generic [ref=f4e106]:
+          - generic [ref=f4e107]: 
+          - generic [ref=f4e108]:
+            - heading "Pengujian Kendaraan (PKB)" [level=6] [ref=f4e109]
+            - paragraph [ref=f4e110]: Rekomendasi mutasi, numpang uji & rubah
+      - link " Lalu Lintas & CCTV Live CCTV, ATCS & rekayasa lalu lintas" [ref=f4e112] [cursor=pointer]:
+        - /url: ../lalin/index.php
+        - generic [ref=f4e114]:
+          - generic [ref=f4e115]: 
+          - generic [ref=f4e116]:
+            - heading "Lalu Lintas & CCTV" [level=6] [ref=f4e117]
+            - paragraph [ref=f4e118]: Live CCTV, ATCS & rekayasa lalu lintas
+      - link " Pengaturan Sistem Manajemen akun admin, testimoni & layanan." [ref=f4e120] [cursor=pointer]:
+        - /url: ../pengaturan/panel.php
+        - generic [ref=f4e122]:
+          - generic [ref=f4e123]: 
+          - generic [ref=f4e124]:
+            - heading "Pengaturan Sistem" [level=6] [ref=f4e125]
+            - paragraph [ref=f4e126]: Manajemen akun admin, testimoni & layanan.

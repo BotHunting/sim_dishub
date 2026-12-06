@@ -93,7 +93,8 @@ if (str_contains($aw_dir, 'modules/umum/admin')) {
     $aw_sub   = in_array($aw_file, ['tambah_video.php', 'edit_video.php'], true) ? 'lalin-kelola' : 'lalin-live';
 } elseif (str_contains($aw_dir, 'modules/pengaturan')) {
     $aw_group = 'sistem';
-    $aw_sub   = str_contains($aw_file, 'panel') ? 'sistem-akun' : 'sistem-layanan';
+    $aw_sub   = str_contains($aw_file, 'panel') ? 'sistem-akun'
+        : (str_contains($aw_file, 'audit_log') ? 'sistem-audit' : 'sistem-layanan');
 } elseif (str_contains($aw_dir, 'modules/dashboard')) {
     $aw_group = 'dashboard';
 }
@@ -143,6 +144,7 @@ $B = BASE_URL;
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?php echo e($au_title); ?> — Admin Workspace | SIM Dishub</title>
+    <link rel="icon" href="<?php echo BASE_URL; ?>/assets/img/favicon.png" type="image/png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
@@ -265,6 +267,7 @@ $B = BASE_URL;
     </a>
     <div class="collapse<?php echo $aw_grp_open('sistem', $au_active); ?>" id="grpSistem">
         <a class="nav-link<?php echo $aw_is_active('sistem-akun', $au_active); ?>" href="<?php echo $B; ?>/modules/pengaturan/panel.php">Manajemen Akun Admin</a>
+        <a class="nav-link<?php echo $aw_is_active('sistem-audit', $au_active); ?>" href="<?php echo $B; ?>/modules/pengaturan/audit_log.php">Audit Log Aktivitas</a>
         <a class="nav-link<?php echo $aw_is_active('sistem-menu', $au_active); ?>" href="<?php echo $B; ?>/modules/pengaturan/setting.php">Menu Pengaturan</a>
         <a class="nav-link<?php echo $aw_is_active('sistem-layanan', $au_active); ?>" href="<?php echo $B; ?>/modules/pengaturan/setting_pelayanan.php">Pengaturan Layanan &amp; Testimoni</a>
     </div>

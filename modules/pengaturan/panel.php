@@ -71,6 +71,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $param_password = $hashed_password;
             $param_rules = $rules;
             if ($stmt->execute()) {
+                sim_audit_log($koneksi, 'sistem', 'akun_tambah', 'admin', $stmt->insert_id,
+                    "Tambah akun admin {$username} (role {$rules}, NIP {$nip})");
                 $_SESSION['flash_success'] = "Akun {$username} berhasil ditambahkan.";
                 $stmt->close();
                 $koneksi->close();

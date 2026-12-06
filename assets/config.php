@@ -9,6 +9,7 @@ require_once __DIR__ . '/../config/database.php';
 // Helper global + CSRF (auto-load untuk semua halaman yang include config)
 require_once __DIR__ . '/../core/Functions.php';
 require_once __DIR__ . '/../core/Csrf.php';
+require_once __DIR__ . '/../core/Audit.php';
 
 // Pastikan tabel `pegawai_pkb` tersedia (pertahankan perilaku lama)
 $result = $koneksi->query("SHOW TABLES LIKE 'pegawai_pkb'");

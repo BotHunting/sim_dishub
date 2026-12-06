@@ -60,6 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->bind_param('ssisii', $nomor_inventaris, $nama_barang, $jumlah, $kondisi, $tahun, $id);
             }
             if ($stmt->execute()) {
+                sim_audit_log($koneksi, 'umum', 'edit', 'pengelolaan', $id, 'Edit barang inventaris');
                 $_SESSION['flash_success'] = 'Barang berhasil diperbarui.';
                 header('Location: pengelolaan.php');
                 exit;

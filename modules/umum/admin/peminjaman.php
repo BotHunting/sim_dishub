@@ -17,6 +17,7 @@ if (($_GET['aksi'] ?? '') === 'kembalikan') {
     $stmt = $koneksi->prepare("UPDATE pinjaman SET waktu_kembali = NOW(), status = 'Sudah Dikembalikan' WHERE id = ?");
     $stmt->bind_param('i', $id_pinjam);
     if ($stmt->execute()) {
+        sim_audit_log($koneksi, 'umum', 'kembalikan', 'pinjaman', $id_pinjam, 'Pengembalian barang pinjaman');
         $_SESSION['flash_success'] = 'Barang berhasil ditandai sudah dikembalikan.';
     } else {
         $_SESSION['flash_error'] = 'Gagal mengembalikan barang.';

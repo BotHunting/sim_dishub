@@ -93,7 +93,10 @@ if ($aksi === 'simpan') {
     }
 
     if ($stmt && $stmt->execute()) {
+        $new_id = $stmt->insert_id;
         $stmt->close();
+        sim_audit_log($koneksi, 'sistem', 'tambah_konten', $cfg['tabel'], $new_id,
+            "Tambah konten {$jenis}: " . trim((string)($_POST['nama'] ?? $_POST['sebutan'] ?? '')));
         $_SESSION['flash_success'] = 'Data berhasil disimpan.';
         header('Location: ' . $cfg['redirect']);
         exit;
@@ -170,6 +173,8 @@ if ($aksi === 'update') {
 
     if ($stmt && $stmt->execute()) {
         $stmt->close();
+        sim_audit_log($koneksi, 'sistem', 'edit_konten', $cfg['tabel'], $id,
+            "Edit konten {$jenis} #{$id}");
         $_SESSION['flash_success'] = 'Data berhasil diperbarui.';
         header('Location: ' . $cfg['redirect']);
         exit;
@@ -190,6 +195,8 @@ if ($aksi === 'hapus') {
     $stmt->bind_param('i', $id);
     if ($stmt->execute()) {
         $stmt->close();
+        sim_audit_log($koneksi, 'sistem', 'hapus_konten', $cfg['tabel'], $id,
+            "Hapus konten {$jenis} #{$id}");
         $_SESSION['flash_success'] = 'Data berhasil dihapus.';
         header('Location: ' . $cfg['redirect']);
         exit;

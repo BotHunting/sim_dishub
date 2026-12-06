@@ -19,6 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($id_barang > 0 && $id_pegawai > 0) {
         $stmt = $koneksi->prepare("INSERT INTO pinjaman (id_barang, id_pegawai) VALUES (?, ?)");
         if ($stmt && $stmt->bind_param('ii', $id_barang, $id_pegawai) && $stmt->execute()) {
+            sim_audit_log($koneksi, 'umum', 'pinjam', 'pinjaman', $stmt->insert_id,
+                "Pinjam barang #{$id_barang} oleh pegawai #{$id_pegawai}");
             $_SESSION['flash_success'] = 'Peminjaman barang berhasil disimpan.';
         } else {
             $_SESSION['flash_error'] = 'Gagal menyimpan peminjaman.';

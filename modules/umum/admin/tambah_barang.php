@@ -35,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $koneksi->prepare("INSERT INTO pengelolaan (nomor_inventaris, nama_barang, jumlah, kondisi, tahun, foto) VALUES (?, ?, ?, ?, ?, ?)");
             $stmt->bind_param('ssisis', $nomor_inventaris, $nama_barang, $jumlah, $kondisi, $tahun, $foto_path);
             if ($stmt->execute()) {
+                sim_audit_log($koneksi, 'umum', 'tambah', 'pengelolaan', $stmt->insert_id, 'Tambah barang inventaris');
                 $_SESSION['flash_success'] = 'Barang berhasil ditambahkan.';
                 header('Location: pengelolaan.php');
                 exit;

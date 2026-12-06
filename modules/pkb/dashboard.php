@@ -117,6 +117,30 @@ if ($res_antrean) {
     }
 }
 
+// --- Ekspor CSV antrean (filter & mode sama, tanpa LIMIT) ---
+if (($_GET['ekspor'] ?? '') === 'csv') {
+    $sql_csv = str_replace('LIMIT 50', 'LIMIT 10000', $sql_antrean);
+    $res_csv = $koneksi->query($sql_csv);
+    $csv_rows = [];
+    if ($res_csv) {
+        while ($r = $res_csv->fetch_assoc()) {
+            $csv_rows[] = [
+                $r['layanan'], $r['nomor_uji'], $r['nomor_kendaraan'], $r['nama_pemilik'],
+                $r['nomor_surat'], strtoupper((string)($r['status_verifikasi'] ?? 'pending')),
+                !empty($r['ditandatangani']) ? 'Ya' : 'Tidak',
+                $r['penandatangan'] ?? '', $r['verified_by'] ?? '', $r['alasan_status'] ?? '',
+                $r['created_at'], $r['updated_status_at'] ?? '',
+            ];
+        }
+    }
+    $nama_file = 'pkb_' . ($filter !== '' ? $filter . '_' : '') . ($mode !== '' ? $mode . '_' : '') . 'antrean_' . date('Ymd_His') . '.csv';
+    sim_csv_export($nama_file,
+        ['Layanan', 'Nomor Uji', 'Nomor Kendaraan', 'Nama Pemilik', 'Nomor Surat',
+         'Status Verifikasi', 'Ditandatangani', 'Penandatangan', 'Verifikator',
+         'Alasan/Catatan', 'Tanggal Pengajuan', 'Tanggal Update Status'],
+        $csv_rows);
+}
+
 // Daftar calon penandatangan untuk modal tanda tangan
 $daftar_penandatangan = pkb_daftar_penandatangan($koneksi);
 
@@ -253,6 +277,8 @@ include('../../views/layouts/admin_header.php');
                             <span class="badge bg-secondary"><?= count($antrean) ?></span>
                         </h5>
                         <input type="search" id="cariAntrean" class="form-control form-control-sm" placeholder="Cari nomor uji / plat / nama / surat..." style="width:280px">
+                        <a href="dashboard.php?<?= e(http_build_query(array_filter(['layanan' => $filter !== '' ? $filter : null, 'mode' => $mode !== '' ? $mode : null, 'ekspor' => 'csv']))) ?>"
+                           class="btn btn-sm btn-outline-success" title="Ekspor CSV sesuai filter aktif"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
                     </div>
                     <ul class="nav nav-pills gap-2 mb-3">
                         <?php foreach ($pills as $key => $label): ?>
@@ -306,6 +332,10 @@ include('../../views/layouts/admin_header.php');
                                         <td><?= e(date('d-m-Y H:i', strtotime($row['created_at']))) ?></td>
                                         <td class="text-end text-nowrap">
                                             <a href="cetak.php?layanan=<?= e($row['layanan_key']) ?>&id=<?= (int)$row['id'] ?>" class="btn btn-success btn-sm" title="Cetak Surat Rekomendasi (PDF)" target="_blank"><i class="bi bi-printer"></i></a>
+                                            <button type="button" class="btn btn-info btn-sm" title="Riwayat Nomor Uji"
+                                                data-layanan="<?= e($row['layanan_key']) ?>" data-id="<?= (int)$row['id'] ?>"
+                                                data-nomor="<?= e($row['nomor_uji']) ?>"
+                                                onclick="pkbRiwayat(this)"><i class="bi bi-clock-history"></i></button>
                                             <?php if ($mode !== 'selesai'): ?>
                                                 <a href="edit.php?layanan=<?= e($row['layanan_key']) ?>&id=<?= (int)$row['id'] ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
                                                 <a href="hapus.php?layanan=<?= e($row['layanan_key']) ?>&id=<?= (int)$row['id'] ?>&csrf_token=<?= e($csrf) ?>&kembali=<?= e(urlencode($kembali)) ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus data ini?')"><i class="bi bi-trash"></i></a>
@@ -401,6 +431,21 @@ include('../../views/layouts/admin_header.php');
     </div>
 </div>
 
+<!-- Modal riwayat nomor uji -->
+<div class="modal fade" id="modalRiwayat" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-clock-history me-1"></i> Riwayat Nomor Uji</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body" id="isiRiwayat">
+                <div class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm"></div> Memuat...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var cari = document.getElementById('cariAntrean');
@@ -444,6 +489,18 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('fs_alasan').required = (mode === 'reject');
 
         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalStatusPkb')).show();
+    };
+
+    window.pkbRiwayat = function (btn) {
+        var isi = document.getElementById('isiRiwayat');
+        isi.innerHTML = '<div class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm"></div> Memuat...</div>';
+        var url = 'riwayat.php?layanan=' + encodeURIComponent(btn.dataset.layanan) + '&id=' + encodeURIComponent(btn.dataset.id);
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRiwayat')).show();
+        fetch(url).then(function (r) { return r.text(); }).then(function (html) {
+            isi.innerHTML = html;
+        }).catch(function () {
+            isi.innerHTML = '<div class="alert alert-danger mb-0">Gagal memuat riwayat.</div>';
+        });
     };
 
     document.getElementById('formStatusPkb').addEventListener('submit', function (ev) {

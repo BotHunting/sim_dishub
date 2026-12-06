@@ -25,8 +25,8 @@ if ($keyword !== '') {
     $like = '%' . strtoupper($keyword) . '%';
     foreach ($TABEL as $tabel => $label) {
         $stmt = $koneksi->prepare(
-            "SELECT nomor_kendaraan, nomor_uji, nama_pemilik, nomor_surat, created_at,
-                    status_verifikasi, alasan_status, ditandatangani
+            "SELECT id, '{$tabel}' AS layanan_key, nomor_kendaraan, nomor_uji, nama_pemilik, nomor_surat, created_at,
+                    status_verifikasi, alasan_status, ditandatangani, penandatangan, verified_by
              FROM `$tabel`
              WHERE UPPER(nomor_uji) LIKE ? OR UPPER(nomor_kendaraan) LIKE ?
              ORDER BY created_at DESC LIMIT 20"
@@ -93,6 +93,7 @@ if ($keyword !== '') {
                                     <th>Nomor Surat</th>
                                     <th>Tanggal Masuk</th>
                                     <th>Status</th>
+                                    <th style="width:90px">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -120,6 +121,11 @@ if ($keyword !== '') {
                                                 <div class="text-muted small mt-1"><?= e($row['alasan_status']) ?></div>
                                             <?php endif; ?>
                                         </td>
+                                        <td>
+                                            <button type="button" class="btn btn-info btn-sm" title="Riwayat Nomor Uji"
+                                                data-layanan="<?= e($row['layanan_key']) ?>" data-id="<?= (int)$row['id'] ?>"
+                                                onclick="pkbRiwayat(this)"><i class="bi bi-clock-history"></i></button>
+                                        </td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -141,5 +147,33 @@ if ($keyword !== '') {
         </div>
     </section>
 </main>
+
+<!-- Modal riwayat nomor uji -->
+<div class="modal fade" id="modalRiwayat" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-clock-history me-1"></i> Riwayat Nomor Uji</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body" id="isiRiwayat">
+                <div class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm"></div> Memuat...</div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function pkbRiwayat(btn) {
+    var isi = document.getElementById('isiRiwayat');
+    isi.innerHTML = '<div class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm"></div> Memuat...</div>';
+    var url = 'riwayat.php?layanan=' + encodeURIComponent(btn.dataset.layanan) + '&id=' + encodeURIComponent(btn.dataset.id);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRiwayat')).show();
+    fetch(url).then(function (r) { return r.text(); }).then(function (html) {
+        isi.innerHTML = html;
+    }).catch(function () {
+        isi.innerHTML = '<div class="alert alert-danger mb-0">Gagal memuat riwayat.</div>';
+    });
+}
+</script>
 
 <?php include('footer.php'); ?>

@@ -9,6 +9,8 @@
 require_once __DIR__ . '/_init.php';
 require_once __DIR__ . '/../../core/upload.php';
 
+sim_require_login('../auth/login.php');
+
 $aksi = $_REQUEST['aksi'] ?? '';
 $dir  = 'assets/img/trainers/';
 
@@ -66,6 +68,7 @@ if ($aksi === 'simpan') {
     $stmt->bind_param('ssssssss', $nama, $jabatan, $deskripsi, $foto, $twitter, $facebook, $instagram, $linkedin);
 
     if ($stmt->execute()) {
+        sim_audit_log($koneksi, 'pkb', 'tambah_pegawai', 'pegawai_pkb', $stmt->insert_id, "Tambah pegawai PKB: {$nama}");
         $_SESSION['flash_success'] = 'Data pegawai berhasil ditambahkan.';
     } else {
         pkb_hapus_foto($foto, $dir);
@@ -116,6 +119,7 @@ if ($aksi === 'update') {
     $stmt->bind_param('ssssssssi', $nama, $jabatan, $deskripsi, $foto, $twitter, $facebook, $instagram, $linkedin, $id);
 
     if ($stmt->execute()) {
+        sim_audit_log($koneksi, 'pkb', 'edit_pegawai', 'pegawai_pkb', $id, "Edit pegawai PKB: {$nama}");
         $_SESSION['flash_success'] = 'Data pegawai berhasil diperbarui.';
     } else {
         $_SESSION['flash_error'] = 'Gagal memperbarui data pegawai.';
@@ -141,6 +145,7 @@ if ($aksi === 'hapus') {
         $stmt->bind_param('i', $id);
         if ($stmt->execute()) {
             pkb_hapus_foto($foto_lama, $dir);
+            sim_audit_log($koneksi, 'pkb', 'hapus_pegawai', 'pegawai_pkb', $id, 'Hapus pegawai PKB');
             $_SESSION['flash_success'] = 'Data pegawai berhasil dihapus.';
         } else {
             $_SESSION['flash_error'] = 'Gagal menghapus data pegawai.';

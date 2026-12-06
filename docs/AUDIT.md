@@ -550,3 +550,14 @@ Ringkasan kondisi terkini:
 
 **Status: AMAN untuk deployment dengan catatan** — isi `.env` produksi,
 set `APP_DEBUG=false`, dan uji fungsional end-to-end via browser.
+
+### Tindak lanjut audit web — 6 Desember 2026
+
+- **SEDANG — konfigurasi cookie sesi pada login**: `modules/auth/login.php`
+  kini memuat `config/app.php` sebelum `core/Csrf.php`, sehingga sesi dimulai
+  setelah cookie `HttpOnly`, `Secure` (saat HTTPS), dan `SameSite=Lax`
+  dikonfigurasi.
+- **SEDANG — akses direktori repositori**: `.htaccess` kini menolak akses
+  HTTP ke `.git` dan isinya. Tetap pastikan aturan ini diterapkan oleh Apache
+  (`mod_rewrite` aktif dan `AllowOverride` mengizinkan `.htaccess`) atau
+  gunakan aturan setara pada konfigurasi virtual host.

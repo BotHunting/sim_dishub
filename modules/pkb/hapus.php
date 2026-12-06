@@ -32,6 +32,9 @@ $stmt = $koneksi->prepare("DELETE FROM `$layanan` WHERE id = ?");
 $stmt->bind_param('i', $id);
 $ok = $stmt->execute();
 $stmt->close();
+if ($ok) {
+    sim_audit_log($koneksi, 'pkb', 'hapus', $layanan, $id, 'Hapus data ' . $layanan);
+}
 
 header('Location: ' . $kembali . $sep . 'status=' . ($ok ? 'deleted' : 'error'));
 exit;

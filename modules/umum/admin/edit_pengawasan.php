@@ -36,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $koneksi->prepare("UPDATE pengawasan SET nomor_surat=?, jenis_pengawasan=?, tanggal=?, deskripsi=?, status=?, file_google_drive=? WHERE id=?");
         $stmt->bind_param('ssssssi', $nomor_surat, $jenis_pengawasan, $tanggal, $deskripsi, $status, $file_drive, $id);
         if ($stmt->execute()) {
+            sim_audit_log($koneksi, 'umum', 'edit', 'pengawasan', $id, 'Edit SPT/pengawasan');
             $_SESSION['flash_success'] = 'Data pengawasan berhasil diperbarui.';
             header('Location: pengawasan.php');
             exit;

@@ -5,6 +5,7 @@
     RewriteEngine On
 
     # Blokir akses langsung ke file/env sensitif
+    RewriteRule (^|/)\.git(?:/|$) - [F,L,NC]
     RewriteRule (^|/)\.env - [F,L]
     RewriteRule ^(config|core|database|includes)/ - [F,L]
 

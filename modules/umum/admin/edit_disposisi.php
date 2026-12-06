@@ -45,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->bind_param('ssssssi', $tanggal, $pengirim, $penerima, $judul, $isi, $status, $id);
         }
         if ($stmt->execute()) {
+            sim_audit_log($koneksi, 'umum', 'edit', 'disposisi', $id, "Edit disposisi: {$judul}");
             $_SESSION['flash_success'] = 'Disposisi berhasil diperbarui.';
             header('Location: disposisi.php');
             exit;

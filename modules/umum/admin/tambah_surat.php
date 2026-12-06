@@ -27,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $koneksi->prepare("INSERT INTO suratmenyurat (nomor_surat, tanggal, pengirim, penerima, subjek, isi, status, file_google_drive) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
         $stmt->bind_param('ssssssss', $nomor_surat, $tanggal, $pengirim, $penerima, $subjek, $isi, $status, $file_gd);
         if ($stmt->execute()) {
+            sim_audit_log($koneksi, 'umum', 'tambah', 'suratmenyurat', $stmt->insert_id, "Tambah surat: {$nomor_surat} — {$subjek}");
             $_SESSION['flash_success'] = 'Surat berhasil ditambahkan.';
             header('Location: surat_menyurat.php');
             exit;

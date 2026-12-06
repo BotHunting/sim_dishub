@@ -60,6 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
     $stmt = $koneksi->prepare($sql);
     $stmt->bind_param('ssssssi', $nomor_kendaraan, $nomor_uji, $nama_pemilik, $kolom_val, $nomor_surat, $link_gdrive, $id);
     if ($stmt->execute()) {
+        sim_audit_log($koneksi, 'pkb', 'edit', $tabel, $id,
+            "Edit {$label} — nomor uji {$nomor_uji}");
         header('Location: dashboard.php?status=updated');
         exit;
     }

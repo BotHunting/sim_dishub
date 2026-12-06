@@ -43,6 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $koneksi->prepare("UPDATE suratmenyurat SET nomor_surat=?, tanggal=?, pengirim=?, penerima=?, subjek=?, isi=?, status=?, file_google_drive=? WHERE id=?");
         $stmt->bind_param('ssssssssi', $nomor_surat, $tanggal, $pengirim, $penerima, $subjek, $isi, $status, $file_drive, $id);
         if ($stmt->execute()) {
+            sim_audit_log($koneksi, 'umum', 'edit', 'suratmenyurat', $id, "Edit surat: {$nomor_surat}");
             $_SESSION['flash_success'] = 'Surat berhasil diperbarui.';
             header('Location: surat_menyurat.php');
             exit;

@@ -78,6 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             if ($stmt && $stmt->execute()) {
+                sim_audit_log($koneksi, 'pkb', 'input', $cfg['tabel'], $stmt->insert_id,
+                    "Pengajuan {$cfg['label']} — nomor uji {$nomor_uji}, kendaraan {$nomor_kendaraan}");
                 $success = [
                     'layanan'      => $cfg['label'],
                     'nomor_uji'    => $nomor_uji,

@@ -14,6 +14,20 @@ if ($res) {
 }
 $stmt->close();
 
+// Ekspor CSV — data yang sama dengan tabel (status != Approved)
+if (($_GET['ekspor'] ?? '') === 'csv') {
+    $csv_rows = [];
+    foreach ($rows as $r) {
+        $csv_rows[] = [
+            $r['nomor_surat'] ?? '', $r['tanggal'] ?? '', $r['jenis_laporan'] ?? '',
+            $r['isi'] ?? '', $r['status'] ?? '', $r['file_google_drive'] ?? '',
+        ];
+    }
+    sim_csv_export('laporan_tu_' . date('Ymd_His') . '.csv',
+        ['Nomor Surat', 'Tanggal', 'Jenis Laporan', 'Isi', 'Status', 'Link Lampiran'],
+        $csv_rows);
+}
+
 $page_title  = 'Laporan Tata Usaha';
 $active_menu = 'tu-laporan';
 include_once 'header.php';
@@ -34,6 +48,7 @@ include_once 'header.php';
             </div>
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <input type="search" id="cariLaporan" class="form-control form-control-sm" placeholder="Cari nomor / jenis..." style="max-width:220px">
+                <a href="laporan.php?ekspor=csv" class="btn btn-sm btn-outline-success" title="Ekspor CSV"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
                 <?php if ($rules !== 'Staff') : ?>
                     <a href="tambah_laporan.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah</a>
                     <a href="riwayat_laporan.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-clock-history me-1"></i>Riwayat</a>

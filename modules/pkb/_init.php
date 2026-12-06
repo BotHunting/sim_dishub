@@ -159,6 +159,46 @@ if (!function_exists('pkb_daftar_penandatangan')) {
     }
 }
 
+if (!function_exists('pkb_riwayat_nomor_uji')) {
+    /**
+     * Riwayat kronologis SELURUH permohonan untuk satu nomor uji
+     * (dinormalisasi kapital tanpa spasi), lintas 6 tabel PKB.
+     * Mengembalikan array baris terurut created_at ASC.
+     */
+    function pkb_riwayat_nomor_uji(mysqli $koneksi, string $nomor_uji): array
+    {
+        pkb_ensure_verifikasi($koneksi);
+        $bersih = sim_clean_vehicle_code($nomor_uji);
+        if ($bersih === '') {
+            return [];
+        }
+        $parts = [];
+        foreach (pkb_tabel_pengajuan() as $tabel => $label) {
+            $parts[] = "SELECT '{$label}' AS layanan, '{$tabel}' AS layanan_key, id,
+                        nomor_kendaraan, nomor_uji, nama_pemilik, nomor_surat, created_at,
+                        status_verifikasi, alasan_status, updated_status_at, verified_by,
+                        ditandatangani, penandatangan
+                        FROM `{$tabel}`
+                        WHERE REPLACE(UPPER(nomor_uji), ' ', '') = ?";
+        }
+        $sql = implode(' UNION ALL ', $parts) . ' ORDER BY created_at ASC, id ASC';
+        $stmt = $koneksi->prepare($sql);
+        if (!$stmt) {
+            return [];
+        }
+        // 6 placeholder '?' — bind satu per tabel
+        $stmt->bind_param(str_repeat('s', count($parts)), ...array_fill(0, count($parts), $bersih));
+        $stmt->execute();
+        $res = $stmt->get_result();
+        $rows = [];
+        while ($r = $res->fetch_assoc()) {
+            $rows[] = $r;
+        }
+        $stmt->close();
+        return $rows;
+    }
+}
+
 if (!function_exists('pkb_badge_status')) {
     /** Badge Bootstrap untuk status verifikasi PKB. */
     function pkb_badge_status(?string $status): string

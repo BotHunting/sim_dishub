@@ -22,6 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $koneksi->prepare("INSERT INTO pengawasan (nomor_surat, jenis_pengawasan, tanggal, deskripsi, status, file_google_drive) VALUES (?, ?, ?, ?, ?, ?)");
         $stmt->bind_param('ssssss', $nomor_surat, $jenis_pengawasan, $tanggal, $deskripsi, $status, $file_gd);
         if ($stmt->execute()) {
+            sim_audit_log($koneksi, 'umum', 'tambah', 'pengawasan', $stmt->insert_id, 'Tambah SPT/pengawasan');
             $_SESSION['flash_success'] = 'SPT berhasil ditambahkan.';
             header('Location: pengawasan.php');
             exit;

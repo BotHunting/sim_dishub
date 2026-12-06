@@ -26,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $koneksi->prepare("INSERT INTO disposisi (tanggal, pengirim, penerima, judul, isi, file_google_drive, status) VALUES (?, ?, ?, ?, ?, ?, ?)");
         $stmt->bind_param('sssssss', $tanggal, $pengirim, $penerima, $judul, $isi, $file_gd, $status);
         if ($stmt->execute()) {
+            sim_audit_log($koneksi, 'umum', 'tambah', 'disposisi', $stmt->insert_id, "Tambah disposisi: {$judul}");
             $_SESSION['flash_success'] = 'Disposisi berhasil ditambahkan.';
             header('Location: disposisi.php');
             exit;

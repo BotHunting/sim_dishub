@@ -1,5 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) { session_start(); }
+require_once '../../config/app.php';
 require_once '../../core/Csrf.php';
 
 // Ambil parameter redirect yang aman (hanya path relatif internal)

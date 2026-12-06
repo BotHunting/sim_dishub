@@ -43,6 +43,9 @@ if (!function_exists('tu_aksi_hapus')) {
             $stmt->bind_param('i', $id);
             $ok = (bool)$stmt->execute();
             $stmt->close();
+            if ($ok && function_exists('sim_audit_log')) {
+                sim_audit_log($koneksi, 'umum', 'hapus', $tabel, $id, 'Hapus data ' . $tabel);
+            }
         }
         $_SESSION['flash_' . ($ok ? 'success' : 'error')] = $ok
             ? 'Data berhasil dihapus.'

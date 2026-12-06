@@ -29,7 +29,7 @@ $jumlah_inventaris = count_rows($koneksi, 'pengelolaan');
         <img src="assets/img/hero-bg.jpg" alt="" data-aos="fade-in">
 
         <div class="container">
-            <h2 data-aos="fade-up" data-aos-delay="100" class="">Sistem Informasi,<br>Dinas Perhubungan Kabupten Fakfak
+            <h2 data-aos="fade-up" data-aos-delay="100" class="">Sistem Informasi,<br>Dinas Perhubungan Kabupaten Fakfak
             </h2>
             <p data-aos="fade-up" data-aos-delay="200">Menuju Fakfak yang Terhubung dan Nyaman: Bersinergi Mewujudkan
                 Sistem Transportasi yang Aman, Efisien, dan Berkelanjutan</p>

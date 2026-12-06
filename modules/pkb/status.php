@@ -51,6 +51,10 @@ if ($aksi === 'ttd') {
     $stmt->bind_param('sssi', $penandatangan, $username, $alasan, $id);
     $ok = $stmt->execute();
     $stmt->close();
+    if ($ok) {
+        sim_audit_log($koneksi, 'pkb', 'ttd', $layanan, $id,
+            "Tanda tangan {$TABEL[$layanan]} #{$id} oleh {$penandatangan}" . ($alasan !== '' ? " — {$alasan}" : ''));
+    }
     header('Location: ' . $kembali . $sep . 'status=' . ($ok ? 'ttd' : 'error'));
     exit;
 }
@@ -72,6 +76,10 @@ $stmt = $koneksi->prepare(
 $stmt->bind_param('sssii', $status, $alasan, $username, $reset_ttd, $reset_ttd, $id);
 $ok = $stmt->execute();
 $stmt->close();
+if ($ok) {
+    sim_audit_log($koneksi, 'pkb', 'status', $layanan, $id,
+        "Status {$TABEL[$layanan]} #{$id} -> {$status}" . ($alasan !== '' ? " ({$alasan})" : ''));
+}
 
 header('Location: ' . $kembali . $sep . 'status=' . ($ok ? 'ok' : 'error'));
 exit;

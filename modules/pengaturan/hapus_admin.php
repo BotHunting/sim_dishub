@@ -85,6 +85,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $delete_stmt->close();
     
     if ($delete_result) {
+        sim_audit_log($koneksi, 'sistem', 'akun_hapus', 'admin', null, "Hapus akun admin {$username}");
         $_SESSION['flash_success'] = "Admin $username berhasil dihapus.";
     } else {
         $_SESSION['flash_error'] = "Gagal menghapus admin.";

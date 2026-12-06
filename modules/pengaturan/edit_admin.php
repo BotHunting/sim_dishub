@@ -38,6 +38,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && $username_lama !== '') {
         $param_rules = in_array($_POST['rules'] ?? '', ['Staff', 'Kepala'], true) ? $_POST['rules'] : 'Staff';
         $stmt->bind_param("ssssss", $param_nip, $param_nama, $param_username, $param_password, $param_rules, $username_lama);
         if ($stmt->execute()) {
+            sim_audit_log($koneksi, 'sistem', 'akun_edit', 'admin', null,
+                "Edit akun {$username_lama} -> username {$param_username}, role {$param_rules}");
             if ($param_username !== $username_lama) {
                 $_SESSION['username'] = $param_username;
             }

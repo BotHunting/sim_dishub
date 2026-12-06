@@ -180,6 +180,19 @@ Audit keamanan forensik seluruh repositori — detail lengkap per file ada di `d
 - **UX navigasi**: helper `sim_safe_return_url()` (anti-open-redirect) diterapkan di 30+ file — tombol "Kembali"/"Batal" memakai `$returnUrl` + `history.back()`; `pengelolaan.php` dirapikan (kontrol satu baris, thumbnail `alt`/`lazy`/`onerror`).
 - `php -l` seluruh file yang diubah — 0 error.
 
+### 2026-12-06 — Perbaikan Hasil Uji Browser (Playwright)
+- **`index.php`** — typo hero "Kabupten" → "Kabupaten".
+- **`views/layouts/admin_header.php`** — tambah `<link rel="icon">` favicon (menghilangkan 404 `/favicon.ico` di seluruh halaman Admin Workspace).
+- Diverifikasi live: login `admin` OK, seluruh menu navbar + sidebar Admin Workspace HTTP 200, counter statistik animasi normal (62 pegawai, 8 pelayanan, 4 inventaris), 0 error console.
+
+### 2026-12-06 — Fitur Lanjutan: Audit Log, Riwayat Nomor Uji PKB & Ekspor CSV
+- **Audit log aktivitas** — tabel `audit_log` (idempotent) + helper `sim_audit_log()` di `core/Audit.php`; aksi penting tercatat otomatis: PKB (status/ttd/CRUD permohonan), Tata Usaha (disposisi, surat, peminjaman/pengembalian inventaris), Pengaturan (manajemen akun, testimoni). Halaman viewer baru `modules/pengaturan/audit_log.php` (khusus admin/Kepala) dengan filter modul, aksi, dan kata kunci; menu "Audit Log" ditambahkan di grup Sistem sidebar.
+- **Riwayat kronologis nomor uji PKB** — helper `pkb_riwayat_nouji()` di `modules/pkb/_init.php` menggabungkan 6 tabel (`mutasi_masuk/keluar`, `numpanguji_masuk/keluar`, `rubah_bentuk`, `rubah_sifat`) dengan normalisasi nomor uji (kapital & tanpa spasi), menampilkan tanggal, status, alasan, penandatangan, dan info kelayakan aturan 3 bulan. Modal "Riwayat" tersedia di `dashboard.php` dan `cek_status.php`; halaman `modules/pkb/riwayat.php` untuk lookup langsung.
+- **Ekspor CSV terfilter** — `sim_csv_export()` (anti formula-injection, UTF-8 BOM) dipakai di `modules/pkb/dashboard.php` (`?ekspor=csv`, mengikuti filter status/layanan) dan `modules/umum/admin/laporan.php`; header `Content-Type: text/csv` + `Content-Disposition` attachment.
+- **Auth guard** — `sim_require_login()`/`sim_require_kepala()` ditambahkan ke handler yang belum terproteksi: `pkb/proses.php`, `pkb/status.php`, `pengaturan/proses.php`, `pengaturan/panel.php`, `pengaturan/edit_admin.php`, `pengaturan/hapus_admin.php`, dan handler mutasi `umum/admin/` (`pinjam_barang`, `peminjaman`, `tambah_*`/`edit_*` disposisi/surat/pengawasan/barang).
+- File baru: `core/Audit.php`, `modules/pengaturan/audit_log.php`, `modules/pkb/riwayat.php`. File diubah: `pkb/_init.php`, `pkb/dashboard.php`, `pkb/cek_status.php`, `pkb/status.php`, `pkb/hapus.php`, `pkb/edit.php`, `pkb/pengajuan.php`, `pkb/proses.php`, `umum/admin/_tu.php`, `umum/admin/laporan.php`, `umum/admin/pinjam_barang.php`, `umum/admin/peminjaman.php`, `umum/admin/tambah_*`/`edit_*` (disposisi, surat, pengawasan, barang), `pengaturan/panel.php`, `pengaturan/edit_admin.php`, `pengaturan/hapus_admin.php`, `pengaturan/proses.php`, `views/layouts/admin_header.php`.
+- `php -l` seluruh file — 0 error; uji live: halaman audit log 200, ekspor CSV PKB mengembalikan `text/csv` valid tanpa warning.
+
 > Laporan audit keamanan lengkap (temuan, status per kategori, sisa hutang): **`docs/AUDIT.md`**.
 
 ## 👥 Pengembang
