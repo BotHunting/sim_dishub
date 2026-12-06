@@ -22,6 +22,12 @@ if (!$row) {
     exit;
 }
 
+// URL kembali yang aman (dari parameter return atau referer)
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'laporan.php'
+);
+
 // Proses simpan perubahan (self-posting)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
@@ -76,7 +82,7 @@ include_once '../../views/layouts/admin_header.php'; ?>
             <div class="card border-0 shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Petugas</h5>
-                    <a href="laporan.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali ke Data Petugas</a>
+                    <a href="<?= e($returnUrl) ?>" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>Kembali ke Data Petugas</a>
                 </div>
                 <div class="card-body">
                     <?php if (!empty($_SESSION['flash_error'])): ?>
@@ -123,7 +129,7 @@ include_once '../../views/layouts/admin_header.php'; ?>
                         </div>
                         <hr>
                         <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
-                        <a href="laporan.php" class="btn btn-outline-secondary ms-2">Batal</a>
+                        <a href="<?= e($returnUrl) ?>" class="btn btn-outline-secondary ms-2" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Batal</a>
                     </form>
                 </div>
             </div>

@@ -36,6 +36,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $page_title  = 'Tambah Pegawai';
 $active_menu = 'tu-kepegawaian';
+
+// URL kembali yang aman
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'pegawai.php'
+);
+
 include_once 'header.php';
 ?>
 <div class="container-fluid">
@@ -44,7 +51,7 @@ include_once 'header.php';
             <div class="card border-0 shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>Tambah Pegawai</h5>
-                    <a href="pegawai.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                    <a href="<?= e($returnUrl) ?>" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
                 </div>
                 <div class="card-body">
                     <?php if ($error !== ''): ?><div class="alert alert-danger"><?php echo e($error); ?></div><?php endif; ?>

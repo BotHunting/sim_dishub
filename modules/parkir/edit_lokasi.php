@@ -58,6 +58,12 @@ if (isset($_GET['id'])) {
     exit();
 }
 
+// URL kembali yang aman
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'daftar_lokasi.php'
+);
+
 // Tutup koneksi database
 $koneksi->close();
 ?>
@@ -199,7 +205,7 @@ $koneksi->close();
                 <input type="text" name="lokasi" id="lokasi" value="<?php echo $lokasi; ?>">
             </div>
             <button type="submit" class="btn-submit">Simpan Perubahan</button>
-            <a href="daftar_lokasi.php">Kembali</a>
+            <a href="<?= e($returnUrl) ?>" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Kembali</a>
         </form>
     </div>
 </body>

@@ -45,12 +45,12 @@ include_once 'header.php';
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <input type="search" id="cariPegawai" class="form-control form-control-sm" placeholder="Cari nama / NIP / jabatan..." style="max-width:240px">
                 <?php if ($rules !== 'Staff') : ?>
-                    <a href="tambah_pegawai.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah</a>
-                    <a href="jabatan.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-person-badge me-1"></i>Jabatan</a>
-                    <a href="seksi.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-diagram-2 me-1"></i>Seksi</a>
-                    <a href="bidang.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-buildings me-1"></i>Bidang</a>
-                    <a href="absensi.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-calendar-check me-1"></i>Absensi</a>
-                    <a href="absensi_form.php" class="btn btn-sm btn-success"><i class="bi bi-file-earmark-text me-1"></i>Lembar Absen</a>
+                    <a href="tambah_pegawai.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah</a>
+                    <a href="jabatan.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-person-badge me-1"></i>Jabatan</a>
+                    <a href="seksi.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-diagram-2 me-1"></i>Seksi</a>
+                    <a href="bidang.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-buildings me-1"></i>Bidang</a>
+                    <a href="absensi.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-calendar-check me-1"></i>Absensi</a>
+                    <a href="absensi_form.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-success"><i class="bi bi-file-earmark-text me-1"></i>Lembar Absen</a>
                 <?php endif; ?>
             </div>
         </div>
@@ -83,7 +83,7 @@ include_once 'header.php';
                                     <td><?php echo e($p['jabatan']); ?></td>
                                     <?php if ($rules !== 'Staff') : ?>
                                         <td class="text-end text-nowrap">
-                                            <a href="edit_pegawai.php?id=<?php echo (int)$p['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                            <a href="edit_pegawai.php?id=<?php echo (int)$p['id']; ?>&return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
                                             <a href="pegawai.php?aksi=hapus&csrf_token=<?php echo e(csrf_token()); ?>&id=<?php echo (int)$p['id']; ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus data ini?')"><i class="bi bi-trash"></i></a>
                                         </td>
                                     <?php endif; ?>

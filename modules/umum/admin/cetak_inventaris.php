@@ -172,7 +172,7 @@ function getLaporanInventaris($start_date, $end_date)
                             <td><?php echo htmlspecialchars($data['tahun']); ?></td>
                             <td>
                                 <?php if (!empty($data['foto'])) : ?>
-                                    <img src="../pengelolaan/<?php echo htmlspecialchars($data['foto']); ?>" alt="Foto Barang">
+                                    <img src="../templates/pengelolaan/<?php echo htmlspecialchars($data['foto']); ?>" alt="Foto Barang">
                                 <?php else : ?>
                                     Foto tidak tersedia
                                 <?php endif; ?>

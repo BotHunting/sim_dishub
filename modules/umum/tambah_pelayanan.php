@@ -6,6 +6,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 $nama_layanan = $deskripsi = $pemohon = $file_google_drive = '';
 $error = '';
 
+// URL kembali yang aman
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'pelayanan.php'
+);
+
 // Fungsi untuk menghasilkan CAPTCHA sederhana
 function generateSimpleCaptcha()
 {
@@ -81,7 +87,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <input type="text" class="form-control" id="captcha" name="captcha" placeholder="<?php echo generateSimpleCaptcha(); ?>" required>
         </div><br>
         <button type="submit" class="btn btn-primary">Tambah</button>
-        <a href="pelayanan.php" class="btn btn-secondary">Kembali</a>
+        <a href="<?= e($returnUrl) ?>" class="btn btn-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Kembali</a>
         <?php if (!empty($error)) : ?>
             <div class="alert alert-danger mt-3"><?php echo $error; ?></div>
         <?php endif; ?>

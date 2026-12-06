@@ -5,6 +5,12 @@ require_once '../../../assets/config.php';
 include_once '_tu.php';
 tu_aksi_hapus('pengelolaan', 'pengelolaan.php');
 
+// URL kembali yang aman (untuk konsistensi, walau ini halaman daftar)
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'pengelolaan.php'
+);
+
 // Data inventaris + pencarian instan (client-side)
 $rows = [];
 $stmt = $koneksi->prepare("SELECT * FROM pengelolaan ORDER BY tahun DESC");
@@ -28,18 +34,20 @@ include_once 'header.php';
     <?php endif; ?>
 
     <div class="card border-0 shadow-sm">
-        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-                <h5 class="mb-1"><i class="bi bi-boxes me-2"></i>Pengelolaan Inventaris</h5>
-                <span class="badge bg-primary"><?php echo count($rows); ?> Item</span>
-            </div>
-            <div class="d-flex flex-wrap gap-2 align-items-center">
-                <input type="search" id="cariBarang" class="form-control form-control-sm" placeholder="Cari nama / nomor inventaris..." style="max-width:240px">
-                <a href="peminjaman.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-left-right me-1"></i>Peminjaman</a>
-                <?php if ($rules !== 'Staff') : ?>
-                    <a href="tambah_barang.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Barang</a>
-                    <a href="laporan_inventaris.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-bar-graph me-1"></i>Laporan</a>
-                <?php endif; ?>
+        <div class="card-header">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <h5 class="mb-0"><i class="bi bi-boxes me-2"></i>Pengelolaan Inventaris</h5>
+                    <span class="badge bg-primary"><?php echo count($rows); ?> Item</span>
+                </div>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <input type="search" id="cariBarang" class="form-control form-control-sm" placeholder="Cari nama / nomor inventaris..." style="max-width:240px">
+                    <a href="peminjaman.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-left-right me-1"></i>Peminjaman</a>
+                    <?php if ($rules !== 'Staff') : ?>
+                        <a href="tambah_barang.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Barang</a>
+                        <a href="laporan_inventaris.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-file-earmark-bar-graph me-1"></i>Laporan</a>
+                    <?php endif; ?>
+                </div>
             </div>
         </div>
         <div class="card-body p-0">
@@ -68,18 +76,22 @@ include_once 'header.php';
                                 <td><?php echo tu_badge($row['kondisi']); ?></td>
                                 <td><?php echo (int)$row['tahun']; ?></td>
                                 <td>
-                                    <?php if (!empty($row['foto'])): ?>
-                                        <a href="../pengelolaan/<?php echo e(basename((string)$row['foto'])); ?>" target="_blank" rel="noopener">
-                                            <img src="../pengelolaan/<?php echo e(basename((string)$row['foto'])); ?>" alt="" class="img-thumbnail" style="max-height:60px;max-width:80px;object-fit:cover">
+                                    <?php
+                                    $foto_path = !empty($row['foto']) ? '../templates/pengelolaan/' . basename((string)$row['foto']) : '';
+                                    $foto_alt  = 'Foto ' . e($row['nama_barang']);
+                                    if ($foto_path && file_exists($foto_path)): ?>
+                                        <a href="<?php echo e($foto_path); ?>" target="_blank" rel="noopener" class="d-inline-block" title="<?php echo $foto_alt; ?>">
+                                            <img src="<?php echo e($foto_path); ?>" alt="<?php echo $foto_alt; ?>" class="img-thumbnail" style="max-height:60px;max-width:80px;object-fit:cover;cursor:zoom-in" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
                                         </a>
+                                        <span class="text-muted small d-none">-</span>
                                     <?php else: ?>
                                         <span class="text-muted small">-</span>
                                     <?php endif; ?>
                                 </td>
                                 <?php if ($rules !== 'Staff') : ?>
                                     <td class="text-end text-nowrap">
-                                        <a href="pinjam_barang.php?id=<?php echo (int)$row['id']; ?>" class="btn btn-info btn-sm" title="Pinjam"><i class="bi bi-box-arrow-in-right"></i></a>
-                                        <a href="edit_barang.php?id=<?php echo (int)$row['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                        <a href="pinjam_barang.php?id=<?php echo (int)$row['id']; ?>&return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-info btn-sm" title="Pinjam"><i class="bi bi-box-arrow-in-right"></i></a>
+                                        <a href="edit_barang.php?id=<?php echo (int)$row['id']; ?>&return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
                                         <a href="pengelolaan.php?aksi=hapus&csrf_token=<?php echo e(csrf_token()); ?>&id=<?php echo (int)$row['id']; ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus barang ini?')"><i class="bi bi-trash"></i></a>
                                     </td>
                                 <?php endif; ?>

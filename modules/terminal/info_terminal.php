@@ -186,7 +186,7 @@ include_once '../../views/layouts/admin_header.php';
                                     <td><?php echo (int)$k['jumlah_penumpang_masuk']; ?></td>
                                     <td><?php echo e($k['asal_terminal']); ?></td>
                                     <td class="text-end text-nowrap">
-                                        <a href="edit_kendaraan_masuk.php?id=<?php echo (int)$k['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                        <a href="edit_kendaraan_masuk.php?id=<?php echo (int)$k['id']; ?>&return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
                                         <a href="hapus_kendaraan_masuk.php?id=<?php echo (int)$k['id']; ?>&csrf_token=<?php echo e(csrf_token()); ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus data armada masuk ini?')"><i class="bi bi-trash"></i></a>
                                     </td>
                                 </tr>
@@ -203,7 +203,7 @@ include_once '../../views/layouts/admin_header.php';
                 <div class="tab-pane fade" id="pane-keluar" role="tabpanel">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <input type="search" class="form-control form-control-sm" style="max-width:260px" placeholder="Cari kendaraan / tujuan..." id="cariKeluar">
-                        <a href="form_tambah_kendaraan_keluar.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Catat Armada Keluar</a>
+                        <a href="form_tambah_kendaraan_keluar.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Catat Armada Keluar</a>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0" id="tabelKeluar">
@@ -226,7 +226,7 @@ include_once '../../views/layouts/admin_header.php';
                                     <td><?php echo e($k['asal_terminal']); ?></td>
                                     <td>Rp <?php echo number_format((float)$k['retribusi'], 0, ',', '.'); ?></td>
                                     <td class="text-end text-nowrap">
-                                        <a href="edit_kendaraan_keluar.php?id=<?php echo (int)$k['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                        <a href="edit_kendaraan_keluar.php?id=<?php echo (int)$k['id']; ?>&return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
                                         <a href="hapus_kendaraan_keluar.php?id=<?php echo (int)$k['id']; ?>&csrf_token=<?php echo e(csrf_token()); ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus data armada keluar ini?')"><i class="bi bi-trash"></i></a>
                                     </td>
                                 </tr>

@@ -4,6 +4,12 @@ sim_require_login('../login.php');
 require_once '../../../core/Csrf.php';
 require_once '../../../assets/config.php';
 
+// URL kembali yang aman
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'peminjaman.php'
+);
+
 // Proses form SEBELUM output HTML
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
@@ -21,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         $_SESSION['flash_error'] = 'Pilih barang dan pegawai terlebih dahulu.';
     }
-    header('Location: pinjam_barang.php');
+    header('Location: ' . $returnUrl);
     exit;
 }
 
@@ -54,10 +60,11 @@ include_once 'header.php';
             <div class="card border-0 shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="bi bi-box-arrow-in-right me-2"></i>Pinjam Barang Inventaris</h5>
-                    <a href="peminjaman.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                    <a href="<?= e($returnUrl) ?>" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
                 </div>
                 <div class="card-body">
                     <form method="POST" action="pinjam_barang.php"><?php echo csrf_field(); ?>
+                        <input type="hidden" name="return" value="<?= e($returnUrl) ?>">
                         <div class="mb-3">
                             <label for="id_barang" class="form-label fw-semibold">Pilih Barang <span class="text-danger">*</span></label>
                             <select class="form-select" id="id_barang" name="id_barang" required>
@@ -82,7 +89,7 @@ include_once 'header.php';
                         </div>
                         <div class="d-flex gap-2">
                             <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Peminjaman</button>
-                            <a href="peminjaman.php" class="btn btn-outline-secondary">Batal</a>
+                            <a href="<?= e($returnUrl) ?>" class="btn btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Batal</a>
                         </div>
                     </form>
                 </div>

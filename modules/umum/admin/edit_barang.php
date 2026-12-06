@@ -17,6 +17,12 @@ if (!$barang) {
     exit;
 }
 
+// URL kembali yang aman
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'pengelolaan.php'
+);
+
 // Proses update (digabung dari proses_edit_barang.php)
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -74,7 +80,7 @@ include_once 'header.php';
             <div class="card border-0 shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Barang Inventaris</h5>
-                    <a href="pengelolaan.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                    <a href="<?= e($returnUrl) ?>" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
                 </div>
                 <div class="card-body">
                     <?php if ($error !== ''): ?><div class="alert alert-danger"><?php echo e($error); ?></div><?php endif; ?>
@@ -121,7 +127,7 @@ include_once 'header.php';
                         </div>
                         <div class="d-flex gap-2 mt-3">
                             <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
-                            <a href="pengelolaan.php" class="btn btn-outline-secondary">Batal</a>
+                            <a href="<?= e($returnUrl) ?>" class="btn btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Batal</a>
                         </div>
                     </form>
                 </div>

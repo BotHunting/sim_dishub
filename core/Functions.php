@@ -72,3 +72,48 @@ if (!function_exists('format_tanggal')) {
         return date('j', $ts) . ' ' . $bulan[(int) date('n', $ts)] . ' ' . date('Y', $ts);
     }
 }
+
+if (!function_exists('sim_safe_return_url')) {
+    /**
+     * Kembalikan URL aman berdasarkan input yang diberikan.
+     *
+     * @param string $candidate Kandidat URL (dapat berupa `?return=` POST/GET atau referer).
+     * @param string $fallback URL default bila kandidat tidak valid.
+     * @return string URL aman untuk kembali.
+     *
+     * Logika:
+     * - Gunakan kandidat bila berupa path relatif internal (mulai dengan '/' atau '?', URI yang sama host dengan host aplikasi saat ini).
+     * - Abaikan URL eksternal (`http:`/`https:`), `//`, `javascript:`, dan path traversal berbahaya.
+     * - Bila tidak ada kandidat valid, kembalikan `$fallback`.
+     */
+    function sim_safe_return_url(string $candidate, string $fallback = 'index.php'): string
+    {
+        // Kosong atau hanya whitespace
+        if (trim($candidate) === '') {
+            return $fallback;
+        }
+
+        // Jika kandidat mengandung skema URL absolut, protocol-relative, atau javascript:, abaikan
+        $lower = strtolower($candidate);
+        if (strpos($lower, '://') !== false || strpos($lower, '//') === 0 || strpos($lower, 'javascript:') === 0) {
+            return $fallback;
+        }
+
+        // Jika path traversal (.. atau .), abaikan
+        if (strpos($candidate, '..') !== false) {
+            return $fallback;
+        }
+
+        // Jika mengandung karakter tidak aman (spasi, newline, tab)
+        if (preg_match('/[\s\x00-\x1f\x7f]/', $candidate)) {
+            return $fallback;
+        }
+
+        // Jika path relatif valid (mulai dengan / atau ? atau karakter alfanumerik/underscore/hyphen/til/titik)
+        if (preg_match('~^[/?a-zA-Z0-9_.\-/]+$~', $candidate)) {
+            return $candidate;
+        }
+
+        return $fallback;
+    }
+}

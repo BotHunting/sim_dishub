@@ -53,9 +53,9 @@ include_once 'header.php';
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <input type="search" id="cariJabatan" class="form-control form-control-sm" placeholder="Cari jabatan..." style="max-width:220px">
                 <?php if ($rules !== 'Staff') : ?>
-                    <a href="tambah_jabatan.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Jabatan</a>
-                    <a href="tambah_seksi.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>Seksi</a>
-                    <a href="tambah_bidang.php" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>Bidang</a>
+                    <a href="tambah_jabatan.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Jabatan</a>
+                    <a href="tambah_seksi.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>Seksi</a>
+                    <a href="tambah_bidang.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>Bidang</a>
                 <?php endif; ?>
             </div>
         </div>
@@ -97,7 +97,7 @@ include_once 'header.php';
                                         <td><span class="badge bg-primary rounded-pill"><?php echo (int)$j['jumlah_pegawai']; ?></span></td>
                                         <?php if ($rules !== 'Staff') : ?>
                                             <td class="text-end text-nowrap">
-                                                <a href="edit_jabatan.php?id=<?php echo (int)$j['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                                <a href="edit_jabatan.php?id=<?php echo (int)$j['id']; ?>&return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
                                                 <a href="jabatan.php?aksi=hapus&csrf_token=<?php echo e(csrf_token()); ?>&id=<?php echo (int)$j['id']; ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus jabatan ini?')"><i class="bi bi-trash"></i></a>
                                             </td>
                                         <?php endif; ?>

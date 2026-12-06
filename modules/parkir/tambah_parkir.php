@@ -8,6 +8,12 @@ sim_require_login('login.php');
 $page_title  = 'Tambah Lokasi Parkir';
 $active_menu = 'parkir-data';
 
+// URL kembali yang aman
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'info_parkir.php'
+);
+
 $lokasi = $alamat = $keterangan = '';
 $err = '';
 
@@ -77,7 +83,7 @@ include '../../views/layouts/admin_header.php';
                             <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
                         </div>
                         <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Lokasi</button>
-                        <a href="info_parkir.php" class="btn btn-outline-secondary">Kembali</a>
+                        <a href="<?= e($returnUrl) ?>" class="btn btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Kembali</a>
                     </form>
                 </div>
             </div>

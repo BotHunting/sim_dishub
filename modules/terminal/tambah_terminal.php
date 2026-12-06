@@ -51,6 +51,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $page_title  = 'Tambah Terminal';
 $active_menu = 'terminal-data';
+
+// URL kembali yang aman
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'info_terminal.php'
+);
+
 include_once '../../views/layouts/admin_header.php'; ?>
 <div class="container-fluid">
     <div class="row justify-content-center">
@@ -58,7 +65,7 @@ include_once '../../views/layouts/admin_header.php'; ?>
             <div class="card border-0 shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="bi bi-geo-alt me-2"></i>Tambah Terminal Baru</h5>
-                    <a href="info_terminal.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali ke Data Terminal</a>
+                    <a href="<?= e($returnUrl) ?>" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>Kembali ke Data Terminal</a>
                 </div>
                 <div class="card-body">
                     <?php if (!empty($_SESSION['flash_error'])): ?>
@@ -82,7 +89,7 @@ include_once '../../views/layouts/admin_header.php'; ?>
                             <input type="file" class="form-control" id="foto" name="foto" accept="image/*" required>
                         </div>
                         <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Terminal</button>
-                        <a href="info_terminal.php" class="btn btn-outline-secondary ms-2">Batal</a>
+                        <a href="<?= e($returnUrl) ?>" class="btn btn-outline-secondary ms-2" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Batal</a>
                     </form>
                 </div>
             </div>

@@ -28,6 +28,12 @@ if (!$row) {
     exit();
 }
 
+// URL kembali yang aman
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'info_parkir.php'
+);
+
 $nama = $row['nama']; $nip = $row['nip']; $jabatan = $row['jabatan'];
 $jadwal_kerja = $row['jadwal_kerja']; $telepon = $row['telepon'];
 
@@ -131,7 +137,7 @@ include '../../views/layouts/admin_header.php';
                             <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
                         </div>
                         <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
-                        <a href="info_parkir.php" class="btn btn-outline-secondary">Kembali</a>
+                        <a href="<?= e($returnUrl) ?>" class="btn btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Kembali</a>
                     </form>
                 </div>
             </div>

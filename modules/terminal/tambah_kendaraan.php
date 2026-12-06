@@ -49,6 +49,13 @@ if ($r = $koneksi->query("SELECT 'Masuk' AS jenis, waktu_kedatangan AS waktu, no
 $tab_aktif = ($_GET['tab'] ?? '') === 'keluar' ? 'keluar' : 'masuk';
 $page_title  = 'Armada Masuk & Keluar';
 $active_menu = 'terminal-armada';
+
+// URL kembali yang aman
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'info_terminal.php'
+);
+
 include_once '../../views/layouts/admin_header.php';
 ?>
 <div class="container-fluid">
@@ -123,7 +130,7 @@ include_once '../../views/layouts/admin_header.php';
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>5 Input Terakhir Hari Ini</h6>
-                    <a href="info_terminal.php" class="btn btn-sm btn-outline-secondary">Semua Data</a>
+                    <a href="<?= e($returnUrl) ?>" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Semua Data</a>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">

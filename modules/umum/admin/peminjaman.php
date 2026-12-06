@@ -4,6 +4,12 @@ sim_require_login('../login.php');
 require_once '../../../assets/config.php';
 include_once '_tu.php';
 
+// URL kembali yang aman
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'pengelolaan.php'
+);
+
 // Aksi kembalikan barang (digabung dari proses_kembalikan.php)
 if (($_GET['aksi'] ?? '') === 'kembalikan') {
     csrf_verify_request();
@@ -16,7 +22,7 @@ if (($_GET['aksi'] ?? '') === 'kembalikan') {
         $_SESSION['flash_error'] = 'Gagal mengembalikan barang.';
     }
     $stmt->close();
-    header('Location: peminjaman.php');
+    header('Location: ' . $returnUrl);
     exit;
 }
 
@@ -59,13 +65,14 @@ include_once 'header.php';
             </div>
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <div class="btn-group btn-group-sm">
-                    <a href="peminjaman.php?status=aktif" class="btn btn-<?php echo $mode === 'aktif' ? 'primary' : 'outline-primary'; ?>">Aktif</a>
-                    <a href="peminjaman.php?status=riwayat" class="btn btn-<?php echo $mode === 'riwayat' ? 'primary' : 'outline-primary'; ?>">Riwayat</a>
+                    <a href="peminjaman.php?status=aktif&return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-<?php echo $mode === 'aktif' ? 'primary' : 'outline-primary'; ?>">Aktif</a>
+                    <a href="peminjaman.php?status=riwayat&return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-<?php echo $mode === 'riwayat' ? 'primary' : 'outline-primary'; ?>">Riwayat</a>
                 </div>
                 <input type="search" id="cariPinjam" class="form-control form-control-sm" placeholder="Cari barang / pegawai..." style="max-width:220px">
                 <?php if ($rules !== 'Staff') : ?>
-                    <a href="pinjam_barang.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Pinjam</a>
-                    <a href="riwayat_pinjam.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-clock-history me-1"></i>Log</a>
+                    <a href="pinjam_barang.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Pinjam</a>
+                    <a href="riwayat_pinjam.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-clock-history me-1"></i>Log</a>
+                    <a href="<?= e($returnUrl) ?>" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
                 <?php endif; ?>
             </div>
         </div>

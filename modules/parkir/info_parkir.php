@@ -118,7 +118,7 @@ include_once '../../views/layouts/admin_header.php';
                 <div class="tab-pane fade show active" id="pane-lokasi" role="tabpanel">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <input type="search" class="form-control form-control-sm" style="max-width:260px" placeholder="Cari lokasi..." data-filter="#tabelLokasi tbody tr">
-                        <a href="tambah_parkir.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Lokasi Parkir</a>
+                        <a href="tambah_parkir.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Lokasi Parkir</a>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0" id="tabelLokasi">
@@ -133,7 +133,7 @@ include_once '../../views/layouts/admin_header.php';
                                     <td><?php echo e($l['alamat']); ?></td>
                                     <td class="text-muted"><?php echo e($l['keterangan']); ?></td>
                                     <td class="text-end text-nowrap">
-                                        <a href="edit_parkir.php?id=<?php echo (int)$l['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                        <a href="edit_parkir.php?id=<?php echo (int)$l['id']; ?>&return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
                                         <a href="hapus_parkir.php?id=<?php echo (int)$l['id']; ?>&csrf_token=<?php echo e(csrf_token()); ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus lokasi parkir ini?')"><i class="bi bi-trash"></i></a>
                                     </td>
                                 </tr>
@@ -197,7 +197,7 @@ include_once '../../views/layouts/admin_header.php';
                 <div class="tab-pane fade" id="pane-petugas" role="tabpanel">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <input type="search" class="form-control form-control-sm" style="max-width:260px" placeholder="Cari petugas..." id="cariPetugas">
-                        <a href="tambah_petugas.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Petugas</a>
+                        <a href="tambah_petugas.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Petugas</a>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0" id="tabelPetugas">
@@ -225,7 +225,7 @@ include_once '../../views/layouts/admin_header.php';
                                     <td><?php echo e($p['jadwal_kerja']); ?></td>
                                     <td><?php echo e($p['telepon']); ?></td>
                                     <td class="text-end text-nowrap">
-                                        <a href="edit_petugas.php?id=<?php echo (int)$p['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                        <a href="edit_petugas.php?id=<?php echo (int)$p['id']; ?>&return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
                                         <a href="hapus_petugas.php?id=<?php echo (int)$p['id']; ?>&csrf_token=<?php echo e(csrf_token()); ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus petugas ini?')"><i class="bi bi-trash"></i></a>
                                     </td>
                                 </tr>

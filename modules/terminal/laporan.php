@@ -68,7 +68,7 @@ include_once '../../views/layouts/admin_header.php';
             </div>
             <div class="d-flex gap-2">
                 <input type="search" class="form-control form-control-sm" style="max-width:200px" placeholder="Cari petugas..." id="cariPetugas">
-                <a href="tambah_petugas.php" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Petugas</a>
+                <a href="tambah_petugas.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Petugas</a>
             </div>
         </div>
         <div class="card-body p-0">
@@ -99,7 +99,7 @@ include_once '../../views/layouts/admin_header.php';
                             <td><?php echo e($p['jadwal_kerja']); ?></td>
                             <td><?php echo e($p['telepon']); ?></td>
                             <td class="text-end text-nowrap">
-                                <a href="edit_petugas.php?id=<?php echo (int)$p['id']; ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a href="edit_petugas.php?id=<?php echo (int)$p['id']; ?>&return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
                                 <a href="hapus_petugas.php?id=<?php echo (int)$p['id']; ?>&csrf_token=<?php echo e(csrf_token()); ?>" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus petugas ini?')"><i class="bi bi-trash"></i></a>
                             </td>
                         </tr>

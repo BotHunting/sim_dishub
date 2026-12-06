@@ -41,7 +41,7 @@ $stmt->close();
 
 <div class="container mt-5">
     <h2>Pelayanan Masyarakat</h2>
-    <a href="tambah_pelayanan.php" class="btn btn-primary mb-3">Tambah Pelayanan</a>
+    <a href="tambah_pelayanan.php?return=<?php echo e(urlencode((string)($_SERVER['REQUEST_URI'] ?? ''))); ?>" class="btn btn-primary mb-3">Tambah Pelayanan</a>
     <div class="table-responsive">
         <table class="table">
             <thead>

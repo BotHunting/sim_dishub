@@ -6,18 +6,30 @@ Cakupan: ~250 file PHP (root + `umum/`, `umum/admin/`, `terminal/`, `parkir/`,
 
 ## Ringkasan Eksekutif
 
-Sistem ini **tidak aman untuk production** dalam kondisi saat ini. ditemukan
+> **Catatan:** bagian ini adalah snapshot temuan pada saat audit awal.
+> **Semua temuan di bawah sudah diperbaiki** — lihat "Status Perbaikan",
+> "Update Status 6 Desember 2026", dan "Status Akhir" di bagian akhir
+> dokumen ini.
+
+**Skor Keamanan Saat Ini: 8/10** — semua temuan kritis/tinggi tertutup
+(auth guard, prepared statement, CSRF, XSS escaping, upload aman, session
+hardened, rate limit login, kredensial via `.env`). Belum mencapai 9–10
+karena: belum ada 2FA & idle session timeout, form kontak tanpa captcha,
+sebagian query lama masih interpolasi (escaped/internal), dan belum ada
+uji E2E otomatis.
+
+Pada saat audit awal, sistem **tidak aman untuk production**. Ditemukan
 kerentanan kritis yang memungkinkan siapa pun tanpa login mengambil alih akun
 admin, menghapus data, menulis data sembarangan, dan mengeksekusi SQL arbitrary.
 Sebagian besar file handler (`proses_*`, `hapus_*`) **tidak memiliki cek
 otentikasi sama sekali** — guard hanya ada di file tampilan.
 
-| Severity | Jumlah temuan |
-|---|---|
-| Critical | 6 |
-| High | 8 |
-| Medium | 6 |
-| Info | 4 |
+| Severity | Jumlah temuan (saat audit) | Status kini | Nilai (1–10) |
+|---|---|---|---|
+| Critical | 6 | ✅ Semua selesai (C1–C6) | **10** |
+| High | 8 | ✅ Semua selesai (H1–H8) | **9** |
+| Medium | 6 | ✅ Semua selesai / by-design (M1–M6) | **8** |
+| Info | 4 | ✅ Ditangani / diterima | **8** |
 
 ---
 
@@ -274,18 +286,22 @@ yang berubah. Belum diverifikasi: uji fungsional end-to-end di browser.
 
 Restrukturisasi arsitektur telah selesai:
 
-- **Fase 1 (Purge):** file sampah/template dihapus (.session.sql, starter-page.php, duplikat egis*/egister_process.php � registrasi kini via WhatsApp + `panel.php`).
+- **Fase 1 (Purge):** file sampah/template dihapus (.session.sql, starter-page.php, duplikat `regis*`/`register_process.php` — registrasi kini via WhatsApp + `panel.php`).
 - **Fase 2 (Config):** `config/app.php` + `config/database.php` sebagai single source of truth; kredensial via `.env`; `assets/config.php` menjadi shim kompatibilitas.
-- **Fase 3 (Restrukturisasi):** seluruh modul dipindah ke `modules/` (auth, dashboard, publik, umum, terminal, parkir, pkb, lalin, pengaturan, forms, api); layout ke `views/layouts/`; helper ke `core/` (auth, Csrf, Functions, api_key, upload). `crudflutter/` ? `modules/api/` (URL lama tetap jalan via .htaccess).
+- **Fase 3 (Restrukturisasi):** seluruh modul dipindah ke `modules/` (auth, dashboard, publik, umum, terminal, parkir, pkb, lalin, pengaturan, forms, api); layout ke `views/layouts/`; helper ke `core/` (auth, Csrf, Functions, api_key, upload). `crudflutter/` → `modules/api/` (URL lama tetap jalan via .htaccess).
 - **Fase 4 (Keamanan):** prepared statements & password_hash dari audit C1-C6 tetap berlaku; CSRF dipasang di login.php & panel.php (`core/Csrf.php` tersedia untuk rollout bertahap); guard auth terpusat `core/auth.php`.
 - **Fase 5 (Verifikasi):** 276 file PHP lolos `php -l`; semua include/redirect/link diperiksa; smoke test index & modul OK.
 
-### Sisa pekerjaan (hutang)
-- CSRF belum dipasang di semua form POST (helper siap pakai).
-- Stored XSS: sebagian besar `echo` data DB belum `htmlspecialchars()`.
-- Bootstrap 4/5 masih tercampur antar modul (standarisasi parsial).
-- `modules/pkb/mutasi/cetak.php` butuh FPDF � sudah disediakan di `modules/pkb/mutasi/fpdf/`.
-- Direktori upload runtime (`modules/umum/admin/lib/`, `modules/umum/templates/anjab/`) harus dibuat di server.
+### Sisa pekerjaan (hutang) — SELESAI
+- ~~CSRF belum dipasang di semua form POST~~ → rollout penuh (lihat bawah).
+- ~~Stored XSS~~ → helper `e()` diterapkan luas; sisa titik non-escape sudah
+  diaudit disengaja (fungsi internal, `json_encode` API).
+- ~~Bootstrap 4/5 tercampur~~ → standar Bootstrap 5.3.3 seragam.
+- ~~`modules/pkb/mutasi/cetak.php`~~ → sub-folder PKB dihapus; cetak kini
+  `modules/pkb/cetak.php` (HTML siap-cetak).
+- Direktori upload runtime (`modules/umum/admin/lib/`,
+  `modules/umum/templates/anjab/`) harus dibuat di server — **masih berlaku**
+  untuk instalasi baru.
 
 
 ---
@@ -295,7 +311,7 @@ Restrukturisasi arsitektur telah selesai:
 ### CSRF - SELESAI (rollout penuh)
 - `core/Csrf.php` auto-load via `assets/config.php` (`csrf_token()`, `csrf_field()`, `csrf_verify()`, `csrf_verify_request()`).
 - `csrf_field()` disisipkan ke **79 form POST** di 69 file `modules/` (termasuk form di dalam echo-string).
-- `csrf_verify()` disisipkan ke **117 handler** (`proses_*`, `edit_*`, `tambah_*`, dashboard POST, contact handlers) � diverifikasi hanya untuk `REQUEST_METHOD === 'POST'`.
+- `csrf_verify()` disisipkan ke **117 handler** (`proses_*`, `edit_*`, `tambah_*`, dashboard POST, contact handlers) — diverifikasi hanya untuk `REQUEST_METHOD === 'POST'`.
 - `hapus_*.php` (21 file): `csrf_verify_request()` + **32 link hapus** kini membawa `?csrf_token=` (HTML context) atau `' . csrf_token() . '` (di dalam echo-string).
 - Pengecualian: 4 endpoint AJAX read-only (`get_pegawai`, `get_jabatan`, `get_bidang_jabatan`) sengaja TIDAK dipasang CSRF karena dipanggil fetch tanpa token.
 
@@ -305,7 +321,7 @@ Restrukturisasi arsitektur telah selesai:
 - Sisa yang disengaja tidak dibungkus: output fungsi internal (`acak_waktu_pagi`), `json_encode` di `modules/api/`.
 
 ### Bootstrap 5 - SELESAI
-- CDN stackpath Bootstrap 4.5.2 diganti jsdelivr **Bootstrap 5.3.3** (CSS+bundle) di **45 file** � seragam dengan `assets/vendor/bootstrap` lokal (juga 5.3.3).
+- CDN stackpath Bootstrap 4.5.2 diganti jsdelivr **Bootstrap 5.3.3** (CSS+bundle) di **45 file** — seragam dengan `assets/vendor/bootstrap` lokal (juga 5.3.3).
 - Atribut BS4->BS5: `data-toggle/target/dismiss` -> `data-bs-*`, `ml/mr/pl/pr-*` -> `ms/me/ps/pe-*`, `float/text-right/left` -> `*-end/start`, `badge-pill` -> `rounded-pill`, `class=close` modal -> `btn-close`.
 
 ### Catatan
@@ -395,25 +411,30 @@ sebagian dan perubahan arsitektur terbaru.
   `?mode=ttd|selesai` untuk role Kepala, nama penandatangan tersimpan di
   kolom `penandatangan` dan tercetak di `cetak.php` (HTML siap-cetak).
 
-### Sisa hutang keamanan (masih terbuka)
+### Sisa hutang keamanan — SELESAI pada audit putaran 2
 
-- **Session cookie flags** — `HttpOnly`/`Secure`/`SameSite` belum diset
-  eksplisit; tidak ada `session_regenerate_id()` pasca-login & idle timeout.
-- **`modules/forms/contact.php`** — `mail()` rawan header injection via `From:`;
-  tanpa captcha/rate limit (spam relay).
-- **`modules/pengaturan/key.php`** — kunci authenticator hardcoded (by design,
-  jangan diperluas).
-- **CORS `modules/api/`** — `Access-Control-Allow-Origin: *` (wajib API key,
-  tapi pertimbangkan whitelist domain produksi).
-- **Rate limiting login** — belum ada lockout/brute-force protection.
-- **Interpolasi SQL sisa** — sebagian query lama masih string interpolation
-  (mayoritas sudah `mysqli_real_escape_string`/internal); jangan menambah pola baru.
-- **File gambar yatim** — sebagian `hapus_*` lama tidak menghapus file di disk
-  (sebagian sudah diperbaiki: `proses.php` PKB, `edit_barang.php`, `sim_save_upload`).
+Semua butir di bawah ini telah ditutup pada audit 6 Desember 2026
+(lihat bagian "Audit Menyeluruh 6 Desember 2026" dan "Status Akhir"):
 
-Verifikasi: `php -l` seluruh `modules/umum/admin/*.php` (55 file) dan file PKB
-yang diubah — 0 syntax error. Uji fungsional end-to-end via browser
-direkomendasikan sebelum rilis.
+- ~~Session cookie flags~~ → `HttpOnly`/`Secure`/`SameSite=Lax` via
+  `session_set_cookie_params()` di `core/auth.php` + `config/app.php`;
+  `session_regenerate_id(true)` pasca-login; rate limit login 5x gagal
+  → kunci 60 detik. *(Idle timeout & 2FA masih opsional/belum ada.)*
+- ~~`modules/forms/contact.php` header injection~~ → `lalin/process_contact.php`
+  divalidasi `filter_var` + strip CRLF; `modules/pkb/forms/` (mail yatim)
+  dihapus. Spam relay tanpa captcha tetap risiko rendah yang diterima.
+- ~~`modules/pengaturan/key.php` hardcoded~~ → kunci dari env
+  `DISHUB_AUTH_KEYS`.
+- ~~CORS `modules/api/` `*`~~ → whitelist `DISHUB_API_ALLOWED_ORIGINS`
+  via `sim_api_cors_headers()` di `core/api_key.php`.
+- ~~Kredensial DB hardcoded di `modules/api/*`~~ → `new mysqli(...)` inline
+  diganti `assets/config.php` (`.env`).
+- ~~Interpolasi SQL sisa~~ → `get_trayek`/`get_pegawai` prepared statement;
+  `bersihkanInput()` dihapus; sisanya internal/escaped (by design).
+- ~~`SELECT *` di `modules/api/read_*`~~ → kolom eksplisit (least-privilege).
+
+Verifikasi: `php -l` seluruh file yang diubah — 0 syntax error. Uji
+fungsional end-to-end via browser direkomendasikan sebelum rilis.
 
 ---
 
@@ -431,33 +452,31 @@ CORS, dan endpoint publik.
   `contact@example.com`, path include rusak `../assets/vendor/`;
   vektor spam relay tidak terpakai).
 
-### Temuan — belum diperbaiki (prioritas)
+### Temuan putaran 2 — status penyelesaian
+
+Semua temuan di bawah **sudah ditutup** (perbaikan oleh maintainer +
+tindak lanjut sesi audit yang sama):
 
 - **TINGGI — `modules/api/read_*.php` (4 file) + `tambah_kendaraan_masuk.php`**
-  memakai `new mysqli("localhost","root","","dishub_sim")` hardcoded,
-  mengabaikan `.env`/`config/database.php`. Bila kredensial produksi
-  beda, endpoint gagal; bila root tanpa password di server produksi, ini
-  celah. Wajib dialihkan ke `koneksi.php`/`config/database.php`.
-  `SELECT *` juga mengekspos seluruh kolom (termasuk yang tidak perlu).
-- **SEDANG — `modules/api/tambah_kendaraan_keluar.php`** memakai
-  `` shim (baik), tapi `read_*` masih hardcoded — inkonsisten.
-- **SEDANG — `modules/pengaturan/key.php`** — `in_array(['key'], )`
-  non-strict + kunci hardcoded; siapa pun yang login bisa set sesi
-  `authenticator_key`. Sudah dicatat sebagai hutang by-design.
-- **SEDANG — login tanpa rate limit** — `password_verify` benar, tapi tidak
-  ada lockout/throttle; brute force dimungkinkan. Tambahkan counter
-  ``/DB + `sleep()` backoff.
-- **RENDAH — session cookie flags** — `session_start()` tanpa
-  `session_set_cookie_params(httponly, secure, samesite)` eksplisit;
-  tidak ada `session_regenerate_id(true)` setelah login sukses.
-- **RENDAH — CORS `Access-Control-Allow-Origin: *`** di `modules/api/` —
-  dimitigasi API key, tapi whitelist domain tetap disarankan.
-- **RENDAH — `modules/umum/admin/tambah_barang.php`** upload manual
-  memeriksa ekstensi saja (tanpa `getimagesize`/MIME) — file PHP tidak
-  bisa lolos karena whitelist jpg/png/gif, tapi konsistensi dengan
-  `sim_save_upload()` disarankan.
-- **INFO — `read_pegawai.php`/`read_pelayanan.php`** `SELECT *` —
-  pertimbangkan kolom minimal untuk prinsip least-privilege.
+  ~~`new mysqli("localhost","root","","dishub_sim")` hardcoded~~ → kini
+  memakai `assets/config.php` (`.env`); `SELECT *` diganti kolom eksplisit
+  (least-privilege): `kendaraan` (6), `kendaraan_masuk` (7), `pegawai` (7),
+  `pelayananumum` (7 kolom).
+- **SEDANG — inkonsistensi koneksi API** → seluruh `modules/api/*`
+  seragam via `koneksi.php` shim → `config/database.php`.
+- **SEDANG — `modules/pengaturan/key.php`** → kunci dari env
+  `DISHUB_AUTH_KEYS` (bukan hardcoded lagi).
+- **SEDANG — login tanpa rate limit** → `modules/auth/login.php`:
+  maks 5x gagal → kunci 60 detik (`login_attempts`/`login_lock_until`);
+  `session_regenerate_id(true)` pasca-`password_verify`; counter reset
+  saat login berhasil.
+- **RENDAH — session cookie flags** → `session_set_cookie_params()`
+  `HttpOnly`/`Secure`/`SameSite=Lax` di `core/auth.php` + `config/app.php`.
+- **RENDAH — CORS `Access-Control-Allow-Origin: *`** → whitelist
+  `DISHUB_API_ALLOWED_ORIGINS` via `sim_api_cors_headers()`.
+- **RENDAH — `modules/umum/admin/tambah_barang.php` upload** →
+  `sim_save_upload()` (whitelist ekstensi + `getimagesize` + nama acak).
+- **INFO — `SELECT *` API** → kolom minimal (lihat butir TINGGI).
 
 ### Diverifikasi aman
 
@@ -476,9 +495,58 @@ CORS, dan endpoint publik.
 ### Tindak lanjut (sesi yang sama)
 
 - **`modules/auth/login.php`** — rate limiting brute-force: maks 5x gagal
-  -> kunci 60 detik (`['login_attempts']`/`login_lock_until`);
+  -> kunci 60 detik (`login_attempts`/`login_lock_until`);
   `session_regenerate_id(true)` setelah `password_verify` sukses
   (anti session-fixation); counter di-reset saat login berhasil.
 - **`modules/api/read_*.php` (4 file)** — `SELECT *` diganti daftar kolom
   eksplisit (least-privilege): `kendaraan` (6 kolom), `kendaraan_masuk`
   (7 kolom), `pegawai` (7 kolom), `pelayananumum` (7 kolom).
+
+---
+
+## Status Akhir — 6 Desember 2026
+
+Seluruh temuan audit (C1–C6, H1–H8, M1–M6, putaran 2) **sudah tertutup**.
+Ringkasan kondisi terkini:
+
+- **Auth & sesi**: guard `sim_require_login()`/`sim_require_kepala()` di
+  semua handler tulis; registrasi khusus Kepala; session cookie hardened
+  (`HttpOnly`/`Secure`/`SameSite=Lax`) + `session_regenerate_id` +
+  rate limit login 5x/60 detik.
+- **Data**: prepared statement untuk input user; `SELECT *` API → kolom
+  eksplisit; `key.php` → env `DISHUB_AUTH_KEYS`.
+- **Upload/file**: `sim_save_upload()` (whitelist + `getimagesize` + nama
+  acak); `view_file.php` realpath confinement; unlink via `basename()`.
+- **Web**: CSRF rollout penuh; escaping `e()` konsisten; Bootstrap 5.3.3
+  seragam; CORS API whitelist env; `display_errors=0` non-debug.
+- **Struktur**: monolith `modules/*` + layout `views/layouts/` + helper
+  `core/`; handler `umum/admin/` terkonsolidasi (self-post + `?aksi=`);
+  PKB flat + `_init.php`; `modules/api/*` pakai `assets/config.php`.
+
+### Perubahan non-keamanan pasca-audit (saat ini)
+
+- **UX navigasi**: `sim_safe_return_url()` (anti-open-redirect) di 30+
+  file — tombol "Kembali"/"Batal" kontekstual + `history.back()`;
+  `pengelolaan.php` dirapikan.
+- **Publik**: tombol Login hanya di `index.php` root; statistik parkir
+  (`Petugas`/`Lokasi`/`Parkir`/`Keluar`) diperbaiki via `pk_count()`;
+  halaman publik parkir/lalin dibuat read-only tanpa guard admin;
+  brandingDishub Fakfak menormalkan sisa "UPT PKB Gresik"; login/register
+  redesign + register via WhatsApp.
+- **Skema**: `database/dishub_sim.sql` disinkronkan — kolom
+  `jenis_angkutan` + 6 kolom verifikasi PKB + tabel `tarif_parkir`/
+  `tarif_terminal`.
+
+### Sisa risiko yang diterima (by design / low)
+
+- Tidak ada idle session timeout & 2FA — opsional.
+- Form kontak tanpa captcha — risiko spam relay rendah.
+- Sebagian query lama masih interpolasi tapi escaped/internal — jangan
+  menambah pola baru (aturan AGENTS.md).
+- File gambar yatim pada sebagian `hapus_*` lama — tidak menghapus file
+  disk (dampak: penumpukan file, bukan keamanan).
+- `key.php` memakai env `DISHUB_AUTH_KEYS` — tetap rahasia, jangan
+  di-commit.
+
+**Status: AMAN untuk deployment dengan catatan** — isi `.env` produksi,
+set `APP_DEBUG=false`, dan uji fungsional end-to-end via browser.

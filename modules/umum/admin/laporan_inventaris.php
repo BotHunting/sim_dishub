@@ -6,6 +6,12 @@ require_once '../../../assets/config.php';
 include_once '_tu.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 
+// URL kembali yang aman
+$returnUrl = sim_safe_return_url(
+    $_GET['return'] ?? $_POST['return'] ?? ($_SERVER['HTTP_REFERER'] ?? ''),
+    'pengelolaan.php'
+);
+
 $tahun = [];
 if ($res = $koneksi->query("SELECT DISTINCT tahun FROM pengelolaan ORDER BY tahun DESC")) {
     while ($r = $res->fetch_assoc()) { $tahun[] = $r['tahun']; }
@@ -41,7 +47,7 @@ include_once 'header.php';
     <div class="card border-0 shadow-sm">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h5 class="mb-0"><i class="bi bi-boxes me-2"></i>Laporan Inventaris</h5>
-            <a href="laporan.php" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+            <a href="<?= e($returnUrl) ?>" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
         </div>
         <div class="card-body">
             <form method="post" action="laporan_inventaris.php" class="row g-3 align-items-end">
