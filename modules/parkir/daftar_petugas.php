@@ -8,12 +8,18 @@ $nama = $jabatan = $nip = $jadwal_kerja = $telepon = '';
 $nama_err = $jabatan_err = $nip_err = $jadwal_kerja_err = $telepon_err = '';
 $success_message = '';
 $parkir_options = '';
-$sql_parkir = "SELECT * FROM parkir";
-$result_parkir = $koneksi->query($sql_parkir);
-if ($result_parkir->num_rows > 0) {
-    while ($row_parkir = $result_parkir->fetch_assoc()) {
-        $parkir_options .= '<option value="' . $row_parkir["lokasi"] . '">' . $row_parkir["lokasi"] . '</option>';
+// Gunakan prepared statement untuk SELECT dari tabel parkir (tidak sensitif)
+$sql_parkir = "SELECT lokasi FROM parkir";
+$stmt_parkir = $koneksi->prepare($sql_parkir);
+if ($stmt_parkir) {
+    $stmt_parkir->execute();
+    $result_parkir = $stmt_parkir->get_result();
+    if ($result_parkir->num_rows > 0) {
+        while ($row_parkir = $result_parkir->fetch_assoc()) {
+            $parkir_options .= '<option value="' . htmlspecialchars($row_parkir["lokasi"]) . '">' . htmlspecialchars($row_parkir["lokasi"]) . '</option>';
+        }
     }
+    $stmt_parkir->close();
 }
 // Proses saat formulir disubmit
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -49,38 +55,34 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
     // Jika tidak ada kesalahan validasi, tambahkan data ke database
     if (empty($nama_err) && empty($jabatan_err) && empty($nip_err) && empty($jadwal_kerja_err) && empty($telepon_err)) {
-        // Query untuk menyimpan data petugas ke database
+        // Query INSERT dengan prepared statement
         $sql = "INSERT INTO petugas (nama, jabatan, nip, jadwal_kerja, telepon) VALUES (?, ?, ?, ?, ?)";
-        if ($stmt = $koneksi->prepare($sql)) {
+        $stmt = $koneksi->prepare($sql);
+        if ($stmt) {
             // Bind parameter ke query
-            $stmt->bind_param("sssss", $param_nama, $param_jabatan, $param_nip, $param_jadwal_kerja, $param_telepon);
-            // Set parameter
-            $param_nama = $nama;
-            $param_jabatan = $jabatan;
-            $param_nip = $nip;
-            $param_jadwal_kerja = $jadwal_kerja;
-            $param_telepon = $telepon;
+            $stmt->bind_param("sssss", $nama, $jabatan, $nip, $jadwal_kerja, $telepon);
             if ($stmt->execute()) {
                 $success_message = "Data petugas berhasil disimpan.";
                 $nama = $jabatan = $nip = $jadwal_kerja = $telepon = '';
             } else {
-                echo "Terjadi kesalahan. Silakan coba lagi.";
+                error_log("daftar_petugas execute gagal: " . $stmt->error);
+                $success_message = "Terjadi kesalahan saat menyimpan data."; 
             }
             $stmt->close();
         }
     }
 }
-function hapusPetugas($id)
-{
-    global $koneksi;
-    $sql = "DELETE FROM petugas WHERE id = ?";
-    $stmt = $koneksi->prepare($sql);
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
+// Dapatkan daftar petugas dengan SELECT yang aman (hanya kolom non-sensitif)
+$sql = "SELECT id, nama, nip, jabatan, jadwal_kerja, telepon FROM petugas";
+$statement = $koneksi->prepare($sql);
+if ($statement) {
+    $statement->execute();
+    $result = $statement->get_result();
+} else {
+    error_log("daftar_petugas prepare gagal: " . $koneksi->error);
+    $result = null;
 }
 $no = 1;
-$sql = "SELECT * FROM petugas";
-$result = $koneksi->query($sql);
 ?>
 <?php include '../../views/layouts/admin_header.php'; ?>
 <header>
@@ -93,17 +95,17 @@ $result = $koneksi->query($sql);
     <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
         <div class="form-group <?php echo (!empty($nama_err)) ? 'has-error' : ''; ?>">
             <label>Nama Petugas</label>
-            <input type="text" name="nama" value="<?php echo $nama; ?>">
+            <input type="text" name="nama" value="<?php echo htmlspecialchars($nama); ?>">
             <span class="help-block"><?php echo $nama_err; ?></span>
         </div>
         <div class="form-group <?php echo (!empty($jabatan_err)) ? 'has-error' : ''; ?>">
             <label>Jabatan Petugas</label>
-            <input type="text" name="jabatan" value="<?php echo $jabatan; ?>">
+            <input type="text" name="jabatan" value="<?php echo htmlspecialchars($jabatan); ?>">
             <span class="help-block"><?php echo $jabatan_err; ?></span>
         </div>
         <div class="form-group <?php echo (!empty($nip_err)) ? 'has-error' : ''; ?>">
             <label>NIP Petugas</label>
-            <input type="text" name="nip" value="<?php echo $nip; ?>">
+            <input type="text" name="nip" value="<?php echo htmlspecialchars($nip); ?>">
             <span class="help-block"><?php echo $nip_err; ?></span>
         </div>
         <div class="form-group <?php echo (!empty($jadwal_kerja_err)) ? 'has-error' : ''; ?>">
@@ -116,7 +118,7 @@ $result = $koneksi->query($sql);
         </div>
         <div class="form-group <?php echo (!empty($telepon_err)) ? 'has-error' : ''; ?>">
             <label>Telepon Petugas</label>
-            <input type="text" name="telepon" value="<?php echo $telepon; ?>">
+            <input type="text" name="telepon" value="<?php echo htmlspecialchars($telepon); ?>">
             <span class="help-block"><?php echo $telepon_err; ?></span>
         </div>
         <div class="form-group">
@@ -136,25 +138,25 @@ $result = $koneksi->query($sql);
             <th>Aksi</th>
         </tr>
         <?php
-        if ($result->num_rows > 0) {
-            while ($row = $result->fetch_assoc()) {
+        if ($result && $result->num_rows > 0):
+            while ($row = $result->fetch_assoc()):
                 echo "<tr>";
                 echo "<td>" . $no++ . "</td>";
-                echo "<td>" . $row["nama"] . "</td>";
-                echo "<td>" . $row["nip"] . "</td>";
-                echo "<td>" . $row["jabatan"] . "</td>";
-                echo "<td>" . $row["jadwal_kerja"] . "</td>";
-                echo "<td>" . $row["telepon"] . "</td>";
+                echo "<td>" . htmlspecialchars($row["nama"]) . "</td>";
+                echo "<td>" . htmlspecialchars($row["nip"]) . "</td>";
+                echo "<td>" . htmlspecialchars($row["jabatan"]) . "</td>";
+                echo "<td>" . htmlspecialchars($row["jadwal_kerja"]) . "</td>";
+                echo "<td>" . htmlspecialchars($row["telepon"]) . "</td>";
                 echo '<td class="aksi">';
-                echo '<a href="edit_petugas.php?id=' . $row["id"] . '">Edit</a>';
+                echo '<a href="edit_petugas.php?id=' . (int)$row["id"] . '">Edit</a>';
                 echo ' | ';
-                echo '<a href="hapus_petugas.php?csrf_token=' . csrf_token() . '&id=' . $row["id"] . '">Hapus</a>';
+                echo '<a href="hapus_petugas.php?csrf_token=' . csrf_token() . '&id=' . (int)$row["id"] . '">Hapus</a>';
                 echo '</td>';
                 echo "</tr>";
-            }
-        } else {
+            endwhile;
+        else:
             echo "<tr><td colspan='6'>Tidak ada data petugas</td></tr>";
-        }
+        endif;
         ?>
     </table>
 </div>

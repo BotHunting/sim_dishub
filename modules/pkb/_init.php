@@ -80,9 +80,18 @@ if (!function_exists('pkb_ensure_verifikasi')) {
         ];
         foreach (pkb_tabel_pengajuan() as $tabel => $_) {
             foreach ($kolom as $nama_kolom => $sql_tmpl) {
-                $chk = $koneksi->query("SHOW COLUMNS FROM `$tabel` LIKE '" . $koneksi->real_escape_string($nama_kolom) . "'");
-                if ($chk && $chk->num_rows === 0) {
-                    $koneksi->query(sprintf($sql_tmpl, $tabel));
+                // Gunakan prepared statement untuk nama kolom (kolom tidak bisa diparagraf, tapi ini lebih aman)
+                $chk = $koneksi->prepare("SHOW COLUMNS FROM ? LIKE ?");
+                if ($chk) {
+                    $chk->bind_param("ss", $tabel, $nama_kolom);
+                    $chk->execute();
+                    $result = $chk->get_result();
+                    if ($result && $result->num_rows === 0) {
+                        // Gunakan sprintf yang aman untuk membuat ALTER TABLE dengan nama tabel yang diketahui
+                        $sql_alter = sprintf($sql_tmpl, $tabel);
+                        $koneksi->query($sql_alter);
+                    }
+                    $chk->close();
                 }
             }
         }

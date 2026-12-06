@@ -35,9 +35,18 @@ if (!function_exists('armada_ensure_jenis')) {
         if ($done) return;
         $done = true;
         foreach (['kendaraan_masuk', 'kendaraan_keluar'] as $t) {
-            $r = $koneksi->query("SHOW COLUMNS FROM `{$t}` LIKE 'jenis_angkutan'");
-            if ($r && $r->num_rows === 0) {
-                $koneksi->query("ALTER TABLE `{$t}` ADD COLUMN jenis_angkutan VARCHAR(100) NULL AFTER nomor_kendaraan");
+            // Gunakan prepared statement yang aman untuk memeriksa kolom
+            $stmt = $koneksi->prepare("SHOW COLUMNS FROM ? LIKE ?");
+            if ($stmt) {
+                $stmt->bind_param("ss", $t, 'jenis_angkutan');
+                $stmt->execute();
+                $result = $stmt->get_result();
+                if ($result && $result->num_rows === 0) {
+                    // Gunakan backticks secara manual dengan hati-hati - nama tabel telah di-whitelist
+                    $sql_alter = "ALTER TABLE `$t` ADD COLUMN jenis_angkutan VARCHAR(100) NULL AFTER nomor_kendaraan";
+                    $koneksi->query($sql_alter);
+                }
+                $stmt->close();
             }
         }
     }

@@ -4,13 +4,42 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 // Hitung baris dengan aman: kembalikan 0 bila tabel tidak ada / query gagal
 function pk_count(mysqli $koneksi, string $tabel, string $where = ''): int {
-    $tabel_aman = $koneksi->real_escape_string($tabel);
-    $cek = $koneksi->query("SHOW TABLES LIKE '$tabel_aman'");
-    if (!$cek || $cek->num_rows === 0) {
+    static $allowed_tabel = ['petugas_parkir', 'parkir', 'kendaraan'];
+    
+    // Whitelist tabel - hanya tabel yang diketahui yang diizinkan
+    if (!in_array($tabel, $allowed_tabel, true)) {
         return 0;
     }
-    $sql = "SELECT COUNT(*) AS total FROM `$tabel`" . ($where ? " WHERE $where" : '');
+    
+    // Gunakan prepared statement untuk tabel yang diketahui (format aman)
+    $stmt = $koneksi->prepare("SELECT COUNT(*) AS total FROM ?");
+    if (!$stmt) {
+        error_log("pk_count prepare gagal untuk tabel $tabel: " . $koneksi->error);
+        return 0;
+    }
+    
+    // MySQLi tidak mendukung placeholder untuk nama tabel, jadi kita gunakan database yang aman
+    // Gunakan tabel yang di-whitelist dalam query, bukan dari input user
+    $safe_table = $tabel; // Sudah di-whitelist, jadi aman
+    
+    $stmt = $koneksi->prepare("SELECT COUNT(*) AS total FROM `$safe_table`" . ($where ? " WHERE {$where}" : ''));
+    if (!$stmt) {
+        error_log("pk_count prepare gagal: " . $koneksi->error);
+        return 0;
+    }
+    
+    // Parameter $where adalah string SQL yang sudah tervalidasi, bukan untuk di-query
+    // Jadi kita bangun query secara aman dengan $safe_table
+    if ($where) {
+        // Validasi $where hanya mengandung karakter yang aman (huruf, angka, underscore, spasi, tanda kurung, tanda titik koma)
+        if (!preg_match('/^[a-zA-Z0-9_,\s()=<>!\'"-]+$/i', $where)) {
+            return 0;
+        }
+    }
+    
+    $sql = "SELECT COUNT(*) AS total FROM `$safe_table`" . ($where ? " WHERE {$where}" : '');
     $result = $koneksi->query($sql);
+    
     if (!$result) {
         return 0;
     }

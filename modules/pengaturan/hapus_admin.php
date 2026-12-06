@@ -2,8 +2,6 @@
 require_once '../../core/auth.php';
 sim_require_kepala('../auth/login.php');
 require_once '../../core/Csrf.php';
-csrf_verify_request();
-// Sertakan file koneksi.php
 include_once '../../assets/config.php';
 
 // Inisialisasi variabel
@@ -12,75 +10,105 @@ $username_err = "";
 
 // Cek parameter dari URL
 if (isset($_GET['username']) && !empty($_GET['username'])) {
-    // Siapkan pernyataan SELECT
-    $sql = "SELECT * FROM admin WHERE username = ?";
-
-    if ($stmt = $koneksi->prepare($sql)) {
-        // Bind parameter ke pernyataan persiapan
-        $stmt->bind_param("s", $param_username);
-
-        // Set parameter
-        $param_username = $_GET['username'];
-
-        // Mencoba mengeksekusi pernyataan persiapan
-        if ($stmt->execute()) {
-            // Simpan hasilnya
-            $result = $stmt->get_result();
-
-            if ($result->num_rows == 1) {
-                // Ambil baris hasil sebagai array asosiatif
-                $row = $result->fetch_assoc();
-
-                // Isi variabel dengan nilai dari database
-                $username = $row['username'];
-            } else {
-                // Jika tidak ada baris yang cocok, redirect ke halaman error
-                header("location: error.php");
-                exit();
-            }
-        } else {
-            echo "Oops! Something went wrong. Please try again later.";
-        }
-
-        // Tutup pernyataan
-        $stmt->close();
+    $username = $_GET['username'];
+    
+    // Verifikasi CSRF token untuk link hapus
+    $token = $_GET['csrf_token'] ?? '';
+    if (!is_string($token) || !hash_equals($_SESSION['_csrf'] ?? '', $token)) {
+        http_response_code(419);
+        exit('CSRF token tidak valid.');
+    }
+    
+    // Verifikasi bahwa admin yang login tidak bisa menghapus diri sendiri
+    $current_username = $_SESSION['username'] ?? '';
+    if ($current_username === $username) {
+        $_SESSION['flash_error'] = "Tidak bisa menghapus akun sendiri."; 
+        header("Location: panel.php");
+        exit();
+    }
+    
+    // Verifikasi bahwa username target ada
+    $select_sql = "SELECT * FROM admin WHERE username = ?";
+    $select_stmt = $koneksi->prepare($select_sql);
+    if (!$select_stmt) {
+        error_log("hapus_admin prepare select gagal: " . $koneksi->error);
+        $_SESSION['flash_error'] = "Terjadi kesalahan sistem.";
+        header("Location: panel.php");
+        exit();
+    }
+    
+    $select_stmt->bind_param("s", $username);
+    $select_stmt->execute();
+    $select_stmt->store_result();
+    
+    if ($select_stmt->num_rows > 0) {
+        $select_stmt->close();
+    } else {
+        $_SESSION['flash_error'] = "Admin tidak ditemukan.";
+        $select_stmt->close();
+        header("Location: panel.php");
+        exit();
     }
 }
 
-// Proses penghapusan ketika konfirmasi dilakukan
+// Proses penghapusan ketika konfirmasi dilakukan (POST)
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Hapus admin dari database
-    $sql = "DELETE FROM admin WHERE username = ?";
-
-    if ($stmt = $koneksi->prepare($sql)) {
-        // Bind parameter ke pernyataan persiapan
-        $stmt->bind_param("s", $param_username);
-
-        // Set parameter
-        $param_username = $_POST['username'];
-
-        // Mencoba mengeksekusi pernyataan persiapan
-        if ($stmt->execute()) {
-            // Redirect ke halaman data admin setelah penghapusan berhasil
-            header("Location: panel.php");
-            exit();
-        } else {
-            echo "Oops! Something went wrong. Please try again later.";
-        }
-
-        // Tutup pernyataan
-        $stmt->close();
+    csrf_verify();
+    
+    $username = $_POST['username'] ?? '';
+    if ($username === '') {
+        $_SESSION['flash_error'] = "Username tidak valid.";
+        header("Location: panel.php");
+        exit();
     }
-
-    // Tutup koneksi
+    
+    // Verifikasi bahwa admin yang login tidak bisa menghapus diri sendiri
+    $current_username = $_SESSION['username'] ?? '';
+    if ($current_username === $username) {
+        $_SESSION['flash_error'] = "Tidak bisa menghapus akun sendiri."; 
+        header("Location: panel.php");
+        exit();
+    }
+    
+    // Hapus admin dari database menggunakan prepared statement
+    $delete_sql = "DELETE FROM admin WHERE username = ?";
+    $delete_stmt = $koneksi->prepare($delete_sql);
+    if (!$delete_stmt) {
+        error_log("hapus_admin prepare delete gagal: " . $koneksi->error);
+        $_SESSION['flash_error'] = "Terjadi kesalahan sistem saat menghapus admin.";
+        header("Location: panel.php");
+        exit();
+    }
+    
+    $delete_stmt->bind_param("s", $username);
+    $delete_result = $delete_stmt->execute();
+    $delete_stmt->close();
+    
+    if ($delete_result) {
+        $_SESSION['flash_success'] = "Admin $username berhasil dihapus.";
+    } else {
+        $_SESSION['flash_error'] = "Gagal menghapus admin.";
+    }
+    
     $koneksi->close();
+    header("Location: panel.php");
+    exit();
 }
 ?>
 <?php include("../../views/layouts/admin_header.php"); ?>
 <div class="container">
     <h2>Hapus Admin</h2>
+    <?php if (!empty($_SESSION['flash_error'])): ?>
+        <div class="alert alert-danger"><?php echo $_SESSION['flash_error']; unset($_SESSION['flash_error']); ?></div>
+    <?php endif; ?>
+    <?php if (!empty($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success"><?php echo $_SESSION['flash_success']; unset($_SESSION['flash_success']); ?></div>
+    <?php endif; ?>
+    <?php if (!empty($username_err)): ?>
+        <div class="alert alert-danger"><?php echo $username_err; ?></div>
+    <?php endif; ?>
     <p>Apakah Anda yakin ingin menghapus admin dengan username: <strong><?php echo $username; ?></strong>?</p>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post"><?php echo csrf_field(); ?>
+    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>?csrf_token=<?php echo csrf_token(); ?>&username=<?php echo urlencode($username); ?>" method="post"><?php echo csrf_field(); ?>
         <input type="hidden" name="username" value="<?php echo $username; ?>">
         <div class="form-group">
             <input type="submit" class="btn btn-danger" value="Hapus">
