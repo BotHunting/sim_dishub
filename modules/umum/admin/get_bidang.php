@@ -1,6 +1,6 @@
 <?php
 require_once '../../../core/auth.php';
-sim_require_login('../login.php');
+sim_require_login('../../auth/login.php');
 // Sertakan file koneksi ke database
 require_once '../../../assets/config.php';
 

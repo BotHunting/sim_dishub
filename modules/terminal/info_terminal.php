@@ -4,7 +4,7 @@ require_once '../../core/Csrf.php';
 require_once '../../assets/config.php';
 require_once __DIR__ . '/_kendaraan_lib.php';
 armada_ensure_jenis($koneksi);
-sim_require_login('login.php');
+sim_require_login('../auth/login.php');
 $page_title  = 'Data Terminal & Armada';
 $active_menu = 'terminal-data';
 

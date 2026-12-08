@@ -1,6 +1,6 @@
 <?php
 require_once '../../../core/auth.php';
-sim_require_login('../auth/login.php');
+sim_require_login('../../auth/login.php');
 require_once '../../../assets/config.php';
 
 $cc_stats = ['pelayanan_pending' => 0, 'disposisi_pending' => 0, 'pinjaman_aktif' => 0, 'pegawai' => 0, 'inventaris' => 0, 'surat' => 0];

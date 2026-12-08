@@ -3,7 +3,7 @@ require_once '../../core/auth.php';
 require_once '../../core/Csrf.php';
 require_once '../../core/upload.php';
 require_once '../../assets/config.php';
-sim_require_login('login.php');
+sim_require_login('../auth/login.php');
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$id && $_SERVER['REQUEST_METHOD'] === 'POST') {

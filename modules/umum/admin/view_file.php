@@ -1,6 +1,6 @@
 <?php
 require_once '../../../core/auth.php';
-sim_require_login('../login.php');
+sim_require_login('../../auth/login.php');
 // Ambil nama file dari URL — hanya basename, tanpa path traversal
 $file_name = isset($_GET['file']) ? basename($_GET['file']) : '';
 if ($file_name === '' || !preg_match('/^[\w.\- ]+$/', $file_name)) {

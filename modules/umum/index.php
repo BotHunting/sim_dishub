@@ -11,7 +11,7 @@ if (isset($_SESSION['username'])) {
     $logout_button = '<a class="btn-getstarted" href="logout.php">Logout</a>';
 } else {
     // Jika belum login, tampilkan tombol login
-    $logout_button = '<a class="btn-getstarted" href="login.php">Login</a>';
+    $logout_button = '<a class="btn-getstarted" href="../auth/login.php">Login</a>';
 }
 
 $query = "SELECT COUNT(*) AS total_pegawai FROM pegawai";

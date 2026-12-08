@@ -1,6 +1,6 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php');
+sim_require_login('../auth/login.php');
 require_once '../../core/Csrf.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 require_once('../../assets/config.php');
@@ -73,7 +73,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 }
 // Dapatkan daftar petugas dengan SELECT yang aman (hanya kolom non-sensitif)
-$sql = "SELECT id, nama, nip, jabatan, jadwal_kerja, telepon FROM petugas";
+$sql = "SELECT id, nama, nip, jabatan, jadwal_kerja, telepon FROM petugas_parkir";
 $statement = $koneksi->prepare($sql);
 if ($statement) {
     $statement->execute();

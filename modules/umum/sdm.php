@@ -1,6 +1,6 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php');
+sim_require_login('../auth/login.php');
 require_once __DIR__ . '/../../assets/config.php';
 
 // Inisialisasi variabel untuk menyimpan data pegawai berdasarkan jabatan, seksi, atau bidang
@@ -102,7 +102,6 @@ if (isset($_GET['sort']) && in_array($_GET['sort'], $allowedSort, true)) {
         </script>
     </div>
     <?php include("footer.php"); ?>
-    <script src="script.js"></script>
     <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
     <script>
         $(document).ready(function() {

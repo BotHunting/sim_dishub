@@ -3,7 +3,7 @@ require_once '../../core/auth.php';
 require_once '../../assets/config.php';
 require_once __DIR__ . '/_kendaraan_lib.php';
 armada_ensure_jenis($koneksi);
-sim_require_login('login.php');
+sim_require_login('../auth/login.php');
 $page_title  = 'Petugas & Laporan Terminal';
 $active_menu = 'terminal-laporan';
 

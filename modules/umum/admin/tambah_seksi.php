@@ -1,6 +1,6 @@
 <?php
 require_once '../../../core/auth.php';
-sim_require_login('../login.php');
+sim_require_login('../../auth/login.php');
 require_once '../../../core/Csrf.php';
 require_once '../../../assets/config.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }

@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../core/auth.php';
-sim_require_login('login.php');
+sim_require_login('../auth/login.php');
 require_once __DIR__ . '/../../assets/config.php';
 
 // Ambil nama file dari URL — hanya basename, tanpa path traversal

@@ -2,6 +2,29 @@
 
 Sistem informasi berbasis web untuk pengelolaan layanan transportasi dan administrasi Dinas Perhubungan Kabupaten Fakfak.
 
+## 📋 Daftar Isi
+
+- [Fitur Utama](#-fitur-utama)
+- [Instalasi](#-instalasi-xampp--laragon)
+- [Struktur Folder](#️-struktur-folder)
+- [Role & Akses](#-role--akses)
+- [Riwayat Versi](#-riwayat-versi)
+- [Changelog](#-riwayat-perbaikan--pembaruan-sistem-changelog)
+- [Pengembang](#-pengembang)
+
+---
+
+## 🎯 Fitur Utama
+
+SIM Dishub adalah platform terintegrasi untuk mengelola:
+
+- **Administrasi Umum** — manajemen pegawai, disposisi surat, inventaris, absensi
+- **Layanan Transportasi** — terminal, perparkiran, pengujian kendaraan (PKB), lalu lintas (ATCS)
+- **Monitoring & Laporan** — CCTV, ATCS control, laporan realtime, statistik & grafik
+- **Sistem Pendukung** — manajemen dokumen, peminjaman inventaris, API untuk aplikasi mobile
+
+**Teknologi:** PHP Native · MySQL · Bootstrap 5 & JavaScript · Google Drive API · Apache/Nginx
+
 ## 📦 Instalasi (XAMPP / Laragon)
 
 1. **Database** — import `database/dishub_sim.sql` ke MySQL, atau buat database `dishub_sim` lalu import dump yang ada.
@@ -65,65 +88,46 @@ File `koneksi.php`/`config.php` lama di tiap modul dipertahankan sebagai **shim*
 - Pembuatan akun admin: `modules/pengaturan/panel.php` (khusus Kepala) — formulir publik `register.php` hanya meneruskan permintaan via WhatsApp.
 - Handler tulis (`proses_*`, `hapus_*`, `edit_*`) diguard `sim_require_login()`; endpoint API diguard `DISHUB_API_KEY`.
 
-## 🧭 Tentang Aplikasi
-SIM Dishub adalah platform terintegrasi untuk mengelola:
-- Layanan transportasi & perparkiran
-- Sistem ATCS (Area Traffic Control System)
-- Administrasi internal & kepegawaian
-- Manajemen dokumen & pelaporan
-- Sistem peminjaman inventaris
-
-## 💻 Teknologi
-- **Backend:** PHP Native
-- **Database:** MySQL
-- **Frontend:** Bootstrap & JavaScript
-- **Storage:** Google Drive API
-- **Server:** Apache/Nginx
-
-## 🎯 Fitur Utama
-1. **Administrasi Umum**
-   - Manajemen pegawai
-   - Disposisi surat
-   - Pengelolaan inventaris
-   - Sistem absensi
-
-2. **Layanan Transportasi**
-   - Manajemen terminal
-   - Sistem perparkiran
-   - Pengujian kendaraan
-   - Manajemen lalu lintas
-
-3. **Sistem Monitoring**
-   - CCTV monitoring
-   - ATCS control
-   - Laporan realtime
-   - Statistik & grafik
-
 ## 📚 Riwayat Versi
 
 ### Versi 3.x
+
 | Versi | Fitur Utama |
 |-------|-------------|
-| 3.12.3 | **Redesign Admin Workspace (Terminal, Parkir, PKB, Pengaturan, Umum) + Hardening Keamanan + Akses Publik + Standarisasi Navigasi (2026-12-05/06)** — detail di bawah |
+| 3.12.3 | **Redesign Admin Workspace + Hardening Keamanan + Standarisasi Navigasi** (2026-12-05/06) — detail di bawah |
 | 3.12.2 | **Fix headers already sent & undefined `$logged_in` pasca migrasi admin layout** — detail di bawah |
 | 3.12.1 | **Audit & perbaikan menyeluruh + Unified Admin Workspace** — detail di bawah |
 | 3.12 | Restrukturisasi total ke struktur modular (`config/`, `core/`, `modules/`, `views/`) + hardening keamanan C1–C6 |
-| 3.11 | - Refactoring modul PKB (Mutasi, Numpang Uji) ke dashboard terpadu<br>- Peningkatan keamanan (Prepared Statements)<br>- Konsolidasi koneksi database & perbaikan UI |
-| 3.10 | - Fitur nodin PKB<br>- Tabel rekom PKB<br>- Perbaikan UI PKB |
-| 3.9  | - Migrasi ke config.php<br>- Sistem CCTV |
-| 3.8  | - Integrasi Google Drive |
-| 3.7  | - Link Anjab<br>- Captcha layanan |
-| 3.6  | - Upgrade UI umum |
-| 3.5  | - Sistem testimoni<br>- Hash password |
-| 3.4  | - Upgrade modul parkir |
-| 3.3  | - Upgrade terminal<br>- Data armada realtime |
-| 3.2  | - Sistem peminjaman |
-| 3.1  | - Fix absensi & grafik |
-| 3.0  | - Upgrade UI/UX major |
+| 3.11 | Refactoring modul PKB (Mutasi, Numpang Uji) ke dashboard terpadu; prepared statements; konsolidasi koneksi DB & perbaikan UI |
+| 3.10 | Fitur nodin PKB, tabel rekom PKB, perbaikan UI PKB |
+| 3.9 | Migrasi ke `config.php`, sistem CCTV |
+| 3.8 | Integrasi Google Drive |
+| 3.7 | Link Anjab, captcha layanan |
+| 3.6 | Upgrade UI umum |
+| 3.5 | Sistem testimoni, hash password |
+| 3.4 | Upgrade modul parkir |
+| 3.3 | Upgrade terminal, data armada realtime |
+| 3.2 | Sistem peminjaman |
+| 3.1 | Fix absensi & grafik |
+| 3.0 | Upgrade UI/UX major |
 
-#### Detail Versi 3.12.3 — Redesign Admin Workspace Terminal, Parkir, PKB, Umum & Hardening (2026-12-05 s.d. 2026-12-06)
+### Versi 2.x
 
-Ringkasan perbaikan inti — entri per-lanjutan rinci dicatat di bagian **Riwayat Perbaikan** di bawah:
+| Versi | Fitur Utama |
+|-------|-------------|
+| 2.13–2.10 | Perbaikan kode, sistem absensi, laporan SDM |
+| 2.9–2.7 | Modul kepegawaian, sistem parkir, CCTV & ATCS |
+| 2.6–2.4 | Upload file, rules sistem, integrasi WhatsApp |
+| 2.3–2.0 | Layanan admin, auto-refresh data, sistem laporan |
+
+### Versi 1.x
+
+- Fitur dasar sistem, tabel database awal, navigasi dasar.
+
+<details>
+<summary><strong>Detail Versi 3.12.3</strong> — Redesign Admin Workspace, Hardening & Akses Publik (2026-12-05 s.d. 2026-12-06)</summary>
+
+Ringkasan perbaikan inti — entri per-lanjutan rinci dicatat di bagian **Changelog** di bawah:
 
 - **Terminal (`modules/terminal/`)**: `info_terminal.php` jadi pusat data 1 layar (4 KPI + 3 tab Terminal/Armada Masuk/Keluar); `tambah_kendaraan.php` hub input cepat beruntun (sticky terminal + riwayat 5 input terakhir); `laporan.php` kartu Petugas + rekap retribusi; seluruh form distandardkan `col-lg-8` + card; 8 handler `proses_*` dihapus → self-posting.
 - **Parkir (`modules/parkir/`)**: `info_parkir.php` pola sama (4 KPI + 3 tab); mode input cepat + sticky lokasi; handler `proses_*` digabung; **bug fix status Keluar** — `proses_pembayaran` kini `UPDATE status='Keluar'` (bukan DELETE), biaya dihitung ulang di server; tabel `tarif_parkir` + `pengaturan_biaya.php` (simulator tarif); bug tabel `petugas`→`petugas_parkir` diperbaiki; `hapus_kendaraan.php` baru.
@@ -135,16 +139,20 @@ Ringkasan perbaikan inti — entri per-lanjutan rinci dicatat di bagian **Riwaya
 - **Akses publik**: Terminal `tampil_*` + AJAX `get_kendaraan_*`, Parkir `tampil_*` + `daftar_kendaraan` (guard login dihapus, statistik `pk_count()` benar), Lalin index hero overlay + data CCTV nyata + footer branding dibersihkan; tombol **Login hanya di root `index.php`**; login/register redesign (register via WhatsApp); normalisasi branding → Dishub Fakfak.
 - **Hardening keamanan** (detail: `docs/AUDIT.md` + entri changelog 2026-12-06): prepared statement sisa SQLi (`get_trayek`, `get_pegawai`), hapus `bersihkanInput()`, API → `assets/config.php` + CORS whitelist env + kolom eksplisit, `key.php` → env `DISHUB_AUTH_KEYS`, session cookie `HttpOnly`/`Secure`/`SameSite=Lax` + `session_regenerate_id`, rate limit login 5x→60s, `sim_save_upload` upload barang/ANJAB, `$stmt->error` → `error_log`, hapus `pkb/forms/`, fix header injection `lalin/process_contact.php`.
 - Verifikasi: `php -l` seluruh file yang diubah — 0 error.
+</details>
 
-#### Detail Versi 3.12.2 — Fix Headers Already Sent, Manajemen CCTV & Akses PKB Staff
+<details>
+<summary><strong>Detail Versi 3.12.2</strong> — Fix Headers Already Sent, Manajemen CCTV & Akses PKB Staff</summary>
 
 Perbaikan inti pasca migrasi massal ke `views/layouts/admin_header.php`:
 
 - **Headers already sent**: `lalin/tambah_video.php` & `edit_video.php` — `admin_header.php` yang di-include sebelum guard login/CSRF/POST menyebabkan `header("Location:")` gagal & `if (!$logged_in)` undefined; urutan diperbaiki (auth → CSRF → logika → layout). `dashboard/index.php` ditambah `sim_require_login` (Command Center tidak bisa dibuka tamu); audit seluruh file ber-`admin_header` — tidak ada `header()`/cek variabel setelah output HTML.
 - **Manajemen CCTV**: `tambah_video.php` jadi 1 layar (form + preview hls.js + grid `video_cctv` + Edit/Hapus); `hapus_video.php` baru (`sim_require_login` + CSRF + prepared DELETE); `live.php` hapus kini wajib `csrf_verify_request()`; item publik `live.php`/`pkb/index.php` dihapus dari sidebar admin.
 - **Akses PKB Staff**: `pkb/dashboard.php` role gate `['kepala','admin','staff']`; navbar PKB "Dashboard PKB" tampil untuk semua user login; `trainers.php` → Data Pegawai Admin Workspace + `tambah/edit_pegawai.php` kartu (kolom `username`/`password` dihapus — tidak ada di skema `pegawai_pkb`); `proses_*pegawai` pakai `sim_save_upload`; fix bug nama file acak `core/upload.php`.
+</details>
 
-#### Detail Versi 3.12.1 — Audit Menyeluruh, Admin Workspace & Transparansi
+<details>
+<summary><strong>Detail Versi 3.12.1</strong> — Audit Menyeluruh, Admin Workspace & Transparansi</summary>
 
 Perbaikan inti fondasi sistem:
 
@@ -154,23 +162,12 @@ Perbaikan inti fondasi sistem:
 - **PKB**: `cetak.php` FPDF → HTML siap-cetak; restrukturisasi `_init.php` + handler terpusus (`pengajuan`/`cek_status`/`edit`/`hapus`/`cetak`); sub-folder usang dihapus.
 - **Audit full-sweep**: guard `session_start()` di 73 file; standar Bootstrap 5.3.3; **CSRF rollout penuh** (±79 form + ±117 handler); helper `e()` anti-XSS; prepared statement ±35 file; `sim_require_login`/`sim_require_kepala` di ±200 handler; `sim_save_upload()` + `view_file.php` anti-traversal; ±75 file `umum/admin/` diperbaiki (SQLi, kolom salah, upload, redirect); link/404 & aset disinkronkan.
 - Verifikasi: `php -l` seluruh file — 0 error.
+</details>
 
-### Versi 2.x
-| Versi | Fitur Utama |
-|-------|-------------|
-| 2.13-2.10 | - Perbaikan kode<br>- Sistem absensi<br>- Laporan SDM |
-| 2.9-2.7 | - Modul kepegawaian<br>- Sistem parkir<br>- CCTV & ATCS |
-| 2.6-2.4 | - Upload file<br>- Rules sistem<br>- Integrasi WhatsApp |
-| 2.3-2.0 | - Layanan admin<br>- Auto-refresh data<br>- Sistem laporan |
-
-### Versi 1.x
-- Fitur dasar sistem
-- Tabel database awal
-- Navigasi dasar
-
-## 📋 Riwayat Perbaikan & Pembaruan Sistem (Changelog)
+## 📋 Changelog
 
 ### 2026-12-06 — Audit Keamanan Menyeluruh & Perbaikan Lintas Modul
+
 Audit keamanan forensik seluruh repositori — detail lengkap per file ada di `docs/AUDIT.md`. Perbaikan inti:
 
 - **SQLi & kredensial**: sisa interpolasi `get_trayek`/`get_pegawai` → prepared statement; `bersihkanInput()` dihapus; `modules/api/*` (8 endpoint) → kredensial dari `assets/config.php` (`.env`), bukan hardcoded; `SELECT *` → kolom eksplisit (least-privilege).
@@ -180,12 +177,8 @@ Audit keamanan forensik seluruh repositori — detail lengkap per file ada di `d
 - **UX navigasi**: helper `sim_safe_return_url()` (anti-open-redirect) diterapkan di 30+ file — tombol "Kembali"/"Batal" memakai `$returnUrl` + `history.back()`; `pengelolaan.php` dirapikan (kontrol satu baris, thumbnail `alt`/`lazy`/`onerror`).
 - `php -l` seluruh file yang diubah — 0 error.
 
-### 2026-12-06 — Perbaikan Hasil Uji Browser (Playwright)
-- **`index.php`** — typo hero "Kabupten" → "Kabupaten".
-- **`views/layouts/admin_header.php`** — tambah `<link rel="icon">` favicon (menghilangkan 404 `/favicon.ico` di seluruh halaman Admin Workspace).
-- Diverifikasi live: login `admin` OK, seluruh menu navbar + sidebar Admin Workspace HTTP 200, counter statistik animasi normal (62 pegawai, 8 pelayanan, 4 inventaris), 0 error console.
-
 ### 2026-12-06 — Fitur Lanjutan: Audit Log, Riwayat Nomor Uji PKB & Ekspor CSV
+
 - **Audit log aktivitas** — tabel `audit_log` (idempotent) + helper `sim_audit_log()` di `core/Audit.php`; aksi penting tercatat otomatis: PKB (status/ttd/CRUD permohonan), Tata Usaha (disposisi, surat, peminjaman/pengembalian inventaris), Pengaturan (manajemen akun, testimoni). Halaman viewer baru `modules/pengaturan/audit_log.php` (khusus admin/Kepala) dengan filter modul, aksi, dan kata kunci; menu "Audit Log" ditambahkan di grup Sistem sidebar.
 - **Riwayat kronologis nomor uji PKB** — helper `pkb_riwayat_nouji()` di `modules/pkb/_init.php` menggabungkan 6 tabel (`mutasi_masuk/keluar`, `numpanguji_masuk/keluar`, `rubah_bentuk`, `rubah_sifat`) dengan normalisasi nomor uji (kapital & tanpa spasi), menampilkan tanggal, status, alasan, penandatangan, dan info kelayakan aturan 3 bulan. Modal "Riwayat" tersedia di `dashboard.php` dan `cek_status.php`; halaman `modules/pkb/riwayat.php` untuk lookup langsung.
 - **Ekspor CSV terfilter** — `sim_csv_export()` (anti formula-injection, UTF-8 BOM) dipakai di `modules/pkb/dashboard.php` (`?ekspor=csv`, mengikuti filter status/layanan) dan `modules/umum/admin/laporan.php`; header `Content-Type: text/csv` + `Content-Disposition` attachment.
@@ -193,17 +186,28 @@ Audit keamanan forensik seluruh repositori — detail lengkap per file ada di `d
 - File baru: `core/Audit.php`, `modules/pengaturan/audit_log.php`, `modules/pkb/riwayat.php`. File diubah: `pkb/_init.php`, `pkb/dashboard.php`, `pkb/cek_status.php`, `pkb/status.php`, `pkb/hapus.php`, `pkb/edit.php`, `pkb/pengajuan.php`, `pkb/proses.php`, `umum/admin/_tu.php`, `umum/admin/laporan.php`, `umum/admin/pinjam_barang.php`, `umum/admin/peminjaman.php`, `umum/admin/tambah_*`/`edit_*` (disposisi, surat, pengawasan, barang), `pengaturan/panel.php`, `pengaturan/edit_admin.php`, `pengaturan/hapus_admin.php`, `pengaturan/proses.php`, `views/layouts/admin_header.php`.
 - `php -l` seluruh file — 0 error; uji live: halaman audit log 200, ekspor CSV PKB mengembalikan `text/csv` valid tanpa warning.
 
+### 2026-12-06 — Perbaikan Hasil Uji Browser (Playwright)
+
+- **`index.php`** — typo hero "Kabupten" → "Kabupaten".
+- **`views/layouts/admin_header.php`** — tambah `<link rel="icon">` favicon (menghilangkan 404 `/favicon.ico` di seluruh halaman Admin Workspace).
+- Diverifikasi live: login `admin` OK, seluruh menu navbar + sidebar Admin Workspace HTTP 200, counter statistik animasi normal (62 pegawai, 8 pelayanan, 4 inventaris), 0 error console.
+
 > Laporan audit keamanan lengkap (temuan, status per kategori, sisa hutang): **`docs/AUDIT.md`**.
 
+---
+
 ## 👥 Pengembang
+
 **Bot Hunting Company Limited**
+
 - 🌐 [Website](https://bot-hunting.vercel.app)
 - 📱 [TikTok](https://www.tiktok.com/@bot.hunting)
 - 💻 [GitHub](https://github.com/BotHunting)
 
 ## ☕ Dukungan
-Dukung pengembangan project ini melalui:
-[Trakteer](https://trakteer/hunty/tip)
+
+Dukung pengembangan project ini melalui: [Trakteer](https://trakteer/hunty/tip)
 
 ---
+
 *Dikembangkan dengan ❤️ oleh Bot Hunting Company Limited*

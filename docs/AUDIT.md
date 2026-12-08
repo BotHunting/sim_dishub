@@ -159,11 +159,16 @@ token CSRF → attacker bisa memaksa admin yang login menghapus data
 
 ## MEDIUM
 
-### M1. Duplikasi & fragmentasi auth
+### M1. Duplikasi & fragmentasi auth — ✅ SELESAI (2026-12-08)
 Login terpisah: root `login.php`, `umum/login.php`, `terminal/login.php`,
 `parkir/login.php` — masing-masing dengan session variable berbeda
 (`logged_in` vs `admin` dll). Inkonsisten → area yang terlupa dicek (terlihat
 dari C3).
+
+**Tindak lanjut:** ketiga login legacy (`umum/`, `terminal/`, `parkir/`)
+dihapus; seluruh guard `sim_require_login()` distandarkan ke
+`modules/auth/login.php` (`../auth/login.php` dari root modul,
+`../../auth/login.php` dari `umum/admin/`).
 
 ### M2. `lalin/proses_edit_embed.php` tidak persist data
 Handler "update link CCTV" hanya set `$_SESSION['pesan']` — fitur tidak

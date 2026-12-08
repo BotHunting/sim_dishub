@@ -1,6 +1,6 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php');
+sim_require_login('../auth/login.php');
 if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 
 // Include koneksi ke database

@@ -1,6 +1,6 @@
 <?php
 require_once '../../core/auth.php';
-sim_require_login('login.php');
+sim_require_login('../auth/login.php');
 include_once '../../assets/config.php';
 
 $sql = "SELECT DATE_FORMAT(waktu_keberangkatan, '%m') AS bulan, SUM(retribusi) AS total_retribusi 

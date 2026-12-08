@@ -2,7 +2,7 @@
 require_once '../../core/auth.php';
 require_once '../../core/Csrf.php';
 require_once '../../core/upload.php';
-sim_require_login('login.php');
+sim_require_login('../auth/login.php');
 require_once '../../assets/config.php';
 
 // Proses simpan (self-posting)

@@ -2,7 +2,7 @@
 require_once '../../core/auth.php';
 require_once '../../core/Csrf.php';
 require_once('../../assets/config.php');
-sim_require_login('login.php');
+sim_require_login('../auth/login.php');
 csrf_verify_request();
 
 if (isset($_GET['id']) && ctype_digit($_GET['id'])) {

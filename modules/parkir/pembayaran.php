@@ -2,7 +2,7 @@
 require_once '../../core/auth.php';
 require_once '../../core/Csrf.php';
 require_once('../../assets/config.php');
-sim_require_login('login.php');
+sim_require_login('../auth/login.php');
 
 // Dropdown: hanya kendaraan yang masih parkir (status Masuk)
 $result_kendaraan = $koneksi->query("SELECT * FROM kendaraan WHERE status = 'Masuk' ORDER BY waktu_masuk ASC");
