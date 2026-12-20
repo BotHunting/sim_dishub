@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "Ini produk bagus dan saya tertarik—apalagi PKB-nya memang melekat ke BLUe Fullcycle. Tapi pengadaan di kami lewat APBD dan tender; Rencana Kegiatan dan APBD sudah jalan, jadi paling cepat kami baru bisa mengusulkan pembelian pada tahun anggaran berikutnya, dan itu pun harus ikut tender. Tidak ada cara saya membeli bulan ini.",
+  "objection": "Saya takut proses tender-nya berbulan-bulan menyita waktu, dan setelah beli nanti yang paling saya takutkan adalah vendor hilang atau tutup—server on-premise kita, data pegawai dan retribusi di dalamnya, kalau vendor pergi siapa yang bantu? Garansi dan pendampingan harus jelas tertulis sebelum saya mau menandatangani.",
+  "would_change_my_mind": "Kalau ada demo langsung di Dishub Fakfak yang saya bisa lihat petugas biasa memakainya, plus dokumen garansi SLA maintenance bertahun-tahun dan referensi dinas lain yang sudah bertahan, maka saya akan dukung pengajuan ke DPA.",
+  "price_too_cheap": 30000000,
+  "price_cheap": 80000000,
+  "price_expensive": 250000000,
+  "price_too_expensive": 450000000
+}

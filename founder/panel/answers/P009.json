@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "Saya tidak bisa membeli sistem sebesar ini seenaknya — wajib lewat paket pengadaan/APBD dengan dokumen dan referensi lengkap, dan siklus tender itu tidak selesai dalam sebulan. Ditambah, integrasi dengan sistem lama dan data BLUe Fullcycle belum jelas, jadi saya belum berani mengusulkan ke pimpinan.",
+  "objection": "Integrasi dengan sistem lama / BLUe belum jelas — datanya tidak nyambung? Kalau retribusi dan PKB sudah jalan di sistem lain, suite ini cuma menambah data ganda yang harus direkonsiliasi manual.",
+  "would_change_my_mind": "Dokumen tender-ready (RUP, spesifikasi teknis, daftar referensi Dishub lain yang sudah pakai) plus bukti demo bahwa data armada/retribusi bisa disinkronkan ke BLUe Fullcycle — itu yang membuat saya bisa masukkan ke RUP tahun depan.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 120000000,
+  "price_expensive": 450000000,
+  "price_too_expensive": 800000000
+}

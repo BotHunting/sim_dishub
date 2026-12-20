@@ -1,0 +1,13 @@
+{
+  "id": "P014",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Saya masih mencatat surat masuk-keluar di buku agenda dan pekerjaannya berjalan — satu-satunya urusan saya kepegawaian PKB yang memang sudah diurus Fullcycle. Untuk kabupaten kecil seperti kami, paket Rp150-300 juta itu besar; tanpa anggaran khusus di RKA, praktis tidak bisa saya keluarkan bulan ini.",
+  "objection": "Saya paling takut data retribusi dan kepegawaian bocor — kalau sistem dipasang di server dinas kami, apakah sekuat itu keamanannya? Dan satu referensi di Fakfak yang jauh tidak cukup meyakinkan saya.",
+  "would_change_my_mind": "Satu dinas se-Jawa yang peruntungannya sama sudah pakai beberapa tahun dan bisa saya datangi langsung untuk lihat datanya; ditambah penjelasan konkret soal backup, siapa pegang akses, dan masa garansi bila server rusak atau data hilang.",
+  "price_too_cheap": 25000000,
+  "price_cheap": 75000000,
+  "price_expensive": 300000000,
+  "price_too_expensive": 450000000
+}

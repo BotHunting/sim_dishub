@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Ideanya menarik dan memang menggantikan buku agenda kami, tapi saya tidak bisa mengajak atasan menyiapkan ratusan juta hanya untuk sistem yang baru terbukti di satu kabupaten. Saya perlu jaminan kalau gagal di kami, ada yang menanggung — bukan cuma janji 30-60 hari implementasi.",
+  "objection": "Belum ada referensi selain satu daerah (Fakfak) — bagaimana kalau gagal di kami? Kalau data surat atau retribusi kami bermasalah, siapa yang bertanggung jawab dan bagaimana kaburnya?",
+  "would_change_my_mind": "Ada kabupaten/kota lain ukuran sekitarnya yang sudah jalan 1-2 tahun tanpa masalah, atau garansi tertulis: bila tidak bisa dipakai dalam masa garansi, uang dikembalikan plus data dikembalikan utuh.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 100000000,
+  "price_expensive": 250000000,
+  "price_too_expensive": 400000000
+}

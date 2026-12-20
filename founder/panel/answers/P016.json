@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "Menarik juga, apalagi sudah jalan di Fakfak dan saya bisa lihat langsung, tapi uang untuk sistem seperti ini harus lewat tender APBD — itu berbulan-bulan dan menyita waktu saya yang seharusnya mengurus surat dan agenda kepegawaian.",
+  "objection": "Saya takut sekali membayar lalu sistemnya gagal dipakai petugas, atau datanya bocor, dan vendor-nya hilang — kalau proposal sudah lewat dan pembuatnya hilang, saya yang kena.",
+  "would_change_my_mind": "Demo langsung di depan saya dan pimpinan, plus jaminan tertulis dan rekam jejak proyek Fakfak yang bisa diverifikasi — dan komitmen maintenance jangka panjang, bukan cuma janji di proposal.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 150000000,
+  "price_expensive": 350000000,
+  "price_too_expensive": 500000000
+}

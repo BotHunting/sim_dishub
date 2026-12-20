@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "Sistemnya kelihatan berguna dan memang sudah jalan di Fakfak, tapi saya tidak membeli langsung — pembelian kami hanya lewat paket pengadaan/APBD dengan dokumen lengkap dan referensi. Cycle tender-nya tidak mungkin selesai dalam satu bulan.",
+  "objection": "Yang paling saya khawatirkan: integrasi dengan BLUe Fullcycle belum dijelaskan teknisnya — apa datanya benar-benar nyambung dua arah, atau hanya 'terintegrasi' di brosur? Kalau petugas PKB sudah wajib input ke BLUe sejak 2026, saya tidak mau sistem kami malah menambah input ganda.",
+  "would_change_my_mind": "Dokumen teknis integrasi BLUe Fullcycle yang jelas (field apa saja yang disinkron, siapa yang maintain) plus paket referensi pengadaan dari instansi lain yang sudah menggunakan modul sejenis — itu membuka jalan untuk tender.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 120000000,
+  "price_expensive": 350000000,
+  "price_too_expensive": 550000000
+}

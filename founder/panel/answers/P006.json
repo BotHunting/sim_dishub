@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "Di angka Rp150–300 juta ini sudah di atas ambang yang bisa saya setujui cepat, dan anggaran TI saya tidak bisa diajukan kapan saja — harus masuk RAPBD tahun depan. Kalau tidak keburu masuk RAPBD, keputusan praktisnya harus tunggu setahun.",
+  "objection": "Integrasi dengan BLUe Fullcycle belum dijelaskan jelas — data armada dan hasil uji PKB apakah nyambung atau harus input dobel lagi? Kalau petugas tetap isi dua sistem, fitur audit log dan transparansi tidak banyak gunanya.",
+  "would_change_my_mind": "Demo langsung di Dishub Fakfak yang menunjukkan integrasi BLUe sudah jalan (data PKB/armada masuk otomatis), plus penawaran harga paket mulai di bawah Rp200 juta yang masih ada ruang dalam APBD kami.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 100000000,
+  "price_expensive": 250000000,
+  "price_too_expensive": 350000000
+}

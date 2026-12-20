@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "price",
+  "reason": "Idenya bagus dan memang produksi di Fakfak, tapi paket Rp150-300 juta plus maintenance 20% tahunan itu memberatkan APBD kami. Rekap retribusi manual di Excel tidak bikin kami merasa rugi tiap bulan — rasio manfaat terhadap harga itu tidak masuk akal bagi kasubag yang harus jaga anggaran honor dan honorarium petugas.",
+  "objection": "Nilai totalnya tidak transparan sampai tender — kalau paket penuh lebih dari Rp300 juta, tambah maintenance tahunan 20% itu kesulitan saya mengajukan ke pimpinan; dan kalau vendor-nya bermasalah, kami sudah terkunci vendor.",
+  "would_change_my_mind": "Model langganan/rental bulanan yang lebih murah di awal, atau pembelian per modul saja — misalnya mulai dari retribusi terminal saja — dengan kontrak yang menjelaskan isi paket dan biaya maintenance secara tertulis sebelum tender.",
+  "price_too_cheap": 40,
+  "price_cheap": 90,
+  "price_expensive": 280,
+  "price_too_expensive": 400
+}

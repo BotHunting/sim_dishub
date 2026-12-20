@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Saya bukan pembeli pertama — pembelian sistem seperti ini harus lewat tender dan anggaran yang sudah diusulkan ke akhir tahun. Tahun ini ad hoc di grup WhatsApp dan dokumen masih rapi di komputer saya; belum ada audit atau trigger yang memaksa saya mencari sistem baru.",
+  "objection": "PKB saja sudah ditangani SIM PKB Fullcycle/BLUe Kemenhub gratis — saya tidak melihat modul yang benar-benar tidak bisa saya selesaikan dengan sistem yang sudah ada atau spreadsheet.",
+  "would_change_my_mind": "Satu persyaratan audit atau review BPK/Kejaksaan yang menyebut tata usaha dan transparansi retribusi, plus demo langsung menunjukkan fitur audit log yang belum kami punya.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 150000000,
+  "price_expensive": 300000000,
+  "price_too_expensive": 500000000
+}

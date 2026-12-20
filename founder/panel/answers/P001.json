@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Sebagai penjaga APBD saya harus sangat hati-hati dengan belanja modal sistem — Rp150–300 juta itu angka besar untuk dinas kecil, dan pengadaan tidak bisa saya putuskan sendiri; harus lewat tender dan persetujuan atasan. Rekam jejak produksi di Fakfak dan integrasi PKB memang menarik, tapi tanpa garansi adopsi yang jelas saya tidak akan mengajukan ke PPPAP/atrbubis.",
+  "objection": "Petugas lapangan tidak melek teknologi — adopsi akan gagal seperti sistem sebelumnya. Kalau petugas terminal tetap pakai buku dan grup WhatsApp, sistem ini cuma jadi laporan pajang di awal, dan saya yang kena teguran saat anggaran progres tidak tercapai.",
+  "would_change_my_mind": "Satu dinas kecil-menengah dengan profil APBD seperti kami yang sudah berjalan 1–2 tahun dan saya boleh bertemu staf mereka untuk menanyakan tingkat pemakaian riil — bukan sekadar demo yang direkam.",
+  "price_too_cheap": 30000000,
+  "price_cheap": 80000000,
+  "price_expensive": 200000000,
+  "price_too_expensive": 350000000
+}

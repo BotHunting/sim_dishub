@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P001",
+  "name": "Callum",
+  "age": 33,
+  "segment": "Analis anggaran / BPKAD (penjaga APBD)",
+  "income": 12657000,
+  "behaviour": "Risk-averse",
+  "behaviour_how": "Takut sistem gagal dipakai, data bocor, atau ditinggal vendor; butuh garansi & pendampingan.",
+  "objection": "Petugas lapangan tidak melek teknologi — adopsi akan gagal seperti sistem sebelumnya",
+  "habit": "rapat koordinasi dinas dilakukan via grup WhatsApp, bukan sistem"
+ },
+ {
+  "id": "P002",
+  "name": "Lucia",
+  "age": 55,
+  "segment": "Admin/vendor procurement (gatekeeper tender)",
+  "income": 13142000,
+  "behaviour": "Legacy loyalist",
+  "behaviour_how": "Sudah punya vendor langganan atau sistem in-house; hanya ganti kalau ada trigger (audit, PP 30/2021, BLUe).",
+  "objection": "PKB sudah ditangani SIM PKB Fullcycle/BLUe Kemenhub gratis — apa yang sistem ini tambahkan?",
+  "habit": "rapat koordinasi dinas dilakukan via grup WhatsApp, bukan sistem"
+ },
+ {
+  "id": "P003",
+  "name": "Mason",
+  "age": 40,
+  "segment": "Kabag TU / Kasubag kepegawaian (end user & champion)",
+  "income": 17228000,
+  "behaviour": "Risk-averse",
+  "behaviour_how": "Takut sistem gagal dipakai, data bocor, atau ditinggal vendor; butuh garansi & pendampingan.",
+  "objection": "Harus ikut tender APBD, prosesnya berbulan-bulan dan menyita waktu",
+  "habit": "petugas PKB sudah wajib input ke BLUe Fullcycle sejak 2026"
+ },
+ {
+  "id": "P004",
+  "name": "Luca",
+  "age": 34,
+  "segment": "Kepala/Sekretaris Dishub (pengambil keputusan)",
+  "income": 18294000,
+  "behaviour": "Tender-driven",
+  "behaviour_how": "Hanya beli lewat paket pengadaan/APBD; butuh dokumen lengkap & referensi.",
+  "objection": "Harus ikut tender APBD, prosesnya berbulan-bulan dan menyita waktu",
+  "habit": "surat masuk-keluar masih difoto dan dicatat di buku agenda"
+ },
+ {
+  "id": "P005",
+  "name": "Rhys",
+  "age": 58,
+  "segment": "Kepala/Sekretaris Dishub (pengambil keputusan)",
+  "income": 24084000,
+  "behaviour": "Risk-averse",
+  "behaviour_how": "Takut sistem gagal dipakai, data bocor, atau ditinggal vendor; butuh garansi & pendampingan.",
+  "objection": "Belum ada referensi selain satu daerah (Fakfak) — bagaimana kalau gagal di kami?",
+  "habit": "surat masuk-keluar masih difoto dan dicatat di buku agenda"
+ },
+ {
+  "id": "P006",
+  "name": "Cole",
+  "age": 30,
+  "segment": "Kepala/Sekretaris Dishub (pengambil keputusan)",
+  "income": 16053000,
+  "behaviour": "Cost-conscious APBD",
+  "behaviour_how": "Bandingkan dengan biaya honor/jam kerja manual; sensitif harga di atas Rp300jt.",
+  "objection": "Integrasi dengan sistem lama / BLUe belum jelas — datanya tidak nyambung?",
+  "habit": "anggaran TI diajukan sekali setahun dalam RAPBD, bukan kapan saja"
+ },
+ {
+  "id": "P007",
+  "name": "Mateo",
+  "age": 54,
+  "segment": "Kabag TU / Kasubag kepegawaian (end user & champion)",
+  "income": 17159000,
+  "behaviour": "Risk-averse",
+  "behaviour_how": "Takut sistem gagal dipakai, data bocor, atau ditinggal vendor; butuh garansi & pendampingan.",
+  "objection": "Belum ada referensi selain satu daerah (Fakfak) — bagaimana kalau gagal di kami?",
+  "habit": "surat masuk-keluar masih difoto dan dicatat di buku agenda"
+ },
+ {
+  "id": "P008",
+  "name": "Ada",
+  "age": 32,
+  "segment": "Kabag TU / Kasubag kepegawaian (end user & champion)",
+  "income": 10262000,
+  "behaviour": "Tender-driven",
+  "behaviour_how": "Hanya beli lewat paket pengadaan/APBD; butuh dokumen lengkap & referensi.",
+  "objection": "Integrasi dengan sistem lama / BLUe belum jelas — datanya tidak nyambung?",
+  "habit": "surat masuk-keluar masih difoto dan dicatat di buku agenda"
+ },
+ {
+  "id": "P009",
+  "name": "Arjun",
+  "age": 57,
+  "segment": "Admin/vendor procurement (gatekeeper tender)",
+  "income": 7996000,
+  "behaviour": "Tender-driven",
+  "behaviour_how": "Hanya beli lewat paket pengadaan/APBD; butuh dokumen lengkap & referensi.",
+  "objection": "Integrasi dengan sistem lama / BLUe belum jelas — datanya tidak nyambung?",
+  "habit": "rapat koordinasi dinas dilakukan via grup WhatsApp, bukan sistem"
+ },
+ {
+  "id": "P010",
+  "name": "Leah",
+  "age": 44,
+  "segment": "Kepala/Sekretaris Dishub (pengambil keputusan)",
+  "income": 37548000,
+  "behaviour": "Referensi-first",
+  "behaviour_how": "Cek dulu dinas lain yang sudah pakai; satu referensi hidup lebih meyakinkan brosur.",
+  "objection": "Maintenance & update bergantung vendor kecil — bagaimana kalau vendor tutup?",
+  "habit": "surat masuk-keluar masih difoto dan dicatat di buku agenda"
+ },
+ {
+  "id": "P011",
+  "name": "Rohan",
+  "age": 34,
+  "segment": "Admin/vendor procurement (gatekeeper tender)",
+  "income": 12330000,
+  "behaviour": "Tender-driven",
+  "behaviour_how": "Hanya beli lewat paket pengadaan/APBD; butuh dokumen lengkap & referensi.",
+  "objection": "Integrasi dengan sistem lama / BLUe belum jelas — datanya tidak nyambung?",
+  "habit": "surat masuk-keluar masih difoto dan dicatat di buku agenda"
+ },
+ {
+  "id": "P012",
+  "name": "Jonah",
+  "age": 53,
+  "segment": "Kabag TU / Kasubag kepegawaian (end user & champion)",
+  "income": 18146000,
+  "behaviour": "Cost-conscious APBD",
+  "behaviour_how": "Bandingkan dengan biaya honor/jam kerja manual; sensitif harga di atas Rp300jt.",
+  "objection": "Harga paket + maintenance tahunan memberatkan APBD",
+  "habit": "laporan retribusi direkap manual di Excel/buku besar setiap akhir bulan"
+ },
+ {
+  "id": "P013",
+  "name": "Maya",
+  "age": 30,
+  "segment": "Analis anggaran / BPKAD (penjaga APBD)",
+  "income": 19397000,
+  "behaviour": "Tender-driven",
+  "behaviour_how": "Hanya beli lewat paket pengadaan/APBD; butuh dokumen lengkap & referensi.",
+  "objection": "PKB sudah ditangani SIM PKB Fullcycle/BLUe Kemenhub gratis — apa yang sistem ini tambahkan?",
+  "habit": "petugas PKB sudah wajib input ke BLUe Fullcycle sejak 2026"
+ },
+ {
+  "id": "P014",
+  "name": "Olivia",
+  "age": 55,
+  "segment": "Kabag TU / Kasubag kepegawaian (end user & champion)",
+  "income": 14450000,
+  "behaviour": "Referensi-first",
+  "behaviour_how": "Cek dulu dinas lain yang sudah pakai; satu referensi hidup lebih meyakinkan brosur.",
+  "objection": "Takut data retribusi & kepegawaian bocor / server kami tidak aman",
+  "habit": "surat masuk-keluar masih difoto dan dicatat di buku agenda"
+ },
+ {
+  "id": "P015",
+  "name": "Zoe",
+  "age": 36,
+  "segment": "Kepala/Sekretaris Dishub (pengambil keputusan)",
+  "income": 27830000,
+  "behaviour": "Legacy loyalist",
+  "behaviour_how": "Sudah punya vendor langganan atau sistem in-house; hanya ganti kalau ada trigger (audit, PP 30/2021, BLUe).",
+  "objection": "Takut data retribusi & kepegawaian bocor / server kami tidak aman",
+  "habit": "laporan retribusi direkap manual di Excel/buku besar setiap akhir bulan"
+ },
+ {
+  "id": "P016",
+  "name": "Jordan",
+  "age": 52,
+  "segment": "Kabag TU / Kasubag kepegawaian (end user & champion)",
+  "income": 13834000,
+  "behaviour": "Risk-averse",
+  "behaviour_how": "Takut sistem gagal dipakai, data bocor, atau ditinggal vendor; butuh garansi & pendampingan.",
+  "objection": "Harus ikut tender APBD, prosesnya berbulan-bulan dan menyita waktu",
+  "habit": "surat masuk-keluar masih difoto dan dicatat di buku agenda"
+ },
+ {
+  "id": "P017",
+  "name": "Eli",
+  "age": 34,
+  "segment": "Analis anggaran / BPKAD (penjaga APBD)",
+  "income": 21166000,
+  "behaviour": "Referensi-first",
+  "behaviour_how": "Cek dulu dinas lain yang sudah pakai; satu referensi hidup lebih meyakinkan brosur.",
+  "objection": "Petugas lapangan tidak melek teknologi — adopsi akan gagal seperti sistem sebelumnya",
+  "habit": "anggaran TI diajukan sekali setahun dalam RAPBD, bukan kapan saja"
+ },
+ {
+  "id": "P018",
+  "name": "Amara",
+  "age": 39,
+  "segment": "Kepala/Sekretaris Dishub (pengambil keputusan)",
+  "income": 20670000,
+  "behaviour": "Cost-conscious APBD",
+  "behaviour_how": "Bandingkan dengan biaya honor/jam kerja manual; sensitif harga di atas Rp300jt.",
+  "objection": "Takut data retribusi & kepegawaian bocor / server kami tidak aman",
+  "habit": "surat masuk-keluar masih difoto dan dicatat di buku agenda"
+ },
+ {
+  "id": "P019",
+  "name": "Nadia",
+  "age": 40,
+  "segment": "Analis anggaran / BPKAD (penjaga APBD)",
+  "income": 24828000,
+  "behaviour": "Referensi-first",
+  "behaviour_how": "Cek dulu dinas lain yang sudah pakai; satu referensi hidup lebih meyakinkan brosur.",
+  "objection": "Takut data retribusi & kepegawaian bocor / server kami tidak aman",
+  "habit": "laporan retribusi direkap manual di Excel/buku besar setiap akhir bulan"
+ },
+ {
+  "id": "P020",
+  "name": "Rafael",
+  "age": 45,
+  "segment": "Kabag TU / Kasubag kepegawaian (end user & champion)",
+  "income": 14224000,
+  "behaviour": "Tender-driven",
+  "behaviour_how": "Hanya beli lewat paket pengadaan/APBD; butuh dokumen lengkap & referensi.",
+  "objection": "Integrasi dengan sistem lama / BLUe belum jelas — datanya tidak nyambung?",
+  "habit": "petugas PKB sudah wajib input ke BLUe Fullcycle sejak 2026"
+ }
+]

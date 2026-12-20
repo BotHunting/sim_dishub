@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "Saya tidak bisa beli langsung — ini harus lewat paket pengadaan/APBD dengan dokumen lengkap dan referensi. Paket Rp150–300 juta wajar untuk skala dinas, tapi saya tidak memutuskan hari ini; saya akan masukkan sebagai usulan ke RUP/renja tahun depan kalau demonstrasinya meyakinkan.",
+  "objection": "Integrasi dengan BLUe Fullcycle dan sistem lama belum jelas — surat, retribusi, dan data armada kami selama ini dipisah, kalau datanya tidak nyambung nanti justru dobel kerja. Saya perlu lihat bukti integrasi nyata, bukan janji.",
+  "would_change_my_mind": "Demonstrasi langsung di Dishub sejenis dengan skenario migrasi data nyata dan dokumen integrasi BLUe yang jelas, plus referensi dinas lain yang sudah pakai.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 150000000,
+  "price_expensive": 500000000,
+  "price_too_expensive": 750000000
+}

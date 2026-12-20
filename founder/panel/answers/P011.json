@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "timing",
+  "reason": "Saya tidak bisa beli langsung — pembelian ini harus lewat tender/paket pengadaan APBD, dan itu butuh waktu. Satu-satunya referensi yang disebut hanya Dishub Fakfak; itu belum cukup untuk satu RUP yang saya ajukan ke kepala dinas.",
+  "objection": "Integrasi dengan BLUe Fullcycle/PKB dan data lama itu belum jelas — gimana surat, retribusi, dan data armada yang sudah ada di server dinas saya narik ke sini tanpa semua jadi berantakan? Kalau datanya tidak nyambung, saya bukan pembeli, saya pembuat masalah.",
+  "would_change_my_mind": "Dokumen tendermya lengkap (RAB, spesifikasi teknis, garansi SLA, panduan migrasi data) plus referensi minimal 2-3 Dishub lain yang sudah pakai dan bisa saya hubungi langsung untuk verifikasi.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 150000000,
+  "price_expensive": 300000000,
+  "price_too_expensive": 450000000
+}

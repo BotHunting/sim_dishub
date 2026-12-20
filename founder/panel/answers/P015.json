@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Saya sudah punya cara kerja yang berjalan — retribusi direkap manual tiap akhir bulan dan data kepegawaian ada di tangan sendiri. Uang Rp150–300 juta plus maintenance tahunan itu besar untuk APBD kami, dan saya tidak akan memutuskan cepat tanpa trigger nyata.",
+  "objection": "Takut data retribusi dan kepegawaian bocor — server dinas kami tidak seaman yang diklaim, dan satu kebocoran data ASN bisa jadi masalah besar.",
+  "would_change_my_mind": "Kalau bisa dipasang on-premise di server dinas kami sendiri (data tidak keluar), ada demo langsung yang bisa saya uji sendiri, plus referensi Dishub lain yang sudah pakai bertahun-tahun.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 100000000,
+  "price_expensive": 300000000,
+  "price_too_expensive": 500000000
+}

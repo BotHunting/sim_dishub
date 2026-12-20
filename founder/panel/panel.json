@@ -1,0 +1,92 @@
+{
+ "n": 20,
+ "seed": 809372,
+ "customer": {
+  "business": "SIM Dishub Suite — sistem informasi manajemen back-office untuk Dinas Perhubungan kabupaten/kota kecil-menengah di Indonesia (tata usaha digital, retribusi terminal & parkir, inventaris, kepegawaian, portal transparansi, audit log; PKB diintegrasikan dengan SIM PKB Fullcycle/BLUe Kemenhub, bukan modul jual)",
+  "target": "Pengambil keputusan TI/pelayanan di Dishub kabupaten/kota kecil-menengah (penduduk 200rb-1jt, APBD terbatas, PKB sudah wajib BLUe Fullcycle sejak 2026) yang masih mengelola surat, retribusi, dan data armada secara manual",
+  "where": "Seluruh Indonesia; prioritas daerah kecil-menengah di luar Jawa ( Papua, Maluku, NTT, Kalimantan, Sulawesi) ",
+  "age": [
+   30,
+   58
+  ],
+  "segments": [
+   {
+    "name": "Kepala/Sekretaris Dishub (pengambil keputusan)",
+    "share": 0.3,
+    "income": [
+     15000000,
+     45000000
+    ]
+   },
+   {
+    "name": "Kabag TU / Kasubag kepegawaian (end user & champion)",
+    "share": 0.35,
+    "income": [
+     8000000,
+     20000000
+    ]
+   },
+   {
+    "name": "Analis anggaran / BPKAD (penjaga APBD)",
+    "share": 0.2,
+    "income": [
+     10000000,
+     25000000
+    ]
+   },
+   {
+    "name": "Admin/vendor procurement (gatekeeper tender)",
+    "share": 0.15,
+    "income": [
+     7000000,
+     18000000
+    ]
+   }
+  ],
+  "behaviours": [
+   {
+    "name": "Tender-driven",
+    "share": 0.3,
+    "how": "Hanya beli lewat paket pengadaan/APBD; butuh dokumen lengkap & referensi."
+   },
+   {
+    "name": "Risk-averse",
+    "share": 0.25,
+    "how": "Takut sistem gagal dipakai, data bocor, atau ditinggal vendor; butuh garansi & pendampingan."
+   },
+   {
+    "name": "Referensi-first",
+    "share": 0.2,
+    "how": "Cek dulu dinas lain yang sudah pakai; satu referensi hidup lebih meyakinkan brosur."
+   },
+   {
+    "name": "Cost-conscious APBD",
+    "share": 0.15,
+    "how": "Bandingkan dengan biaya honor/jam kerja manual; sensitif harga di atas Rp300jt."
+   },
+   {
+    "name": "Legacy loyalist",
+    "share": 0.1,
+    "how": "Sudah punya vendor langganan atau sistem in-house; hanya ganti kalau ada trigger (audit, PP 30/2021, BLUe)."
+   }
+  ],
+  "objections": [
+   "PKB sudah ditangani SIM PKB Fullcycle/BLUe Kemenhub gratis — apa yang sistem ini tambahkan?",
+   "Harus ikut tender APBD, prosesnya berbulan-bulan dan menyita waktu",
+   "Takut data retribusi & kepegawaian bocor / server kami tidak aman",
+   "Belum ada referensi selain satu daerah (Fakfak) — bagaimana kalau gagal di kami?",
+   "Integrasi dengan sistem lama / BLUe belum jelas — datanya tidak nyambung?",
+   "Maintenance & update bergantung vendor kecil — bagaimana kalau vendor tutup?",
+   "Petugas lapangan tidak melek teknologi — adopsi akan gagal seperti sistem sebelumnya",
+   "Harga paket + maintenance tahunan memberatkan APBD"
+  ],
+  "habits": [
+   "rapat koordinasi dinas dilakukan via grup WhatsApp, bukan sistem",
+   "laporan retribusi direkap manual di Excel/buku besar setiap akhir bulan",
+   "surat masuk-keluar masih difoto dan dicatat di buku agenda",
+   "petugas PKB sudah wajib input ke BLUe Fullcycle sejak 2026",
+   "anggaran TI diajukan sekali setahun dalam RAPBD, bukan kapan saja"
+  ]
+ },
+ "pitch": "# Pitch — SIM Dishub Suite\n\nSIM Dishub Suite adalah sistem informasi manajemen untuk Dinas Perhubungan kabupaten/kota kecil-menengah. Satu sistem web yang mengurus tata usaha (disposisi digital, surat menyurat, inventaris & peminjaman, kepegawaian, absensi), retribusi terminal & parkir, portal transparansi publik untuk masyarakat, dan audit log aktivitas. Untuk pengujian kendaraan (PKB), sistem ini terintegrasi dengan SIM PKB Fullcycle/BLUe Kemenhub yang memang wajib dipakai semua Dishub sejak 2026 — jadi tidak menggantikan, melainkan melengkapi. Sudah berjalan produksi di Dishub Kabupaten Fakfak (Papua Barat) — bisa didemokan langsung. Modelnya project-based: instalasi on-premise di server dinas atau cloud, harga paket implementasi kisaran Rp150–300 juta menyesuaikan modul (final via tender/penawaran), plus maintenance tahunan ±20% dari nilai paket. Implementasi 30–60 hari termasuk migrasi data dan pelatihan petugas."
+}

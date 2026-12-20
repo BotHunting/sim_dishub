@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": true,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "Surat masuk-keluar masih saya foto dan catat di buku agenda — ini memang masalah yang harus saya selesaikan dan masuk akal masuk paket pengadaan APBD. Produksi di Dishub Fakfak bisa saya verifikasi langsung lewat demo, jadi saya percaya ini bukan software asal-asalan.",
+  "objection": "Harga Rp150–300 juta harus lewat proses tender APBD yang berbulan-bulan dan menyita waktu saya, ditambah harus ada dokumen lengkap, referensi, dan koordinasi dengan penyedia lainnya — dan saya harus pastikan integrasi PKB Fullcycle/BLUe tidak menambah risiko ketergantungan.",
+  "would_change_my_mind": "Adanya referensi dinas lain yang sudah berjalan stabil lebih dari setahun, dokumentasi teknis lengkap, dan jadwal implementasi 30–60 hari yang realistis tanpa mengganggu layanan — plus kepastian harga final yang tidak berubah setelah tender.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 100000000,
+  "price_expensive": 400000000,
+  "price_too_expensive": 600000000
+}

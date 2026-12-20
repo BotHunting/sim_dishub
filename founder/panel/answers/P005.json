@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Sistemnya menarik dan ini masalah nyata di kami — surat masih ditulis di buku agenda — tapi saya belum bisa memutuskan hanya dengan satu referensi. Fakfak kebetulan tempat sistem ini lahir, jadi untuk saya itu bukan bukti objektif bahwa dia jalan di tempat lain.",
+  "objection": "Belum ada referensi selain satu daerah. Kalau satu-satunya contoh suksesnya adalah kota asalnya, bagaimana saya yakin implementasinya tidak gagal di sini? Dan siapa yang mendampingi saat staf kami yang sudah tua menolak pakai sistem baru?",
+  "would_change_my_mind": "Satu Dinas Perhubungan kabupaten/kota lain yang sudah berjalan minimal setahun dan bersedia dihubungi langsung untuk tanya-tanya soal kegagalan dan kendala sehari-hari, plus garansi tertulis kalau sistemnya tidak dipakai.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 150000000,
+  "price_expensive": 300000000,
+  "price_too_expensive": 500000000
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "need",
+  "reason": "Surat masuk-keluar kami masih difoto dan dicatat manual — ini benar-benar membebani petugas. Paket on-premise di server dinas mengatasi sebagian kekhawatiran soal data retribusi dan kepegawaian, dan Rp150-300 juta masih bisa dibandingkan dengan honor/jam kerja manual yang terus berjalan.",
+  "objection": "Siapa yang menjamin data retribusi dan pegawai kami tidak bocor? Server dinas kami tidak sekuat yang diklaim, dan kalau data PKB/disposisi bocor saya yang kena pertanyaan.",
+  "would_change_my_mind": "Kontrak/komitmen tertulis tentang kepemilikan penuh data di server dinas, rencana keamanan (backup, akses, audit log) yang bisa saya tunjukkan ke Kepala, dan referensi selain Fakfak yang sudah jalan minimal 6 bulan.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 150000000,
+  "price_expensive": 250000000,
+  "price_too_expensive": 350000000
+}

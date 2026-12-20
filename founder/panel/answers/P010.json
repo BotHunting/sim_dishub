@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "trust",
+  "reason": "Satu referensi produksi di Fakfak itu bagus, tapi saya belum tahu dishub lain yang sudah memakai dan bagaimana kelanjutannya. Dengan APBD terbatas dan harus lewat tender, saya tidak akan commit Rp150-300 juta tanpa bukti referensi hidup yang bisa saya telepon langsung.",
+  "objection": "Maintenance dan update bergantung vendor kecil — bagaimana kalau vendor tutup? Surat, retribusi, dan data armada saya mau dititipkan di sistem yang hidupnya tergantung satu vendor yang belum jelas keberadaannya setelah tender.",
+  "would_change_my_mind": "Daftar minimal 2-3 Dishub lain yang sudah produksi minimal setahun dengan kontak yang bisa saya verifikasi langsung, plus klausul escrow/source code atau SLA maintenance yang tertulis jelas jika vendor berhenti.",
+  "price_too_cheap": 50000000,
+  "price_cheap": 100000000,
+  "price_expensive": 300000000,
+  "price_too_expensive": 450000000
+}
