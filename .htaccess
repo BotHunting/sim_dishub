@@ -54,6 +54,12 @@ ErrorDocument 503 /errors/503.html
     # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>
 
+# MIME type file model AI/ML - octet-stream memaksa download yang benar
+# untuk file biner besar (GGUF, ONNX, safetensors, dst)
+<IfModule mod_mime.c>
+    AddType application/octet-stream .gguf .safetensors .onnx .pt .pth .ckpt .pb .tflite .mlmodel .mlpackage .coreml .mlmodelc .wasm .joblib .pkl .npz .parquet .arrow .keras .h5 .bin .dat .weights
+</IfModule>
+
 # Blokir akses ke file backup/dump/source internal
 <FilesMatch "\.(sql|log|md|lock|example|scss|yaml|yml|py|sh|ini|bak|swp|tmp|dist|sqlite|db)$">
     Require all denied
