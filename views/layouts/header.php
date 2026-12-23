@@ -21,7 +21,7 @@ if (isset($_SESSION['username'])) {
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="utf-8">
@@ -47,7 +47,7 @@ if (isset($_SESSION['username'])) {
     <link href="<?php echo BASE_URL; ?>/assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
 
     <!-- Main CSS File -->
-    <link href="<?php echo BASE_URL; ?>/assets/css/main.css" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>/assets/css/main.css?v=<?php echo filemtime(__DIR__ . '/../../assets/css/main.css'); ?>" rel="stylesheet">
 
 </head>
 

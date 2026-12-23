@@ -5,22 +5,28 @@ require_once '../../../core/Csrf.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 require_once '../../../assets/config.php'; // Update to use config.php
 
+$start_date = '';
+$end_date = '';
+$jabatan = '';
+$nama = '';
+$pangkat = '';
+$nip = '';
+$laporan_inventaris = [];
+
 // Memeriksa apakah ada data yang dikirimkan melalui metode POST
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Memeriksa apakah data rentang waktu telah diterima
-    if (isset($_POST['start_date']) && isset($_POST['end_date'])) {
-        // Mengambil data rentang waktu dari formulir sebelumnya
-        $start_date = $_POST['start_date'];
-        $end_date = $_POST['end_date'];
-        // Mengambil laporan inventaris berdasarkan rentang waktu yang dipilih
+    // Mengambil data rentang waktu dari formulir sebelumnya
+    $start_date = trim((string)($_POST['start_date'] ?? ''));
+    $end_date = trim((string)($_POST['end_date'] ?? ''));
+    if ($start_date !== '' && $end_date !== '') {
         $laporan_inventaris = getLaporanInventaris($start_date, $end_date);
     }
 
     // Mengambil data pembuat laporan yang dikirimkan sebelumnya
-    $jabatan = $_POST['jabatan'];
-    $nama = $_POST['nama'];
-    $pangkat = $_POST['pangkat'];
-    $nip = $_POST['nip'];
+    $jabatan = trim((string)($_POST['jabatan'] ?? ''));
+    $nama = trim((string)($_POST['nama'] ?? ''));
+    $pangkat = trim((string)($_POST['pangkat'] ?? ''));
+    $nip = trim((string)($_POST['nip'] ?? ''));
 }
 
 // Fungsi untuk mengambil laporan inventaris berdasarkan rentang waktu
@@ -40,7 +46,7 @@ function getLaporanInventaris($start_date, $end_date)
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
@@ -146,7 +152,7 @@ function getLaporanInventaris($start_date, $end_date)
             </div>
             <div class="header">
                 <h3 class="text-center">Laporan Inventaris</h3>
-                <p>Periode: <?php echo htmlspecialchars($_POST['start_date']) . ' - ' . htmlspecialchars($_POST['end_date']); ?>
+                <p>Periode: <?php echo htmlspecialchars($start_date . ' - ' . $end_date); ?>
             </div>
             <table>
                 <thead>
@@ -162,6 +168,9 @@ function getLaporanInventaris($start_date, $end_date)
                 </thead>
                 <tbody>
                     <?php $no = 1; ?>
+                    <?php if (empty($laporan_inventaris)): ?>
+                        <tr><td colspan="7">Tidak ada data inventaris pada periode ini</td></tr>
+                    <?php endif; ?>
                     <?php foreach ($laporan_inventaris as $data) : ?>
                         <tr>
                             <td><?php echo $no++; ?></td>
@@ -182,14 +191,15 @@ function getLaporanInventaris($start_date, $end_date)
                 </tbody>
             </table>
             <div class="ttd">
-                <p><?php echo e(strtoupper($jabatan)); ?></p>
+                <p><?php echo e($jabatan !== '' ? strtoupper($jabatan) : 'KEPALA DINAS PERHUBUNGAN'); ?></p>
                 <p>DINAS PERHUBUNGAN KABUPATEN FAKFAK</p>
                 <br>
                 <br>
                 <br>
-                <p><?php echo e($nama); ?></p>
+                <p><?php echo e($nama !== '' ? $nama : '____________________'); ?></p>
                 <p><?php echo e($pangkat); ?></p>
-                <p>NIP. <?php echo e($nip); ?></p>
+                <p>NIP. <?php echo e($nip !== '' ? $nip : '____________________'); ?></p>
+                <p><?php echo e(date('d F Y')); ?></p>
             </div>
         </div>
         <div class="text-center mt-4">

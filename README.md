@@ -166,6 +166,33 @@ Perbaikan inti fondasi sistem:
 
 ## 📋 Changelog
 
+### 2026-12-23 — Fix Sinkronisasi `petugas_id` Cetak Laporan Terminal
+
+- **`modules/terminal/laporan.php`** — tombol **Cetak Laporan** sebelumnya membawa `petugas_id` dari GET server-side, sehingga memilih petugas di dropdown tanpa klik "Tampilkan" tetap mengirim `petugas_id=0` dan blok tanda tangan kosong. Kini tautan `cetak_laporan.php` dibangun ulang via JavaScript (`URLSearchParams`) setiap kali `bulan`/`tahun`/`asal_terminal`/`petugas_id` berubah — `href` selalu sinkron dengan pilihan dropdown.
+- **`modules/terminal/cetak_laporan.php`** — sudah valid (dari entri sebelumnya): `petugas_id` `(int)` + prepared statement ke tabel `petugas`, blok ttd menampilkan jabatan/terminal, nama tebal bergaris bawah, dan NIP.
+- Diverifikasi live: pilih "ABDUL MUTI RUMADAN" → `href` berubah ke `petugas_id=4` tanpa submit; halaman cetak menampilkan "Pengawas Angkutan dan Terminal / Terminal Thumburuni / ABDUL MUTI RUMADAN / NIP. 197003062006051002".
+- `php -l` kedua file — 0 error.
+
+### 2026-12-23 — Standardisasi Fitur Cetak Laporan Lintas Modul
+
+- **`modules/terminal/laporan.php`** — tambah dropdown **Pilih Petugas** (dari tabel `petugas`, menampilkan nama + jabatan, default "Semua / Pilih Petugas") di form filter rekap; `petugas_id` ikut terkirim ke URL cetak bersama `bulan`/`tahun`/`asal_terminal`.
+- **`modules/terminal/cetak_laporan.php`** — ditulis ulang: kop resmi Dishub Fakfak, `@page A4 landscape`, border tabel tegas, baris Total Pendapatan, blok tanda tangan kanan-bawah (jabatan + terminal, nama tebal bergaris bawah, NIP, tanggal cetak) dengan fallback `________________` bila petugas belum dipilih; tombol Cetak/Kembali pakai `.no-print`; `petugas_id` divalidasi `(int)` + prepared statement.
+- **`modules/parkir/cetak_laporan.php`** — ditulis ulang dengan standar sama: kop + alamat Dishub, `@page A4 landscape`, tanggal cetak, fallback nama/NIP/jabatan petugas (`petugas_parkir`), baris Total Pendapatan di `tfoot`, tombol `.no-print` + link Kembali ke `laporan.php`.
+- **`modules/pkb/cetak.php`** — surat rekomendasi (6 layanan): `@page A4 portrait`, fallback `________________` untuk nama/NIP penandatangan kosong, tanggal "Fakfak, …" di blok tanda tangan, tombol Kembali ke dashboard, `.no-print`.
+- **`modules/umum/admin/cetak_absensi.php`** — fix XSS (`$_POST['tanggal']` di-escape), guard `IN ()` kosong bila tidak ada pegawai dipilih, `$_POST['status_*']` aman dari undefined key, `lang="id"`.
+- **`modules/umum/admin/cetak_inventaris.php`** — variabel POST dijamin terdefinisi (GET tidak lagi memicu warning), fallback blok tanda tangan + tanggal cetak, empty-state tabel.
+- **`modules/umum/admin/cetak_laporan_absensi.php`** — `$tanggal`/`$riwayat_absensi` aman untuk GET, `pangkat`/`nip` di-`e()`, empty-state, `lang="id"`.
+- Audit menyeluruh: 6 file `cetak_*.php` + pemicu cetak di `parkir/laporan.php`, `pkb/cetak.php`; modul `lalin` tidak memiliki halaman cetak. Semua memakai `sim_require_login`, prepared statement, `(int)`/`ctype_digit` validation, dan `e()`.
+- `php -l` 7 file — 0 error.
+
+### 2026-12-23 — Polish Tampilan Halaman Beranda
+- **`assets/css/main.css`** — fix bug variabel `--accent-color-rgb` yang salah warna (hijau `95,207,128` → biru `24,151,255`; sebelumnya semua aksen `rgba()` tampil hijau tidak konsisten dengan `--accent-color` biru); overlay hero diganti gradien gelap untuk kontras teks; tipografi hero dirapikan (ukuran, letter-spacing, text-shadow, lebar paragraf).
+- **Section Layanan** — `.features-item` dirapikan jadi kartu vertikal konsisten (sebelumnya CSS template bentrok: flex baris + ikon block + padding ganda); hover lift + shadow seragam.
+- **Kartu testimoni** (`courses` & `trainers-index`) — border-radius, overflow hidden, rasio gambar tetap (`object-fit: cover`), hover lift.
+- **`index.php`** — copy section Inggris → Indonesia ("Services"→"Layanan Unggulan", "Quotes"→"Testimoni"/"Apa Kata Masyarakat"); kartu "Coming Soon" diganti "Transparansi Data" (link nyata); link mati `href="#"` (Read More/Learn More) → `modules/publik/about.php`.
+- **`views/layouts/header.php`** — `lang="en"`→`id`; CSS dimuat dengan `?v=filemtime` (cache-busting otomatis).
+- Verifikasi: `php -l` 0 error; render live OK; impeccable detector 0 temuan.
+
 ### 2026-12-06 — Audit Keamanan Menyeluruh & Perbaikan Lintas Modul
 
 Audit keamanan forensik seluruh repositori — detail lengkap per file ada di `docs/AUDIT.md`. Perbaikan inti:

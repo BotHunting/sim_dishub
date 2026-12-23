@@ -4,27 +4,31 @@ sim_require_login('../../auth/login.php');
 require_once '../../../core/Csrf.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 require_once '../../../assets/config.php'; // Update to use config.php
-if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['tanggal'])) {
-    $tanggal = $_POST['tanggal'];
-    function getRiwayatAbsensi($tanggal)
-    {
-        global $koneksi;
-        $query = "SELECT * FROM riwayat_absensi WHERE tanggal_absensi = ?";
-        $stmt = $koneksi->prepare($query);
-        $stmt->bind_param("s", $tanggal);
-        $stmt->execute();
-        $result = $stmt->get_result();
-        $riwayat_absensi = [];
-        while ($row = $result->fetch_assoc()) {
-            $riwayat_absensi[] = $row;
-        }
-        return $riwayat_absensi;
+$tanggal = '';
+$riwayat_absensi = [];
+
+function getRiwayatAbsensi($tanggal)
+{
+    global $koneksi;
+    $query = "SELECT * FROM riwayat_absensi WHERE tanggal_absensi = ?";
+    $stmt = $koneksi->prepare($query);
+    $stmt->bind_param("s", $tanggal);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $riwayat_absensi = [];
+    while ($row = $result->fetch_assoc()) {
+        $riwayat_absensi[] = $row;
     }
+    return $riwayat_absensi;
+}
+
+if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['tanggal'])) {
+    $tanggal = trim((string)$_POST['tanggal']);
     $riwayat_absensi = getRiwayatAbsensi($tanggal);
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
@@ -120,7 +124,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['tanggal'])) {
         </div>
     </div>
     <h3 class="text-center">DAFTAR HADIR</h3>
-    <div class="text-center">HARI / TANGGAL : <?php echo $tanggal; ?></div>
+    <div class="text-center">HARI / TANGGAL : <?php echo e($tanggal !== '' ? $tanggal : '-'); ?></div>
     <div class="text-center">BULAN/ TAHUN : <?php echo date('F Y'); ?></div>
     <table class="table mt-4">
         <thead>
@@ -140,13 +144,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['tanggal'])) {
         </thead>
         <tbody>
             <?php $no_absen = 1; ?>
+            <?php if (empty($riwayat_absensi)): ?>
+                <tr><td colspan="8" class="text-center">Tidak ada data absensi untuk tanggal ini</td></tr>
+            <?php endif; ?>
             <?php foreach ($riwayat_absensi as $row) : ?>
                 <tr>
                     <td><?php echo $no_absen++; ?></td>
                     <td>
                         <?php echo e($row['nama']); ?><br>
-                        <?php echo isset($row['pangkat']) ? $row['pangkat'] : ''; ?><br>
-                        NIP. <?php echo isset($row['nip']) ? $row['nip'] : ''; ?>
+                        <?php echo e($row['pangkat'] ?? ''); ?><br>
+                        NIP. <?php echo e($row['nip'] ?? ''); ?>
                     </td>
                     <td><?php echo e($row['jabatan']); ?></td>
                     <td><?php echo e($row['bidang']); ?></td>

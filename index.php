@@ -67,7 +67,7 @@ $jumlah_inventaris = count_rows($koneksi, 'pengelolaan');
                         <li><i class="bi bi-check-circle"></i> <span>Mewujudkan tata kelola pemerintahan yang baik dan
                                 bersih di bidang perhubungan.</span></li>
                     </ul>
-                    <a href="#" class="read-more"><span>Read More</span><i class="bi bi-arrow-right"></i></a>
+                    <a href="modules/publik/about.php" class="read-more"><span>Selengkapnya</span><i class="bi bi-arrow-right"></i></a>
                 </div>
 
             </div>
@@ -137,7 +137,7 @@ $jumlah_inventaris = count_rows($koneksi, 'pengelolaan');
                             untuk masa depan yang lebih gemilang.
                         </p>
                         <div class="text-center">
-                            <a href="#" class="more-btn"><span>Learn More</span> <i class="bi bi-chevron-right"></i></a>
+                            <a href="modules/publik/about.php" class="more-btn"><span>Selengkapnya</span> <i class="bi bi-chevron-right"></i></a>
                         </div>
                     </div>
                 </div><!-- End Why Box -->
@@ -237,12 +237,12 @@ $jumlah_inventaris = count_rows($koneksi, 'pengelolaan');
                     </div>
                 </div>
 
-                <!-- Coming Soon -->
+                <!-- Transparansi -->
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
                     <div class="features-item">
-                        <i class="bi bi-clock-history" style="color: #7f8c8d;"></i>
-                        <h3><a href="#" class="stretched-link">Coming Soon</a></h3>
-                        <p>Layanan baru akan segera hadir</p>
+                        <i class="bi bi-eye" style="color: #0e7c86;"></i>
+                        <h3><a href="modules/publik/transparansi.php" class="stretched-link">Transparansi Data</a></h3>
+                        <p>Akses data pelayanan, retribusi, dan kepegawaian secara terbuka</p>
                     </div>
                 </div>
 
@@ -256,8 +256,8 @@ $jumlah_inventaris = count_rows($koneksi, 'pengelolaan');
 
         <!-- Section Title -->
         <div class="container section-title" data-aos="fade-up">
-            <h2>Services</h2>
-            <p class="">Popular Services</p>
+            <h2>Layanan</h2>
+            <p class="">Layanan Unggulan</p>
         </div><!-- End Section Title -->
 
         <div class="container">
@@ -313,8 +313,8 @@ $jumlah_inventaris = count_rows($koneksi, 'pengelolaan');
 
         <!-- Section Title -->
         <div class="container section-title" data-aos="fade-up">
-            <h2>Quotes</h2>
-            <p class="">Opening Speech</p>
+            <h2>Testimoni</h2>
+            <p class="">Apa Kata Masyarakat</p>
         </div><!-- End Section Title -->
 
         <div class="container">

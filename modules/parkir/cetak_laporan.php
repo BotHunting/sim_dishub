@@ -1,13 +1,12 @@
 <?php
 require_once '../../core/auth.php';
 sim_require_login('../auth/login.php');
-// Sertakan file koneksi.php untuk terhubung ke database
 require_once('../../assets/config.php');
 
 // Inisialisasi variabel
 $bulan = isset($_GET['bulan']) && ctype_digit($_GET['bulan']) ? (int)$_GET['bulan'] : (int)date('m');
 $tahun = isset($_GET['tahun']) && ctype_digit($_GET['tahun']) ? (int)$_GET['tahun'] : (int)date('Y');
-$lokasi = isset($_GET['lokasi']) ? trim($_GET['lokasi']) : '';
+$lokasi = isset($_GET['lokasi']) ? trim((string)$_GET['lokasi']) : '';
 
 // Query untuk mengambil data laporan_parkir berdasarkan bulan, tahun, dan lokasi parkir
 if ($lokasi !== '') {
@@ -23,26 +22,40 @@ $stmt->execute();
 $result = $stmt->get_result();
 $stmt->close();
 
-// Query untuk mengambil data petugas
+// Query untuk mengambil data petugas penandatangan
 $petugas = [];
 $petugas_id = (int) ($_GET['petugas'] ?? 0);
 if ($petugas_id > 0) {
-    $stmt_petugas = $koneksi->prepare("SELECT * FROM petugas_parkir WHERE id = ?");
+    $stmt_petugas = $koneksi->prepare("SELECT nama, nip, jabatan, jadwal_kerja FROM petugas_parkir WHERE id = ? LIMIT 1");
     $stmt_petugas->bind_param("i", $petugas_id);
     $stmt_petugas->execute();
     $petugas = $stmt_petugas->get_result()->fetch_assoc() ?: [];
     $stmt_petugas->close();
 }
+
+// Fallback rapi bila petugas belum dipilih / data kosong
+$nama_petugas = trim((string)($petugas['nama'] ?? '')) !== '' ? $petugas['nama'] : '____________________';
+$nip_petugas  = trim((string)($petugas['nip'] ?? '')) !== '' ? $petugas['nip'] : '____________________';
+$jabatan_petugas = trim((string)($petugas['jabatan'] ?? '')) !== '' ? $petugas['jabatan'] : '____________________';
+$jadwal_petugas  = trim((string)($petugas['jadwal_kerja'] ?? '')) !== '' ? $petugas['jadwal_kerja'] : '';
+
+$nama_bulan = date('F', mktime(0, 0, 0, $bulan, 1));
+$tanggal_cetak = date('d F Y');
 $no = 1;
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cetak Laporan Bulanan</title>
+    <title>Cetak Laporan Bulanan Parkir</title>
     <style>
+        @page {
+            size: A4 landscape;
+            margin: 12mm;
+        }
+
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
             background: #f9f9f9;
@@ -51,7 +64,7 @@ $no = 1;
         }
 
         .container {
-            max-width: 900px;
+            max-width: 1100px;
             margin: 30px auto;
             background: #fff;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
@@ -61,19 +74,27 @@ $no = 1;
 
         header {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
+        }
+
+        header .kop {
+            font-size: 0.85rem;
+            color: #555;
+            line-height: 1.5;
         }
 
         header h1 {
-            margin: 0;
-            font-size: 2rem;
+            margin: 8px 0 4px 0;
+            font-size: 1.4rem;
             color: #333;
+            text-decoration: underline;
         }
 
         header h3 {
-            margin: 10px 0 0 0;
-            font-size: 1.1rem;
+            margin: 4px 0 0 0;
+            font-size: 1rem;
             color: #666;
+            font-weight: normal;
         }
 
         table {
@@ -86,9 +107,10 @@ $no = 1;
 
         th,
         td {
-            border: 1px solid #e0e0e0;
-            padding: 8px 6px;
+            border: 1px solid #333;
+            padding: 7px 6px;
             text-align: center;
+            font-size: 0.85rem;
         }
 
         th {
@@ -113,6 +135,7 @@ $no = 1;
         .signature-container .nama {
             margin-top: 40px;
             font-weight: bold;
+            text-decoration: underline;
         }
 
         .button-container {
@@ -120,7 +143,8 @@ $no = 1;
             margin-top: 30px;
         }
 
-        .button-container button {
+        .button-container button,
+        .button-container a {
             padding: 10px 28px;
             background-color: #4CAF50;
             color: white;
@@ -128,17 +152,22 @@ $no = 1;
             border-radius: 4px;
             cursor: pointer;
             font-size: 1rem;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.07);
+            text-decoration: none;
+            display: inline-block;
+            margin: 0 6px;
         }
 
-        .button-container button:hover {
+        .button-container a {
+            background-color: #6c757d;
+        }
+
+        .button-container button:hover,
+        .button-container a:hover {
             background-color: #45a049;
         }
 
         @media print {
-            .button-container,
-            button,
-            a {
+            .no-print {
                 display: none !important;
             }
 
@@ -146,6 +175,7 @@ $no = 1;
                 box-shadow: none;
                 padding: 0;
                 margin: 0;
+                max-width: none;
             }
 
             body {
@@ -158,79 +188,82 @@ $no = 1;
 <body>
     <div class="container">
         <header>
-            <h1>Laporan Bulanan Parkir</h1>
-            <h3>Bulan: <?php echo date('F', mktime(0, 0, 0, $bulan, 1)) . " " . $tahun; ?></h3>
+            <div class="kop">
+                PEMERINTAH KABUPATEN FAKFAK<br>
+                DINAS PERHUBUNGAN<br>
+                BIDANG PENGEMBANGAN DAN KESELAMATAN
+            </div>
+            <h1>LAPORAN BULANAN RETRIBUSI PARKIR</h1>
+            <h3>Periode: <?= e($nama_bulan) ?> <?= e($tahun) ?><?= $lokasi !== '' ? ' — Lokasi: ' . e($lokasi) : '' ?></h3>
+            <h3>Dicetak pada: <?= e($tanggal_cetak) ?></h3>
         </header>
         <table>
-            <tr>
-                <th>No.</th>
-                <th>Nomor Kendaraan</th>
-                <th>Jenis Kendaraan</th>
-                <th>Waktu Masuk</th>
-                <th>Waktu Keluar</th>
-                <th>Biaya Parkir</th>
-                <th>Lokasi Parkir</th>
-                <th>Status</th>
-                <th>Petugas</th>
-            </tr>
-            <?php
-            // Inisialisasi variabel total_pemasukan untuk menghitung jumlah keseluruhan pemasukan bulanan
-            $total_pemasukan = 0;
-
-            // Periksa apakah ada baris data yang diambil dari database
-            if ($result->num_rows > 0) {
-                // Output data dari setiap baris
-                while ($row = $result->fetch_assoc()) {
-                    echo "<tr>";
-                    echo "<td>" . $no++ . "</td>";
-                    echo "<td>" . htmlspecialchars($row["nomor_kendaraan"]) . "</td>";
-                    echo "<td>" . htmlspecialchars($row["jenis_kendaraan"]) . "</td>";
-                    echo "<td>" . htmlspecialchars($row["waktu_masuk"]) . "</td>";
-                    echo "<td>" . htmlspecialchars($row["waktu_keluar"]) . "</td>";
-                    echo "<td>Rp " . number_format($row["biaya_parkir"], 0, ',', '.') . "</td>";
-                    echo "<td>" . htmlspecialchars($row["lokasi_parkir"]) . "</td>";
-                    echo "<td>" . htmlspecialchars($row["status"]) . "</td>";
-                    echo "<td>" . htmlspecialchars($row["nama"]) . "</td>";
-                    echo "</tr>";
-
-                    // Tambahkan biaya parkir ke total pemasukan
-                    $total_pemasukan += $row["biaya_parkir"];
+            <thead>
+                <tr>
+                    <th style="width:4%">No.</th>
+                    <th>Nomor Kendaraan</th>
+                    <th>Jenis Kendaraan</th>
+                    <th>Waktu Masuk</th>
+                    <th>Waktu Keluar</th>
+                    <th>Biaya Parkir</th>
+                    <th>Lokasi Parkir</th>
+                    <th>Status</th>
+                    <th>Petugas</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                $total_pemasukan = 0;
+                if ($result->num_rows > 0) {
+                    while ($row = $result->fetch_assoc()) {
+                ?>
+                        <tr>
+                            <td><?= $no++ ?></td>
+                            <td><?= e($row["nomor_kendaraan"]) ?></td>
+                            <td><?= e($row["jenis_kendaraan"]) ?></td>
+                            <td><?= e($row["waktu_masuk"]) ?></td>
+                            <td><?= e($row["waktu_keluar"]) ?></td>
+                            <td>Rp <?= number_format((float)$row["biaya_parkir"], 0, ',', '.') ?></td>
+                            <td><?= e($row["lokasi_parkir"]) ?></td>
+                            <td><?= e($row["status"]) ?></td>
+                            <td><?= e($row["nama"]) ?></td>
+                        </tr>
+                <?php
+                        $total_pemasukan += (float)$row["biaya_parkir"];
+                    }
+                } else {
+                    echo "<tr><td colspan='9'>Tidak ada data laporan</td></tr>";
                 }
-            } else {
-                echo "<tr><td colspan='9'>Tidak ada data laporan</td></tr>";
-            }
-            ?>
-            <tr>
-                <td colspan="4"></td>
-                <th>Jumlah</th>
-                <td colspan="4" style="text-align:left;">Rp <?php echo number_format($total_pemasukan, 0, ',', '.'); ?></td>
-            </tr>
+                ?>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" style="text-align:right;"><strong>Total Pendapatan</strong></td>
+                    <td colspan="4" style="text-align:left;"><strong>Rp <?= number_format($total_pemasukan, 0, ',', '.') ?></strong></td>
+                </tr>
+            </tfoot>
         </table>
         <div class="signature-container">
-            <span class="jabatan"><?php echo htmlspecialchars($petugas['jabatan']); ?></span><br>
-            <?php echo htmlspecialchars($petugas['jadwal_kerja']); ?><br>
+            <span class="jabatan"><?= e($jabatan_petugas) ?></span><br>
+            <?= e($jadwal_petugas) ?><br>
             <br>
-            <br>
-            <span class="nama"><?php echo htmlspecialchars($petugas['nama']); ?></span><br>
-            NIP. <?php echo htmlspecialchars($petugas['nip']); ?>
+            <span class="nama"><?= e($nama_petugas) ?></span><br>
+            NIP. <?= e($nip_petugas) ?><br>
+            <?= e($tanggal_cetak) ?>
         </div>
     </div>
-    <div class="button-container">
-        <button onclick="cetakLaporan()">Cetak Laporan</button>
+    <div class="button-container no-print">
+        <button onclick="window.print()">Cetak Laporan</button>
+        <a href="laporan.php">Kembali</a>
     </div>
     <script>
-        function cetakLaporan() {
-            window.print();
-            setTimeout(function() {
-                window.close();
-            }, 1000);
-        }
+        // Halaman cetak resmi — bisa langsung memunculkan dialog cetak
+        // (opsional; tombol tetap tersedia untuk mencetak ulang)
     </script>
 </body>
 
 </html>
 
 <?php
-// Tutup koneksi database
 $koneksi->close();
 ?>

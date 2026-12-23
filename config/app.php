@@ -44,8 +44,22 @@ if (!defined('APP_DEBUG')) {
     define('APP_DEBUG', filter_var(getenv('APP_DEBUG') ?: 'false', FILTER_VALIDATE_BOOLEAN));
 }
 if (!defined('BASE_URL')) {
-    // Override via .env (APP_URL) bila deploy di subdirektori/domain tertentu
-    define('BASE_URL', rtrim(getenv('APP_URL') ?: '', '/'));
+    // Override via .env (APP_URL) bila deploy di subdirektori/domain tertentu.
+    // Bila kosong: auto-deteksi subdirektori deploy (mis. /sim_dishub) dengan
+    // membandingkan SCRIPT_FILENAME (filesystem) vs SCRIPT_NAME (URL).
+    $base = rtrim((string)(getenv('APP_URL') ?: ''), '/');
+    if ($base === '' && !empty($_SERVER['SCRIPT_FILENAME']) && !empty($_SERVER['SCRIPT_NAME'])) {
+        $appRoot = str_replace('\\', '/', realpath(dirname(__DIR__)) ?: '');
+        $scriptFs = str_replace('\\', '/', realpath($_SERVER['SCRIPT_FILENAME']) ?: '');
+        if ($appRoot !== '' && $scriptFs !== '' && str_starts_with($scriptFs, $appRoot)) {
+            $rel = substr($scriptFs, strlen($appRoot)); // contoh: "/modules/umum/index.php"
+            $name = '/' . ltrim(str_replace('\\', '/', $_SERVER['SCRIPT_NAME']), '/');
+            if ($rel !== '' && str_ends_with($name, $rel)) {
+                $base = substr($name, 0, -strlen($rel));
+            }
+        }
+    }
+    define('BASE_URL', $base);
 }
 if (!defined('APP_TIMEZONE')) {
     define('APP_TIMEZONE', getenv('APP_TIMEZONE') ?: 'Asia/Jayapura');

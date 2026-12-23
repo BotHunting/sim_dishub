@@ -5,8 +5,9 @@ require_once '../../../core/Csrf.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_verify(); }
 if (session_status() === PHP_SESSION_NONE) { session_start(); } 
 require_once '../../../assets/config.php'; // Update to use config.php from two folders up
-$tanggal = $_POST['tanggal'];
+$tanggal = trim((string)($_POST['tanggal'] ?? ''));
 $pegawai_ids = array_map('intval', (array) ($_POST['pegawai'] ?? []));
+$pegawai_ids = array_values(array_filter($pegawai_ids, fn($v) => $v > 0));
 function acak_waktu_pagi($status)
 {
     // Jika absen bukan 'hadir', kembalikan '00:00'
@@ -28,12 +29,15 @@ function acak_waktu_sore($status)
     $menit = rand(30, 59); // Acak menit antara 30 dan 59
     return sprintf("%02d:%02d", $jam, $menit);
 }
-$query_absensi = "SELECT * FROM pegawai WHERE id IN (" . implode(',', $pegawai_ids) . ") ORDER BY FIELD(seksi, 'Kepala Dinas', 'Sekertaris', 'Sub Bagian Umum', 'Sub Bagian Perencanaan dan Pelaporan', 'Bidang Lalu Lintas dan Angkutan', 'Seksi Lalu Lintas', 'Seksi Angkutan', 'Seksi Pengujian Sarana', 'Bidang Prasarana', 'Seksi Perencanaan Prasarana', 'Seksi Pembangunan Prasarana', 'Seksi Pengoperasian Prasarana', 'Seksi Pengelolan Perparkiran', 'Bidang Pengembangan dan Keselamatan', 'Seksi Pemanduan Moda dan Teknologi Perhubungan', 'Seksi Lingkungan Perhubungan', 'Seksi Keselamatan', 'UPTD Pengujian Kendaraan Bermotor', 'Sub Bagian Tata Usaha UPTD Pengujian Kendaraan Bermotor', 'Penguji Kendaraan Bermotor'), jabatan ASC";
-$result_absensi = $koneksi->query($query_absensi);
+$result_absensi = null;
+if (!empty($pegawai_ids)) {
+    $query_absensi = "SELECT * FROM pegawai WHERE id IN (" . implode(',', $pegawai_ids) . ") ORDER BY FIELD(seksi, 'Kepala Dinas', 'Sekertaris', 'Sub Bagian Umum', 'Sub Bagian Perencanaan dan Pelaporan', 'Bidang Lalu Lintas dan Angkutan', 'Seksi Lalu Lintas', 'Seksi Angkutan', 'Seksi Pengujian Sarana', 'Bidang Prasarana', 'Seksi Perencanaan Prasarana', 'Seksi Pembangunan Prasarana', 'Seksi Pengoperasian Prasarana', 'Seksi Pengelolan Perparkiran', 'Bidang Pengembangan dan Keselamatan', 'Seksi Pemanduan Moda dan Teknologi Perhubungan', 'Seksi Lingkungan Perhubungan', 'Seksi Keselamatan', 'UPTD Pengujian Kendaraan Bermotor', 'Sub Bagian Tata Usaha UPTD Pengujian Kendaraan Bermotor', 'Penguji Kendaraan Bermotor'), jabatan ASC";
+    $result_absensi = $koneksi->query($query_absensi);
+}
 $no_absen = 1;
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
@@ -129,7 +133,7 @@ $no_absen = 1;
         </div>
     </div>
     <h3 class="text-center">DAFTAR HADIR</h3>
-    <div class="text-center">HARI / TANGGAL : <?php echo $tanggal; ?></div>
+    <div class="text-center">HARI / TANGGAL : <?php echo e($tanggal !== '' ? $tanggal : '-'); ?></div>
     <div class="text-center">BULAN/ TAHUN : <?php echo date('F Y'); ?></div>
     <table class="table mt-4">
         <thead>
@@ -148,7 +152,9 @@ $no_absen = 1;
             </tr>
         </thead>
         <tbody>
+            <?php if ($result_absensi): ?>
             <?php while ($row = $result_absensi->fetch_assoc()) : ?>
+                <?php $status = (string)($_POST['status_' . $row['id']] ?? ''); ?>
                 <tr>
                     <td><?php echo $no_absen++; ?></td>
                     <td>
@@ -159,21 +165,22 @@ $no_absen = 1;
                     <td><?php echo e($row['jabatan']); ?></td>
                     <td><?php echo e($row['bidang']); ?></td>
                     <td>
-                        <?php if (isset($_POST['status_' . $row['id']])) : ?>
-                            <?php if ($_POST['status_' . $row['id']] === 'hadir') : ?>
-                                <input type="checkbox" class="paraf-checkbox" name="hadir[]" checked disabled>
-                            <?php endif; ?>
+                        <?php if ($status === 'hadir') : ?>
+                            <input type="checkbox" class="paraf-checkbox" name="hadir[]" checked disabled>
                         <?php endif; ?>
                     </td>
-                    <td><?php echo acak_waktu_pagi($_POST['status_' . $row['id']]); ?></td>
-                    <td><?php echo acak_waktu_sore($_POST['status_' . $row['id']]); ?></td>
+                    <td><?php echo acak_waktu_pagi($status); ?></td>
+                    <td><?php echo acak_waktu_sore($status); ?></td>
                     <td>
-                        <?php if (isset($_POST['status_' . $row['id']]) && $_POST['status_' . $row['id']] !== 'hadir') : ?>
-                            <?php echo e($_POST['status_' . $row['id']]); ?>
+                        <?php if ($status !== '' && $status !== 'hadir') : ?>
+                            <?php echo e($status); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
             <?php endwhile; ?>
+            <?php else: ?>
+                <tr><td colspan="8" class="text-center">Tidak ada pegawai dipilih</td></tr>
+            <?php endif; ?>
         </tbody>
     </table>
     <div class="ttd">

@@ -101,6 +101,11 @@ $tanggal  = !empty($row['created_at']) ? date('d F Y', strtotime($row['created_a
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Surat Rekomendasi <?= e($label) ?></title>
     <style>
+        @page {
+            size: A4 portrait;
+            margin: 20mm 20mm 20mm 20mm;
+        }
+
         body {
             font-family: 'Segoe UI', Arial, sans-serif;
             background: #f9f9f9;
@@ -181,6 +186,7 @@ $tanggal  = !empty($row['created_at']) ? date('d F Y', strtotime($row['created_a
         .signature-container .nama {
             margin-top: 40px;
             font-weight: bold;
+            text-decoration: underline;
         }
 
         .button-container {
@@ -203,10 +209,19 @@ $tanggal  = !empty($row['created_at']) ? date('d F Y', strtotime($row['created_a
             background-color: #45a049;
         }
 
+        .button-container .btn-kembali {
+            padding: 10px 28px;
+            background-color: #6c757d;
+            color: white;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            margin-left: 8px;
+            font-size: 1rem;
+        }
+
         @media print {
-            .button-container,
-            button,
-            a {
+            .no-print {
                 display: none !important;
             }
 
@@ -256,16 +271,18 @@ $tanggal  = !empty($row['created_at']) ? date('d F Y', strtotime($row['created_a
         </p>
 
         <div class="signature-container">
-            <span class="jabatan"><?= e($penandatangan['jabatan']) ?></span><br>
+            <span class="jabatan"><?= e($penandatangan['jabatan'] !== '' ? $penandatangan['jabatan'] : 'Kepala Dinas Perhubungan') ?></span><br>
             <br>
             <br>
-            <span class="nama"><?= e($penandatangan['nama']) ?></span><br>
-            NIP. <?= e($penandatangan['nip']) ?>
+            <span class="nama"><?= e($penandatangan['nama'] !== '' ? $penandatangan['nama'] : '____________________') ?></span><br>
+            NIP. <?= e($penandatangan['nip'] !== '' ? $penandatangan['nip'] : '____________________') ?><br>
+            Fakfak, <?= e(date('d F Y')) ?>
         </div>
     </div>
 
-    <div class="button-container">
+    <div class="button-container no-print">
         <button onclick="cetakSurat()">Cetak Surat</button>
+        <a href="dashboard.php" class="btn-kembali">Kembali ke Dashboard</a>
     </div>
     <script>
         function cetakSurat() {

@@ -17,6 +17,7 @@ if ($r = $koneksi->query("SELECT * FROM petugas ORDER BY nama")) {
 $bulan = isset($_GET['bulan']) && ctype_digit($_GET['bulan']) ? (int)$_GET['bulan'] : (int)date('m');
 $tahun = isset($_GET['tahun']) && ctype_digit($_GET['tahun']) ? (int)$_GET['tahun'] : (int)date('Y');
 $asal_terminal = isset($_GET['asal_terminal']) ? trim($_GET['asal_terminal']) : '';
+$petugas_id = isset($_GET['petugas_id']) && ctype_digit((string)$_GET['petugas_id']) ? (int)$_GET['petugas_id'] : 0;
 
 if ($asal_terminal !== '') {
     $stmt = $koneksi->prepare("SELECT * FROM kendaraan_keluar WHERE MONTH(waktu_keberangkatan)=? AND YEAR(waktu_keberangkatan)=? AND asal_terminal=? ORDER BY waktu_keberangkatan DESC");
@@ -139,7 +140,7 @@ include_once '../../views/layouts/admin_header.php';
                         <?php endfor; ?>
                     </select>
                 </div>
-                <div class="col-12 col-md-3">
+                <div class="col-12 col-md-2">
                     <label class="form-label small mb-1">Terminal</label>
                     <select name="asal_terminal" class="form-select form-select-sm">
                         <option value="">Semua Terminal</option>
@@ -148,12 +149,21 @@ include_once '../../views/layouts/admin_header.php';
                         <?php endforeach; ?>
                     </select>
                 </div>
+                <div class="col-12 col-md-2">
+                    <label class="form-label small mb-1">Petugas</label>
+                    <select name="petugas_id" class="form-select form-select-sm">
+                        <option value="0">Semua / Pilih Petugas</option>
+                        <?php foreach ($petugas as $pt): ?>
+                            <option value="<?php echo (int)$pt['id']; ?>" <?php echo $petugas_id === (int)$pt['id'] ? 'selected' : ''; ?>><?php echo e($pt['nama']); ?> — <?php echo e($pt['jabatan']); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
                 <div class="col-12 col-md-3">
                     <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-funnel me-1"></i>Tampilkan</button>
                     <a href="laporan.php" class="btn btn-sm btn-outline-secondary">Reset</a>
                 </div>
                 <div class="col-12 col-md-2 text-md-end">
-                    <a href="cetak_laporan.php?bulan=<?php echo $bulan; ?>&tahun=<?php echo $tahun; ?>&asal_terminal=<?php echo urlencode($asal_terminal); ?>" target="_blank" class="btn btn-sm btn-success"><i class="bi bi-printer me-1"></i>Cetak Laporan</a>
+                    <a href="cetak_laporan.php" id="linkCetakLaporan" target="_blank" class="btn btn-sm btn-success"><i class="bi bi-printer me-1"></i>Cetak Laporan</a>
                 </div>
             </form>
 
@@ -227,6 +237,26 @@ include_once '../../views/layouts/admin_header.php';
 </div>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    // Sinkronkan tautan Cetak Laporan dengan nilai dropdown secara real-time,
+    // sehingga petugas_id (dan filter lain) selalu terkirim walau "Tampilkan" belum diklik.
+    var linkCetak = document.getElementById('linkCetakLaporan');
+    var formFilter = linkCetak ? linkCetak.closest('form') : null;
+    if (!linkCetak || !formFilter) return;
+
+    function updateLinkCetak() {
+        var params = new URLSearchParams();
+        ['bulan', 'tahun', 'asal_terminal', 'petugas_id'].forEach(function (name) {
+            var el = formFilter.querySelector('[name="' + name + '"]');
+            if (el && el.value !== '') params.set(name, el.value);
+        });
+        linkCetak.href = 'cetak_laporan.php?' + params.toString();
+    }
+
+    formFilter.querySelectorAll('select[name]').forEach(function (el) {
+        el.addEventListener('change', updateLinkCetak);
+    });
+    updateLinkCetak();
+
     var input = document.getElementById('cariPetugas');
     if (input) {
         input.addEventListener('input', function () {
