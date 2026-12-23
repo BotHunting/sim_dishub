@@ -166,6 +166,15 @@ Perbaikan inti fondasi sistem:
 
 ## 📋 Changelog
 
+### 2026-12-23 — Migrasi Arsitektur ke Laravel PHP MVC (`sim_dishub_laravel`)
+
+- **Proyek baru** `C:\GitHub\sim_dishub_laravel` — Laravel 13.49 + PHP 8.6, document root hanya `public/` (`app/`, `config/`, `routes/`, `.env` tidak dapat diakses browser). Repo lama `sim_dishub` tetap utuh sebagai versi produksi yang berjalan.
+- **Cakupan modul**: seluruh `modules/` terpetakan ke MVC — publik (home, tentang, pegawai, courses, events, kontak, transparansi), PKB (pengajuan publik + dashboard antrean 6 layanan + cetak A4 + riwayat + CSV anti-formula-injection), terminal (armada realtime, petugas, laporan + cetak A4 landscape dengan dropdown pilih petugas & NIP), parkir (lokasi/kendaraan/petugas/pembayaran + laporan cetak), lalin (CCTV/ATCS + kontak), umum/tata usaha (surat, disposisi, SPT, kepegawaian, inventaris, absensi + 3 halaman cetak), pengaturan (testimoni/pelayanan, akun admin, audit log), API Flutter (11 endpoint JSON + `api.key` middleware).
+- **Auth & RBAC**: login/logout/register vs tabel `admin` (bcrypt), session regenerate, rate limit login 5x/60s, `RoleMiddleware` (`kepala` untuk aksi Kepala), throttle pada form publik (`tambah-pelayanan`, `pengajuan`, kontak).
+- **Hardening anti-tracking**: `SecurityHeaders` middleware (CSP, X-Frame-Options SAMEORIGIN, nosniff, Referrer-Policy, Permissions-Policy), `X-Powered-By` hilang (`expose_php=Off`), cookie session `HttpOnly`/`SameSite=Lax`, `APP_DEBUG=false` + halaman error 403/404/500 tanpa stack trace.
+- **Keamanan data**: Eloquent/Query Builder berparameter untuk seluruh query (38 model, `$table` + `$timestamps=false` ke skema `dishub_sim` yang sama), Blade `{{ }}` escaping, `@csrf`/`@method('DELETE')` menggantikan pola GET+token, `AuditService` port `core/Audit.php`, upload foto validasi mime+`getimagesize`+nama acak, endpoint file ANJAB anti-traversal.
+- **Verifikasi**: `php artisan route:list` — 231 route tanpa error; `php -l` seluruh `app/`+`routes/` 0 error; `view:cache` semua Blade kompilasi; smoke test live — login admin, 19 halaman kunci (dashboard, laporan/cetak terminal dengan `petugas_id` → nama+NIP benar, parkir, PKB cetak, umum admin, pengaturan, lalin) semua HTTP 200; API `/api/ping` 401 tanpa key, 200 dengan `X-API-Key`.
+
 ### 2026-12-23 — Fix Sinkronisasi `petugas_id` Cetak Laporan Terminal
 
 - **`modules/terminal/laporan.php`** — tombol **Cetak Laporan** sebelumnya membawa `petugas_id` dari GET server-side, sehingga memilih petugas di dropdown tanpa klik "Tampilkan" tetap mengirim `petugas_id=0` dan blok tanda tangan kosong. Kini tautan `cetak_laporan.php` dibangun ulang via JavaScript (`URLSearchParams`) setiap kali `bulan`/`tahun`/`asal_terminal`/`petugas_id` berubah — `href` selalu sinkron dengan pilihan dropdown.
