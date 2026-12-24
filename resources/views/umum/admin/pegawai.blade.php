@@ -23,8 +23,7 @@
                     <a href="{{ url('/umum/admin/jabatan' . $returnParam) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-person-badge me-1"></i>Jabatan</a>
                     <a href="{{ url('/umum/admin/seksi' . $returnParam) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-diagram-2 me-1"></i>Seksi</a>
                     <a href="{{ url('/umum/admin/bidang' . $returnParam) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-buildings me-1"></i>Bidang</a>
-                    <a href="{{ url('/umum/admin/absensi' . $returnParam) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-calendar-check me-1"></i>Absensi</a>
-                    <a href="{{ url('/umum/admin/absensi-form' . $returnParam) }}" class="btn btn-sm btn-success"><i class="bi bi-file-earmark-text me-1"></i>Lembar Absen</a>
+                    <a href="{{ url('/umum/admin/absensi-form' . $returnParam) }}" class="btn btn-sm btn-success"><i class="bi bi-file-earmark-text me-1"></i>Lembar Absen (Cetak)</a>
                 @endif
             </div>
         </div>

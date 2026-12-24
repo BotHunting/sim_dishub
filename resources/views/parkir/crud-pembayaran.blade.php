@@ -3,6 +3,7 @@
 @section('title', 'Pembayaran Retribusi Parkir — Parkir')
 
 @section('content')
+@php $isKepala = auth()->user()?->rules === 'Kepala'; @endphp
 @if(session('flash_success'))
     <div class="alert alert-success alert-dismissible fade show">{{ session('flash_success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
 @endif
@@ -19,13 +20,15 @@
                     @csrf
                     <div class="mb-3">
                         <label for="kendaraan" class="form-label">Pilih Kendaraan:</label>
-                        <select class="form-select" id="kendaraan" name="kendaraan" required>
+                        <select class="form-select" id="kendaraan" name="kendaraan" required
+                                data-searchable data-search-placeholder="Cari nomor / jenis / lokasi parkir...">
                             <option value="">Pilih Kendaraan</option>
                             @foreach($kendaraan as $k)
                                 <option value="{{ $k->id }}"
                                         data-waktu-masuk="{{ $k->waktu_masuk }}"
                                         data-lokasi="{{ $k->lokasi_parkir }}"
-                                        data-jenis="{{ $k->jenis_kendaraan }}">
+                                        data-jenis="{{ $k->jenis_kendaraan }}"
+                                        data-cari="{{ $k->nomor_kendaraan . ' ' . $k->jenis_kendaraan . ' ' . $k->lokasi_parkir }}">
                                     {{ $k->nomor_kendaraan . ' - ' . $k->jenis_kendaraan }}
                                 </option>
                             @endforeach
@@ -46,7 +49,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="waktu_keluar" class="form-label">Waktu Keluar:</label>
-                        <input type="text" class="form-control" id="waktu_keluar" name="waktu_keluar" readonly>
+                        <input type="text" class="form-control" id="waktu_keluar" name="waktu_keluar"{{ $isKepala ? ' data-live-clock' : ' data-live-clock data-live-clock-locked readonly' }}>
                     </div>
                     <div class="mb-3">
                         <label for="petugas" class="form-label">Pilih Petugas:</label>
@@ -107,7 +110,6 @@
     const TARIF = @json($tarif_js);
     const kendaraanSelect  = document.getElementById('kendaraan');
     const biayaInput       = document.getElementById('biaya');
-    const waktuKeluarInput = document.getElementById('waktu_keluar');
     const lokasiInput      = document.getElementById('lokasi_parkir');
     const rincianDiv       = document.getElementById('rincian_biaya');
 
@@ -167,11 +169,6 @@
             rincianDiv.innerHTML = 'Tarif untuk jenis kendaraan ini belum diatur.';
         }
     });
-    updateClock();
-    setInterval(updateClock, 1000);
-    function updateClock() {
-        const now = new Date();
-        waktuKeluarInput.value = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
-    }
+    // Jam berjalan Waktu Keluar ditangani live-clock.js (data-live-clock)
 </script>
 @endpush

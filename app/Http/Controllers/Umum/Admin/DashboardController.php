@@ -35,7 +35,7 @@ class DashboardController extends Controller
             ['Disposisi & Surat',     'Buat, setujui, atau tindak lanjuti disposisi surat.', 'bi-send-check',      '/umum/admin/disposisi'],
             ['Surat Menyurat',        'Kelola surat masuk/keluar & korespondensi dinas.',     'bi-envelope-open',   '/umum/admin/surat-menyurat'],
             ['SPT / Pengawasan',      'Surat Perintah Tugas & pengawasan pegawai.',          'bi-person-badge',    '/umum/admin/pengawasan'],
-            ['Kepegawaian',           'Data pegawai, jabatan, seksi, bidang & absensi.',     'bi-people',          '/umum/admin/pegawai'],
+            ['Kepegawaian',           'Data pegawai, jabatan, seksi, bidang & lembar absen.', 'bi-people',          '/umum/admin/pegawai'],
             ['Inventaris',            'Data barang, kondisi aset & peminjaman.',              'bi-boxes',           '/umum/admin/pengelolaan'],
             ['Laporan',               'Rekapitulasi & laporan kepegawaian/inventaris.',       'bi-bar-chart-line',  '/umum/admin/laporan'],
         ];

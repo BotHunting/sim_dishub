@@ -25,7 +25,6 @@
                     <a href="{{ url('/umum/admin/tambah-laporan') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah</a>
                     <a href="{{ url('/umum/admin/riwayat-laporan') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-clock-history me-1"></i>Riwayat</a>
                     <a href="{{ url('/umum/admin/sdm') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-people me-1"></i>SDM</a>
-                    <a href="{{ url('/umum/admin/laporan-absensi') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-calendar-check me-1"></i>Absensi</a>
                 @endif
             </div>
         </div>

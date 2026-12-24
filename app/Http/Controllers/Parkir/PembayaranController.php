@@ -90,8 +90,21 @@ class PembayaranController extends Controller
             return redirect('/parkir/pembayaran')->with('flash_error', 'Kendaraan tidak ditemukan.');
         }
 
-        // Waktu keluar saat ini (WIT — Asia/Jayapura)
-        $waktuKeluar = Carbon::now('Asia/Jayapura')->format('Y-m-d H:i:s');
+        // Waktu keluar: hanya Kepala boleh input manual; selain itu paksa now() (WIT)
+        $waktuKeluar = Carbon::now('Asia/Jayapura');
+        $manualKeluar = trim((string) $request->input('waktu_keluar', ''));
+        if ($manualKeluar !== '' && auth()->user()?->rules === 'Kepala') {
+            $parsedKeluar = self::parseWaktuKeluar($manualKeluar);
+            if ($parsedKeluar !== null) {
+                if (abs($parsedKeluar->getTimestamp() - $waktuKeluar->getTimestamp()) > 60) {
+                    AuditService::log('parkir', 'ubah-waktu-keluar', 'laporan_parkir', null,
+                        'waktu_keluar manual: ' . $parsedKeluar->format('Y-m-d H:i:s')
+                        . ' (server now: ' . $waktuKeluar->format('Y-m-d H:i:s') . ')');
+                }
+                $waktuKeluar = $parsedKeluar;
+            }
+        }
+        $waktuKeluarStr = $waktuKeluar->format('Y-m-d H:i:s');
         $waktuMasuk  = (string) $kendaraan->waktu_masuk;
 
         // Tarif untuk jenis kendaraan (fallback ke default bawaan)
@@ -108,7 +121,7 @@ class PembayaranController extends Controller
 
         // Durasi & hitung biaya — port persis logika lama
         $durasiMenit = max(1, (int) ceil(
-            (Carbon::parse($waktuKeluar, 'Asia/Jayapura')->getTimestamp()
+            ($waktuKeluar->getTimestamp()
                 - Carbon::parse($waktuMasuk, 'Asia/Jayapura')->getTimestamp()) / 60
         ));
         $durasiJam = $durasiMenit / 60;
@@ -151,7 +164,7 @@ class PembayaranController extends Controller
                 'nomor_kendaraan' => $kendaraan->nomor_kendaraan,
                 'jenis_kendaraan' => $kendaraan->jenis_kendaraan,
                 'waktu_masuk'    => $waktuMasuk,
-                'waktu_keluar'   => $waktuKeluar,
+                'waktu_keluar'   => $waktuKeluarStr,
                 'biaya_parkir'   => $biaya,
                 'status'         => 'Keluar',
                 'bulan_laporan'  => (int) $now->format('m'),
@@ -174,5 +187,25 @@ class PembayaranController extends Controller
             report($e);
             return redirect('/parkir/pembayaran')->with('flash_error', 'Gagal menyimpan pembayaran.');
         }
+    }
+
+    /**
+     * Parse input waktu_keluar manual (Kepala): menerima "YYYY-MM-DD HH:mm:ss",
+     * "YYYY-MM-DDTHH:mm[:ss]", atau "HH:mm[:ss]" (diartikan hari ini, WIT).
+     */
+    private static function parseWaktuKeluar(string $val): ?Carbon
+    {
+        $val = trim($val);
+        foreach (['Y-m-d H:i:s', 'Y-m-d\TH:i:s', 'Y-m-d\TH:i'] as $fmt) {
+            $c = Carbon::createFromFormat($fmt, $val, 'Asia/Jayapura');
+            if ($c !== false) {
+                return $c;
+            }
+        }
+        if (preg_match('/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/', $val, $m)) {
+            return Carbon::now('Asia/Jayapura')->setTime((int) $m[1], (int) $m[2], (int) ($m[3] ?? 0));
+        }
+
+        return null;
     }
 }

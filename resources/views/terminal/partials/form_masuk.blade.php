@@ -3,6 +3,7 @@
     // Variabel: $act (URL POST), $sid (suffix ID), $tarif_masuk, $terminal_lokasi,
     //           $last_terminal, $return (opsional)
     $sid = $sid ?? '';
+    $isKepala = auth()->user()?->rules === 'Kepala';
 @endphp
 <form method="post" action="{{ $act }}">
     @csrf
@@ -19,7 +20,8 @@
     <div class="row g-3">
         <div class="col-md-6">
             <label for="waktu_kedatangan{{ $sid }}" class="form-label">Waktu Kedatangan:</label>
-            <input type="datetime-local" id="waktu_kedatangan{{ $sid }}" name="waktu_kedatangan" class="form-control" required>
+            <input type="datetime-local" id="waktu_kedatangan{{ $sid }}" name="waktu_kedatangan" class="form-control" required step="1"
+                data-live-clock="true"{{ $isKepala ? '' : ' data-live-clock-locked readonly' }}>
         </div>
         <div class="col-md-6">
             <label for="jumlah_penumpang_masuk{{ $sid }}" class="form-label">Jumlah Penumpang Masuk:</label>
@@ -55,12 +57,6 @@
 <script>
 (function () {
     var sid = '{{ $sid }}';
-    var now = new Date();
-    var pad = function (n) { return String(n).padStart(2, '0'); };
-    var lokal = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate())
-        + 'T' + pad(now.getHours()) + ':' + pad(now.getMinutes());
-    var el = document.getElementById('waktu_kedatangan' + sid);
-    if (el && !el.value) el.value = lokal;
     var nk = document.getElementById('nomor_kendaraan' + sid);
     if (nk) nk.focus();
     var ja = document.getElementById('jenis_angkutan' + sid);

@@ -25,6 +25,7 @@ class PelayananController extends Controller
         return view('umum.admin.pelayanan', [
             'rows'      => $rows,
             'isKepala'  => auth()->user()->rules === 'Kepala',
+            'isStaff'   => auth()->user()->rules === 'Staff',
             'activeMenu' => 'tu-pelayanan',
         ]);
     }

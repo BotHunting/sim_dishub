@@ -3,6 +3,7 @@
     // Variabel: $act (URL POST), $sid (suffix ID), $tarif_keluar, $terminal_lokasi,
     //           $nomor_masuk (list ['nomor','jenis']), $last_asal, $return (opsional)
     $sid = $sid ?? '';
+    $isKepala = auth()->user()?->rules === 'Kepala';
 @endphp
 <form method="post" action="{{ $act }}">
     @csrf
@@ -10,10 +11,11 @@
     <input type="hidden" name="return" value="{{ $return ?? '' }}">
     <div class="mb-3">
         <label for="nomor_kendaraan{{ $sid }}" class="form-label">Nomor Kendaraan (dari armada masuk):</label>
-        <select id="nomor_kendaraan{{ $sid }}" name="nomor_kendaraan" class="form-select" required autofocus>
+        <select id="nomor_kendaraan{{ $sid }}" name="nomor_kendaraan" class="form-select" required autofocus
+                data-searchable data-search-placeholder="Cari nomor / trayek / asal terminal...">
             <option value="">Pilih Nomor Kendaraan</option>
             @foreach($nomor_masuk as $item)
-                <option value="{{ $item['nomor'] }}" data-jenis-angkutan="{{ $item['jenis'] }}">{{ $item['nomor'] }}</option>
+                <option value="{{ $item['nomor'] }}" data-jenis-angkutan="{{ $item['jenis'] }}" data-cari="{{ $item['cari'] ?? $item['nomor'] }}">{{ $item['nomor'] }}</option>
             @endforeach
         </select>
     </div>
@@ -39,7 +41,8 @@
     <div class="row g-3">
         <div class="col-md-6">
             <label for="waktu_keberangkatan{{ $sid }}" class="form-label">Waktu Keberangkatan:</label>
-            <input type="datetime-local" id="waktu_keberangkatan{{ $sid }}" name="waktu_keberangkatan" class="form-control" required>
+            <input type="datetime-local" id="waktu_keberangkatan{{ $sid }}" name="waktu_keberangkatan" class="form-control" required step="1"
+                data-live-clock="true"{{ $isKepala ? '' : ' data-live-clock-locked readonly' }}>
         </div>
         <div class="col-md-6">
             <label for="jumlah_penumpang_keluar{{ $sid }}" class="form-label">Jumlah Penumpang Keluar:</label>
@@ -126,11 +129,6 @@
         getField('/terminal/get-asal-terminal', 'asal_terminal');
         autoIsiJenisAngkutan();
     });
-    var now = new Date();
-    var pad = function (n) { return String(n).padStart(2, '0'); };
-    var el = $('waktu_keberangkatan');
-    if (el && !el.value) el.value = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate())
-        + 'T' + pad(now.getHours()) + ':' + pad(now.getMinutes());
     var nk = $('nomor_kendaraan');
     if (nk) nk.focus();
     var ja = $('jenis_angkutan');

@@ -7,6 +7,7 @@
     <link rel="icon" href="{{ asset('assets/img/favicon.png') }}" type="image/png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="{{ asset('assets/vendor/tom-select/tom-select.bootstrap5.min.css') }}">
     <style>
         :root { --aw-sidebar-w: 264px; --aw-blue: #2980b9; --aw-dark: #17233b; }
         .aw-sidebar {
@@ -166,6 +167,9 @@
         document.getElementById('awSidebar').classList.toggle('show');
     });
 </script>
+<script src="{{ asset('assets/vendor/tom-select/tom-select.complete.min.js') }}"></script>
+<script src="{{ asset('assets/js/searchable-select.js') }}"></script>
+<script src="{{ asset('assets/js/live-clock.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

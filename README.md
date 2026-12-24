@@ -49,6 +49,62 @@ Route didefinisikan per modul di `routes/modules/*.php` (di-load otomatis oleh `
 
 ## Riwayat Perbaikan & Pembaruan Sistem (Changelog)
 
+### 2026-12-24 — Penyatuan Input Cari & Dropdown Kendaraan menjadi Combobox (Terminal & Parkir)
+
+- **`public/assets/vendor/tom-select/`** (baru, self-hosted v2.3.1) — `tom-select.complete.min.js` + `tom-select.bootstrap5.min.css` (tema Bootstrap 5, tanpa jQuery, tanpa CDN runtime → tetap patuh CSP `script-src 'self'`).
+- **`resources/views/layouts/admin.blade.php`** — memuat CSS Tom Select di `<head>` dan JS sebelum `searchable-select.js`.
+- **`public/assets/js/searchable-select.js`** — ditulis ulang: auto-init `new TomSelect()` pada `select[data-searchable]` dengan `create:false`, `allowEmptyOption`, `maxOptions:1000`, plugin **`clear_button`** (tombol silang reset), placeholder dari opsi kosong, `no_results` Bahasa Indonesia, dan **custom `score`** yang mencari ke `text` + `value` + peta `data-cari` per option (case-insensitive, normalisasi spasi). Input `<input>` pencarian terpisah yang sebelumnya disisipkan JS **dihapus** — kini 1 kolom combobox.
+- **`terminal/partials/form_keluar.blade.php`** & **`parkir/crud-pembayaran.blade.php`** — tidak perlu diubah lagi; atribut `data-searchable`/`data-cari` yang sama kini diproses Tom Select.
+- **Auto-fill terjaga**: Tom Select memicu event `change` native pada `<select>` asli → handler existing (XHR `get-trayek`, `get-asal-terminal`, dll. di terminal; pengisian `waktu_masuk`/`lokasi`/tarif di parkir) tetap berjalan.
+- **Verifikasi browser**: `/terminal/armada` — ketik `kokas` di combobox → 3 opsi (W1932E, PB9999F, PB8524F), `setValue('W1932E')` → `trayek=E`, `asal_terminal=TERMINAL KOKAS` terisi; `/parkir/pembayaran` — ketik `mobil` → W3894T, tombol clear tampil, pilih kendaraan → `waktu_masuk`+`lokasi_parkir` terisi. `view:clear` bersih; ketiga aset 200.
+
+### 2026-12-24 — Pencarian Keyword pada Dropdown "Pilih Kendaraan" (Terminal & Parkir)
+
+- **`public/assets/js/searchable-select.js`** (baru) — enhancement vanilla JS tanpa dependensi: auto-init pada `select[data-searchable]`, menyisipkan input `type=search` di atas select, memfilter `<option>` real-time (case-insensitive, normalisasi spasi, cocok ke `data-cari` option atau `textContent`). Opsi placeholder (`value=""`) selalu tampil.
+- **`resources/views/layouts/admin.blade.php`** — memuat `searchable-select.js` sebelum `@stack('scripts')` (berlaku untuk semua halaman admin).
+- **Terminal** — `terminal/partials/form_keluar.blade.php`: select `nomor_kendaraan` diberi `data-searchable` + placeholder "Cari nomor / trayek / asal terminal..."; tiap option membawa `data-cari` (gabungan nomor + jenis + trayek + asal). `app/Http/Controllers/Terminal/KendaraanController.php::nomorMasukDenganJenis()` kini menyertakan `trayek` & `asal_terminal` terbaru per nopol (dari `kendaraan_masuk`, fallback `jenis` dari `kendaraan_keluar`) sehingga pencarian menjangkau trayek & asal terminal, bukan hanya plat nomor. Berlaku di `/terminal/armada` & `/terminal/tambah-kendaraan` (partial dipakai `kendaraan/form` + `tambah`).
+- **Parkir** — `parkir/crud-pembayaran.blade.php`: select `#kendaraan` (form pembayaran/retribusi) diberi `data-searchable` + `data-cari` = nomor + jenis + lokasi parkir. Audit select lain di modul parkir: tidak ada picker kendaraan lain (tambah-kendaraan pakai input teks).
+- **Verifikasi browser**: `/terminal/armada` — ketik `kokas` → 3 kendaraan (cocok `asal_terminal`), `w12` → W1255L, spasi/kase diabaikan; auto-fill AJAX (`trayek`, `asal_terminal`, `waktu_kedatangan`, `jenis_angkutan`) tetap jalan normal. `/parkir/pembayaran` — ketik `motor` → 3 dari 4 kendaraan tersaring. `php -l` controller 0 error; `view:clear` bersih.
+
+### 2026-12-24 — Hapus Fitur Absensi, Sisakan Lembar Absen Khusus Cetak
+
+- **Konteks**: pencatatan absensi diambil alih kepegawaian/BKD; fitur **Lembar Absen** dipertahankan hanya untuk cetak cadangan bila aplikasi BKD error. Tabel `riwayat_absensi` **tidak** di-drop — data historis aman.
+- **Route dihapus** (`routes/modules/umum.php`): `GET/POST /umum/admin/absensi` (input+hapus), `/umum/admin/laporan-absensi`, `/umum/admin/cetak-laporan-absensi`.
+- **Route dipertahankan**: `/umum/admin/absensi-form` (form lembar absen) dan `/umum/admin/cetak-absensi` (cetak A4 daftar hadir, POST-driven).
+- **`app/Http/Controllers/Umum/Admin/AbsensiController.php`** — dirampingkan: method `absensi()`, `laporanAbsensi()`, `cetakLaporanAbsensi()`, helper `acakWaktuPagi/Sore`, dan import `RiwayatAbsensi`/`AuditService`/`Validator` dihapus; tersisa `absensiForm()` + `cetakAbsensi()` (query `pegawai` + urutan seksi untuk cetak).
+- **View dihapus**: `umum/admin/{absensi,laporan_absensi,cetak_laporan_absensi}.blade.php`.
+- **`umum/admin/pegawai.blade.php`** — tombol **Absensi** dihapus; tombol **Lembar Absen** diganti label **"Lembar Absen (Cetak)"**.
+- **`umum/admin/laporan.blade.php`** — tombol/link **Absensi** ke `laporan-absensi` dihapus.
+- **`umum/admin/absensi_form.blade.php`** — judul → "Lembar Absen (Cetak)"; kedua link Kembali kini ke `/umum/admin/pegawai` (tujuan lama sudah tidak ada).
+- **`DashboardController`** — teks kartu Kepegawaian "…& absensi" → "…& lembar absen".
+- **Catatan**: `PublikController` (transparansi) tetap menampilkan count `riwayat_absensi` sebagai data statistik publik — bukan tautan ke fitur absensi.
+- **Verifikasi**: `php -l` 0 error; `route:list` hanya menyisakan `absensi-form` + `cetak-absensi`; live test login admin → `/umum/admin/absensi-form` 200, `/umum/admin/absensi` & `/laporan-absensi` 404, `/pegawai` 200 dengan tombol "Lembar Absen (Cetak)".
+
+### 2026-12-24 — Fix Undefined Variable `$isStaff` di `umum/admin/pelayanan`
+
+- **Akar masalah**: `resources/views/umum/admin/pelayanan.blade.php` memakai `@if (! $isStaff)` (baris 17, tombol Riwayat khusus non-Staff) tetapi `Umum\Admin\PelayananController@index` tidak mengirim variabel `isStaff` — audit seluruh `app/Http/Controllers/Umum/Admin/` menunjukkan hanya controller ini yang melewatkannya (13 controller lain sudah mengirim `isStaff`).
+- **`app/Http/Controllers/Umum/Admin/PelayananController.php`** — `index()` kini mengirim `'isStaff' => auth()->user()->rules === 'Staff'` (pola sama dengan `isKepala` dan controller lain).
+- **`resources/views/umum/admin/pelayanan.blade.php`** — pengaman `@php $isStaff = $isStaff ?? (auth()->user()?->rules === 'Staff'); @endphp` di awal `content` agar tidak pernah `Undefined variable` bila dirender dari route lain.
+- **Verifikasi**: audit 20 view `umum/admin/` — tidak ada pemakaian `$isStaff` lain tanpa controller yang mengirimnya; `view:cache` kompilasi sukses; login admin → `GET /umum/admin/pelayanan` **HTTP 200** normal.
+
+### 2026-12-24 — Live Clock Real-Time + Kunci Role pada Input Waktu (Terminal & Parkir)
+
+- **`public/assets/js/live-clock.js`** (baru, dimuat di `layouts/admin.blade.php`) — helper reusable untuk `input[data-live-clock]`: update tiap 1 detik; format `time` (HH:mm:ss) atau `datetime` (YYYY-MM-DDTHH:mm:ss untuk `datetime-local`, auto-detect dari nilai atribut/`type`); nilai diambil dari **`new Date()` waktu lokal perangkat** (bukan `toISOString`/UTC); **`data-live-clock-locked`** → `readonly` permanen + gaya `bg-light` + tooltip kunci (role non-Kepala); tanpa locked (Kepala) input tetap bisa diedit — `focus`/`input`/`change` menghentikan auto-update input itu agar nilai manual tidak tertimpa.
+- **Terminal** (`resources/views/terminal/partials/form_masuk.blade.php`, `form_keluar.blade.php`) — `waktu_kedatangan` (masuk) & `waktu_keberangkatan` (keluar) diberi `data-live-clock="true"` + **`step="1"`** sehingga detik terlihat dan bergulir terus tiap detik mengikuti jam setempat; non-Kepala mendapat `data-live-clock-locked readonly`; JS set-sekali bawaan dihapus (digantikan live clock).
+- **Parkir** (`resources/views/parkir/crud-pembayaran.blade.php`) — `waktu_keluar` memakai `data-live-clock` (format jam); Kepala bisa edit (auto-update pause saat mengetik), Staff `readonly`+locked; `updateClock()` inline lama dihapus.
+- **`app/Services/TerminalService.php`** — helper `resolveWaktu()`: `simpanMasuk`/`simpanKeluar` memaksa `now()` **Asia/Jayapura (WIT)** untuk non-Kepala (menutup bypass inspect-element); Kepala boleh nilai manual — selisih >60 detik dari now dicatat `AuditService::log('terminal','ubah-waktu-manual',...)`. `waktu_kedatangan` di form keluar tetap historis (tidak di-lock).
+- **`app/Http/Controllers/Parkir/PembayaranController.php`** — `store()` menerima `waktu_keluar` manual hanya untuk Kepala (helper `parseWaktuKeluar` menerima `Y-m-d H:i:s`, `Y-m-dTH:i[:ss]`, atau `H:i[:ss]` = hari ini WIT); selisih >60 detik diaudit (`parkir/ubah-waktu-keluar`); non-Kepala selalu `now()`.
+- **Verifikasi**: `php -l` 0 error, `view:cache` sukses; browser admin → jam berdetak & pause saat diedit (parkir & terminal); login Staff → kedua field `readonly`+`bg-light`+locked dan tetap berdetak; tinker transaction test — non-Kepala waktu dipaksa now(), Kepala manual `2020-01-01 10:00` tersimpan + audit_log tercatat.
+
+### 2026-12-24 — Pemisahan "Lokasi Parkir" vs "Daftar Parkir" (Modul Parkir)
+
+- **Rute baru** `GET /parkir/daftar-parkir` (`parkir.daftar-parkir`) di `routes/modules/parkir.php` (area publik, tanpa auth) → `Parkir\DaftarParkirController@index`.
+- **`app/Http/Controllers/Parkir/DaftarParkirController.php`** (baru) — mengambil `Parkir::orderBy('id')` + `TarifParkir::orderBy('id')`; menyusun ringkasan tarif jam pertama per jenis kendaraan ("Motor Rp2.000 • Mobil Rp3.000 • Truk/Bus Rp5.000").
+- **`resources/views/parkir/daftar-parkir.blade.php`** (baru) — halaman **Daftar Parkir**: kotak pencarian instan (filter client-side per baris + counter hasil), tabel **No | Nama Lokasi | Alamat | Kapasitas | Informasi Tarif**, dan tabel rincian **Tarif Retribusi Parkir** (jenis, jam pertama, per jam, maks 24 jam, >24 jam) dari `tarif_parkir`.
+- **`/parkir/tampil-parkir` tetap galeri kartu foto** lokasi parkir (menu **Lokasi Parkir**) — tidak diubah.
+- **Navbar modul Parkir** — item "Daftar Parkir" di `module_nav` keempat view (`parkir/{index,public-tampil-parkir,public-tampil-petugas,crud-daftar-kendaraan}`) kini mengarah ke `/parkir/daftar-parkir` dengan state `active` sendiri; "Lokasi Parkir" tetap ke `/parkir/tampil-parkir`.
+- **Verifikasi**: `php -l` controller 0 error; `route:list` memuat `parkir/daftar-parkir`; `view:clear` bersih; kelima halaman parkir HTTP 200 dengan menu aktif yang benar (`/parkir/daftar-parkir` menampilkan 5 lokasi + tarif Motor/Mobil/Truk-Bus).
+
 ### 2026-12-24 — Menu Navigasi Spesifik per Modul Publik & Counter Beranda
 
 - **`resources/views/layouts/public.blade.php`** — navbar kini mendukung `@section('module_nav')`: bila view mendefinisikannya, item menu diganti menu khusus modul (pola `@hasSection`/`@yield` di dalam `<ul>`); view tanpa section tetap memakai menu umum. Aturan Login Petugas hanya di `/` tetap berlaku — halaman turunan tidak menampilkan tombol Login berulang.

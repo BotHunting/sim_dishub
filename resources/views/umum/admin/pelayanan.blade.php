@@ -3,6 +3,7 @@
 @section('title', 'Pelayanan Masyarakat')
 
 @section('content')
+@php $isStaff = $isStaff ?? (auth()->user()?->rules === 'Staff'); @endphp
 <div class="container-fluid">
     @include('umum.admin._flash')
 

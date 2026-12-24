@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Parkir\DaftarKendaraanController;
+use App\Http\Controllers\Parkir\DaftarParkirController;
 use App\Http\Controllers\Parkir\GetPegawaiController;
 use App\Http\Controllers\Parkir\KendaraanParkirController;
 use App\Http\Controllers\Parkir\LokasiParkirController;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/parkir/daftar-kendaraan', [DaftarKendaraanController::class, 'index'])->name('parkir.daftar-kendaraan');
 Route::get('/parkir/tampil-parkir', [TampilParkirController::class, 'index'])->name('parkir.tampil-parkir');
+Route::get('/parkir/daftar-parkir', [DaftarParkirController::class, 'index'])->name('parkir.daftar-parkir');
 Route::get('/parkir/tampil-petugas', [TampilPetugasController::class, 'index'])->name('parkir.tampil-petugas');
 
 // index.php → landing page publik modul parkir

@@ -30,17 +30,14 @@ Route::middleware('auth')->prefix('umum/admin')->group(function () {
     Route::match(['GET', 'POST'], '/tambah-laporan', [LaporanTuController::class, 'tambahLaporan'])->name('umum.admin.tambah-laporan');
     Route::match(['GET', 'POST'], '/edit-laporan', [LaporanTuController::class, 'editLaporan'])->name('umum.admin.edit-laporan');
     Route::match(['GET', 'POST'], '/laporan-inventaris', [LaporanTuController::class, 'laporanInventaris'])->name('umum.admin.laporan-inventaris');
-    Route::match(['GET', 'POST'], '/laporan-absensi', [AbsensiController::class, 'laporanAbsensi'])->name('umum.admin.laporan-absensi');
     Route::get('/riwayat-laporan', [LaporanTuController::class, 'riwayatLaporan'])->name('umum.admin.riwayat-laporan');
 
-    // Absensi
-    Route::match(['GET', 'POST'], '/absensi', [AbsensiController::class, 'absensi'])->name('umum.admin.absensi');
+    // Lembar Absen — khusus cetak cadangan (aplikasi BKD error)
     Route::match(['GET', 'POST'], '/absensi-form', [AbsensiController::class, 'absensiForm'])->name('umum.admin.absensi-form');
 
     // Cetak (POST-driven, halaman mandiri)
     Route::match(['GET', 'POST'], '/cetak-absensi', [AbsensiController::class, 'cetakAbsensi'])->name('umum.admin.cetak-absensi');
     Route::match(['GET', 'POST'], '/cetak-inventaris', [LaporanTuController::class, 'cetakInventaris'])->name('umum.admin.cetak-inventaris');
-    Route::match(['GET', 'POST'], '/cetak-laporan-absensi', [AbsensiController::class, 'cetakLaporanAbsensi'])->name('umum.admin.cetak-laporan-absensi');
 
     // File (upload anjab jabatan & serve PDF)
     Route::post('/upload-file', [FileController::class, 'uploadFile'])->name('umum.admin.upload-file');

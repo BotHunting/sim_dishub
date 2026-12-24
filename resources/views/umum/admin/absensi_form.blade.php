@@ -9,8 +9,8 @@
         <div class="col-lg-9 col-xl-8">
             <div class="card border-0 shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Form Cetak Absensi Harian</h5>
-                    <a href="{{ url('/umum/admin/absensi') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                    <h5 class="mb-0"><i class="bi bi-file-earmark-text me-2"></i>Lembar Absen (Cetak)</h5>
+                    <a href="{{ url('/umum/admin/pegawai') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
                 </div>
                 <div class="card-body">
                     <form method="post" action="{{ url('/umum/admin/cetak-absensi') }}">@csrf
@@ -47,7 +47,7 @@
                         </div>
                         <div class="d-flex gap-2 mt-3">
                             <button type="submit" class="btn btn-primary"><i class="bi bi-printer me-1"></i>Cetak Absensi</button>
-                            <a href="{{ url('/umum/admin/absensi') }}" class="btn btn-outline-secondary">Kembali</a>
+                            <a href="{{ url('/umum/admin/pegawai') }}" class="btn btn-outline-secondary">Kembali</a>
                         </div>
                     </form>
                 </div>

@@ -333,15 +333,27 @@ class KendaraanController extends Controller
      */
     private function nomorMasukDenganJenis(): array
     {
-        $jenisPerNopol = [];
-        foreach (KendaraanMasuk::orderByDesc('waktu_kedatangan')->get(['nomor_kendaraan', 'jenis_angkutan']) as $r) {
-            if (!isset($jenisPerNopol[$r->nomor_kendaraan]) && trim((string) $r->jenis_angkutan) !== '') {
-                $jenisPerNopol[$r->nomor_kendaraan] = $r->jenis_angkutan;
+        // Info terbaru per nopol: jenis angkutan, trayek, asal terminal (untuk dropdown + pencarian)
+        $infoPerNopol = [];
+        foreach (KendaraanMasuk::orderByDesc('waktu_kedatangan')
+            ->get(['nomor_kendaraan', 'jenis_angkutan', 'trayek', 'asal_terminal']) as $r) {
+            $nk = $r->nomor_kendaraan;
+            if (!isset($infoPerNopol[$nk])) {
+                $infoPerNopol[$nk] = [
+                    'jenis'  => trim((string) $r->jenis_angkutan),
+                    'trayek' => trim((string) $r->trayek),
+                    'asal'   => trim((string) $r->asal_terminal),
+                ];
+            } elseif (($infoPerNopol[$nk]['jenis'] ?? '') === '' && trim((string) $r->jenis_angkutan) !== '') {
+                $infoPerNopol[$nk]['jenis'] = trim((string) $r->jenis_angkutan);
             }
         }
         foreach (KendaraanKeluar::orderByDesc('waktu_keberangkatan')->get(['nomor_kendaraan', 'jenis_angkutan']) as $r) {
-            if (!isset($jenisPerNopol[$r->nomor_kendaraan]) && trim((string) $r->jenis_angkutan) !== '') {
-                $jenisPerNopol[$r->nomor_kendaraan] = $r->jenis_angkutan;
+            $nk = $r->nomor_kendaraan;
+            if (!isset($infoPerNopol[$nk])) {
+                $infoPerNopol[$nk] = ['jenis' => trim((string) $r->jenis_angkutan), 'trayek' => '', 'asal' => ''];
+            } elseif (($infoPerNopol[$nk]['jenis'] ?? '') === '' && trim((string) $r->jenis_angkutan) !== '') {
+                $infoPerNopol[$nk]['jenis'] = trim((string) $r->jenis_angkutan);
             }
         }
 
@@ -352,7 +364,12 @@ class KendaraanController extends Controller
                 continue;
             }
             $seen[$nk] = true;
-            $list[] = ['nomor' => $nk, 'jenis' => $jenisPerNopol[$nk] ?? ''];
+            $info = $infoPerNopol[$nk] ?? ['jenis' => '', 'trayek' => '', 'asal' => ''];
+            $list[] = [
+                'nomor' => $nk,
+                'jenis' => $info['jenis'],
+                'cari'  => trim(implode(' ', array_filter([$nk, $info['jenis'], $info['trayek'], $info['asal']]))),
+            ];
         }
 
         return $list;

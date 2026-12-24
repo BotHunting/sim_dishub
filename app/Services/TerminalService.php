@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -132,6 +133,30 @@ class TerminalService
     }
 
     /**
+     * Waktu input armada (kedatangan/keberangkatan): hanya Kepala yang boleh
+     * mengisi manual — selain itu dipaksa now() server. Nilai manual Kepala yang
+     * selisihnya >60 detik dari now() dicatat ke audit_log.
+     */
+    private static function resolveWaktu(?string $submitted, string $field, string $tabel): string
+    {
+        $now = Carbon::now('Asia/Jayapura');
+        if (auth()->user()?->rules !== 'Kepala' || $submitted === null || $submitted === '') {
+            return $now->format('Y-m-d H:i:s');
+        }
+        try {
+            $parsed = Carbon::parse($submitted, 'Asia/Jayapura');
+            if (abs($parsed->getTimestamp() - $now->getTimestamp()) > 60) {
+                AuditService::log('terminal', 'ubah-waktu-manual', $tabel, null,
+                    "$field diisi manual: $submitted (server now: {$now->format('Y-m-d H:i:s')})");
+            }
+
+            return $parsed->format('Y-m-d H:i:s');
+        } catch (\Throwable) {
+            return $now->format('Y-m-d H:i:s');
+        }
+    }
+
+    /**
      * Simpan armada masuk. Mengembalikan ['ok'=>bool, 'err'=>string, 'nomor'=>string, 'asal'=>string].
      */
     public static function simpanMasuk(array $post): array
@@ -139,7 +164,7 @@ class TerminalService
         $nomor     = self::cleanVehicleCode($post['nomor_kendaraan'] ?? '');
         $jenis     = ($j = self::upper($post['jenis_angkutan'] ?? '')) === '' ? null : $j;
         $trayek    = self::upper($post['trayek'] ?? '');
-        $waktu     = self::dt($post['waktu_kedatangan'] ?? '');
+        $waktu     = self::resolveWaktu(self::dt($post['waktu_kedatangan'] ?? ''), 'waktu_kedatangan', 'kendaraan_masuk');
         $penumpang = filter_var($post['jumlah_penumpang_masuk'] ?? null, FILTER_VALIDATE_INT);
         $asal      = self::upper($post['asal_terminal'] ?? '');
 
@@ -182,7 +207,7 @@ class TerminalService
         $kedatangan  = self::dt($post['waktu_kedatangan'] ?? '');
         $masuk       = filter_var($post['jumlah_penumpang_masuk'] ?? null, FILTER_VALIDATE_INT);
         $asal        = self::upper($post['asal_terminal'] ?? '');
-        $berangkat   = self::dt($post['waktu_keberangkatan'] ?? '');
+        $berangkat   = self::resolveWaktu(self::dt($post['waktu_keberangkatan'] ?? ''), 'waktu_keberangkatan', 'kendaraan_keluar');
         $keluar      = filter_var($post['jumlah_penumpang_keluar'] ?? null, FILTER_VALIDATE_INT);
         $tujuan      = self::upper($post['tujuan_terminal'] ?? '');
         $retribusi   = filter_var($post['retribusi'] ?? null, FILTER_VALIDATE_FLOAT);
