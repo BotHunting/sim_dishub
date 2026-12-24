@@ -6,6 +6,10 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/BotHunting/sim_dishub"><img src="https://img.shields.io/badge/GitHub-BotHunting%2Fsim__dishub-181717?logo=github&logoColor=white" alt="GitHub repository"></a>
+</p>
+
+<p align="center">
   <a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/docs-architecture-2ea44f" alt="Architecture docs"></a>
   <a href="docs/PRD.md"><img src="https://img.shields.io/badge/docs-PRD-blue" alt="PRD docs"></a>
   <a href="docs/AUDIT.md"><img src="https://img.shields.io/badge/docs-audit-orange" alt="Audit docs"></a>
