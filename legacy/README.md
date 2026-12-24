@@ -137,7 +137,7 @@ Ringkasan perbaikan inti — entri per-lanjutan rinci dicatat di bagian **Change
 - **PKB (`modules/pkb/`)**: restrukturisasi total — `_init.php` bootstrap, `pengajuan.php` wizard 3 langkah (6 layanan), `cek_status.php` lacak status, `dashboard.php` panel admin (filter layanan + 6 KPI + pill + cari instan), `proses.php`/`edit.php`/`hapus.php`/`status.php` handler terpusat, `cetak.php` Surat Rekomendasi HTML siap-cetak; **status verifikasi** (`pending`/`approve`/`reject` + alasan + aturan 1x/3 bulan + mode TTD Kepala + `penandatangan`); sub-folder `mutasi/`/`numpanguji/`/`rubah_*` dihapus; sidebar PKB 5 item; role gate Staff.
 - **Tata Usaha (`modules/umum/`)**: ±55 halaman `admin/` distandardkan Admin Workspace — helper `_tu.php` (`tu_badge`, `tu_cari_script`, `tu_aksi_hapus`), pencarian instan, badge status enum DB; **21 handler `proses_*`/`hapus_*`/`aksi_*` dihapus** (self-post + `?aksi=hapus` + `?aksi=kembalikan`).
 - **Akses publik**: Terminal `tampil_*` + AJAX `get_kendaraan_*`, Parkir `tampil_*` + `daftar_kendaraan` (guard login dihapus, statistik `pk_count()` benar), Lalin index hero overlay + data CCTV nyata + footer branding dibersihkan; tombol **Login hanya di root `index.php`**; login/register redesign (register via WhatsApp); normalisasi branding → Dishub Fakfak.
-- **Hardening keamanan** (detail: `docs/AUDIT.md` + entri changelog 2026-12-06): prepared statement sisa SQLi (`get_trayek`, `get_pegawai`), hapus `bersihkanInput()`, API → `assets/config.php` + CORS whitelist env + kolom eksplisit, `key.php` → env `DISHUB_AUTH_KEYS`, session cookie `HttpOnly`/`Secure`/`SameSite=Lax` + `session_regenerate_id`, rate limit login 5x→60s, `sim_save_upload` upload barang/ANJAB, `$stmt->error` → `error_log`, hapus `pkb/forms/`, fix header injection `lalin/process_contact.php`.
+- **Hardening keamanan** (detail: `../docs/AUDIT.md` + entri changelog 2026-12-06): prepared statement sisa SQLi (`get_trayek`, `get_pegawai`), hapus `bersihkanInput()`, API → `assets/config.php` + CORS whitelist env + kolom eksplisit, `key.php` → env `DISHUB_AUTH_KEYS`, session cookie `HttpOnly`/`Secure`/`SameSite=Lax` + `session_regenerate_id`, rate limit login 5x→60s, `sim_save_upload` upload barang/ANJAB, `$stmt->error` → `error_log`, hapus `pkb/forms/`, fix header injection `lalin/process_contact.php`.
 - Verifikasi: `php -l` seluruh file yang diubah — 0 error.
 </details>
 
@@ -204,7 +204,7 @@ Perbaikan inti fondasi sistem:
 
 ### 2026-12-06 — Audit Keamanan Menyeluruh & Perbaikan Lintas Modul
 
-Audit keamanan forensik seluruh repositori — detail lengkap per file ada di `docs/AUDIT.md`. Perbaikan inti:
+Audit keamanan forensik seluruh repositori — detail lengkap per file ada di `../docs/AUDIT.md`. Perbaikan inti:
 
 - **SQLi & kredensial**: sisa interpolasi `get_trayek`/`get_pegawai` → prepared statement; `bersihkanInput()` dihapus; `modules/api/*` (8 endpoint) → kredensial dari `assets/config.php` (`.env`), bukan hardcoded; `SELECT *` → kolom eksplisit (least-privilege).
 - **Kebocoran data**: `key.php` → env `DISHUB_AUTH_KEYS`; CORS API `*` → whitelist `DISHUB_API_ALLOWED_ORIGINS`; `die()` yang bocorkan error → `error_log()` + respons generik; `modules/pkb/forms/` (mail yatim) dihapus; header injection `lalin/process_contact.php` ditutup.
@@ -228,7 +228,7 @@ Audit keamanan forensik seluruh repositori — detail lengkap per file ada di `d
 - **`views/layouts/admin_header.php`** — tambah `<link rel="icon">` favicon (menghilangkan 404 `/favicon.ico` di seluruh halaman Admin Workspace).
 - Diverifikasi live: login `admin` OK, seluruh menu navbar + sidebar Admin Workspace HTTP 200, counter statistik animasi normal (62 pegawai, 8 pelayanan, 4 inventaris), 0 error console.
 
-> Laporan audit keamanan lengkap (temuan, status per kategori, sisa hutang): **`docs/AUDIT.md`**.
+> Laporan audit keamanan lengkap (temuan, status per kategori, sisa hutang): **`../docs/AUDIT.md`**.
 
 ---
 

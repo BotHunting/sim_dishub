@@ -77,7 +77,7 @@
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h6 class="mb-0"><i class="bi bi-clock-history me-2"></i>5 Input Terakhir Hari Ini</h6>
-                    <a href="{{ $returnUrl }}" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Semua Data</a>
+                    <a href="{{ safe_return_url(request('return'), '/terminal/info-terminal') }}" class="btn btn-sm btn-outline-secondary">Semua Data</a>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">

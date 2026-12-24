@@ -9,7 +9,7 @@
 @endsection
 
 @section('title', 'Daftar Kendaraan — Parkir')
-@section('meta_description', 'Informasi kendaraan yang parkir di lokasi-lokasi resmi Dishub Fakfak.')
+@section('meta_description', 'Informasi kendaraan yang parkir di lokasi-lokasi resmi ' . $instansi->nama_singkat . '.')
 
 @section('content')
 <div class="page-title" data-aos="fade">
@@ -18,7 +18,7 @@
             <div class="row d-flex justify-content-center text-center">
                 <div class="col-lg-8">
                     <h1>Daftar Kendaraan</h1>
-                    <p class="mb-0">Informasi kendaraan yang parkir di lokasi-lokasi resmi Dishub Fakfak.</p>
+                    <p class="mb-0">Informasi kendaraan yang parkir di lokasi-lokasi resmi {{ $instansi->nama_singkat }}.</p>
                 </div>
             </div>
         </div>

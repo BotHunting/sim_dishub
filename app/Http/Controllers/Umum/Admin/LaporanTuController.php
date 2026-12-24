@@ -15,14 +15,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanTuController extends Controller
 {
-    /** URL kembali yang aman — hanya path lokal, fallback ke default. */
+    /** URL kembali yang aman — delegasi ke helper global safe_return_url(). */
     private function safeReturn(Request $request, string $default): string
     {
         $ret = (string) ($request->query('return') ?? $request->input('return') ?? '');
-        if ($ret !== '' && str_starts_with($ret, '/') && ! str_starts_with($ret, '//') && ! str_contains($ret, '..')) {
-            return $ret;
-        }
-        return $default;
+        return safe_return_url($ret, $default);
     }
 
     // ── Daftar laporan (laporan.php) + ekspor CSV (?ekspor=csv) ──────────

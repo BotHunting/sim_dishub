@@ -17,7 +17,7 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="bi bi-briefcase me-2"></i>Pengaturan Layanan &amp; Testimoni</h5>
-                    <a href="{{ route('pengaturan.index') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali ke Pengaturan</a>
+                    <a href="{{ url('/dashboard') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali ke Dashboard</a>
                 </div>
                 <div class="card-body">
                     <div class="row g-3">

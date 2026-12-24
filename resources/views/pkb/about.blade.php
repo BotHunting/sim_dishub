@@ -6,8 +6,8 @@
 <li class="{{ request()->is('pkb/cek-status') ? 'active' : '' }}"><a href="{{ url('/pkb/cek-status') }}">Cek Status</a></li>
 @endsection
 
-@section('title', 'Tentang Kami — PKB Dishub Fakfak')
-@section('meta_description', 'Tentang Unit Pelaksana Teknis Pengujian Kendaraan Bermotor Dinas Perhubungan Kabupaten Fakfak')
+@section('title', 'Tentang Kami — PKB ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Tentang Unit Pelaksana Teknis Pengujian Kendaraan Bermotor ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . '')
 
 @section('content')
     <!-- Page Title -->
@@ -17,7 +17,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Tentang Kami</h1>
-                        <p class="mb-0">Dishub Fakfak adalah unit pelaksana teknis di bawah naungan Dinas Perhubungan Kabupaten Fakfak yang bertugas menyelenggarakan pengujian kendaraan bermotor. Kami berkomitmen untuk memberikan pelayanan pengujian kendaraan bermotor yang profesional, berkualitas, dan akuntabel.</p>
+                        <p class="mb-0">{{ $instansi->nama_singkat }} adalah unit pelaksana teknis di bawah naungan {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }} yang bertugas menyelenggarakan pengujian kendaraan bermotor. Kami berkomitmen untuk memberikan pelayanan pengujian kendaraan bermotor yang profesional, berkualitas, dan akuntabel.</p>
                     </div>
                 </div>
             </div>
@@ -44,13 +44,13 @@
                 </div>
 
                 <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
-                    <h3>Pengujian Kendaraan Bermotor Fakfak</h3>
+                    <h3>Pengujian Kendaraan Bermotor {{ $instansi->nama_daerah }}</h3>
                     <p class="fst-italic">
                     Melayani Pengujian Kendaraan Bermotor dengan Profesional dan Berkualitas.
                     </p>
                     <ul>
                         <li><i class="bi bi-check-circle"></i> <span>Kami juga menyediakan layanan online untuk memudahkan masyarakat dalam mengurus pengujian kendaraan bermotor. Anda dapat melakukan pendaftaran online, mengecek status pengujian, dan membayar biaya pengujian melalui website kami.</span></li>
-                        <li><i class="bi bi-check-circle"></i> <span>Dishub Fakfak selalu berusaha untuk meningkatkan kualitas pelayanan dan memberikan kemudahan bagi masyarakat. Kami berkomitmen untuk menjadi mitra terpercaya bagi masyarakat dalam menjaga keselamatan di jalan raya.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>{{ $instansi->nama_singkat }} selalu berusaha untuk meningkatkan kualitas pelayanan dan memberikan kemudahan bagi masyarakat. Kami berkomitmen untuk menjadi mitra terpercaya bagi masyarakat dalam menjaga keselamatan di jalan raya.</span></li>
                         <li><i class="bi bi-check-circle"></i> <span>Mari bersama-sama kita ciptakan budaya tertib berlalu lintas dengan memastikan kendaraan kita selalu dalam kondisi yang prima.</span></li>
                     </ul>
                 </div>
@@ -146,13 +146,13 @@
                             <div class="testimonial-item">
                                 <img src="{{ asset('assets/img/testimonials/testimonials-1.jpg') }}" class="testimonial-img" alt="">
                                 <h3>Budi Santoso</h3>
-                                <h4>Warga Fakfak</h4>
+                                <h4>Warga {{ $instansi->nama_daerah }}</h4>
                                 <div class="stars">
                                     <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
                                 </div>
                                 <p>
                                     <i class="bi bi-quote quote-icon-left"></i>
-                                    <span>Pelayanan pengurusan dokumen kendaraan di Dishub Fakfak sangat membantu. Prosedurnya jelas dan petugasnya ramah, jadi tidak perlu bolak-balik ke kantor.</span>
+                                    <span>Pelayanan pengurusan dokumen kendaraan di {{ $instansi->nama_singkat }} sangat membantu. Prosedurnya jelas dan petugasnya ramah, jadi tidak perlu bolak-balik ke kantor.</span>
                                     <i class="bi bi-quote quote-icon-right"></i>
                                 </p>
                             </div>
@@ -218,13 +218,13 @@
                             <div class="testimonial-item">
                                 <img src="{{ asset('assets/img/testimonials/testimonials-5.jpg') }}" class="testimonial-img" alt="">
                                 <h3>Rudi Hartono</h3>
-                                <h4>Warga Fakfak</h4>
+                                <h4>Warga {{ $instansi->nama_daerah }}</h4>
                                 <div class="stars">
                                     <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
                                 </div>
                                 <p>
                                     <i class="bi bi-quote quote-icon-left"></i>
-                                    <span>Pelayanan Dishub Fakfak untuk pengujian kendaraan bermotor semakin transparan. Terima kasih atas pelayanannya.</span>
+                                    <span>Pelayanan {{ $instansi->nama_singkat }} untuk pengujian kendaraan bermotor semakin transparan. Terima kasih atas pelayanannya.</span>
                                     <i class="bi bi-quote quote-icon-right"></i>
                                 </p>
                             </div>

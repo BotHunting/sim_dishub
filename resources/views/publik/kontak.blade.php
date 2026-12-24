@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Kontak & Aduan - SIM Dishub Fakfak')
-@section('meta_description', 'Informasi kontak Dinas Perhubungan Kabupaten Fakfak')
+@section('title', 'Kontak & Aduan - SIM ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Informasi kontak ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . '')
 
 @section('content')
     <!-- Page Title -->
@@ -11,7 +11,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Contact</h1>
-                        <p class="mb-0">Halaman ini berisi informasi kontak Dinas Perhubungan Kabupaten Fakfak, termasuk alamat, jam operasional, nomor telepon, email, website, dan media sosial. Halaman ini juga dilengkapi dengan peta lokasi untuk memudahkan Anda menemukan kantor Dinas Perhubungan Kabupaten Fakfak.</p>
+                        <p class="mb-0">Halaman ini berisi informasi kontak {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}, termasuk alamat, jam operasional, nomor telepon, email, website, dan media sosial. Halaman ini juga dilengkapi dengan peta lokasi untuk memudahkan Anda menemukan kantor {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}.</p>
                     </div>
                 </div>
             </div>
@@ -29,7 +29,7 @@
     <!-- Contact Section -->
     <section id="contact" class="contact section">
         <div class="mb-5" data-aos="fade-up" data-aos-delay="200">
-            <iframe style="border:0; width: 100%; height: 300px;" src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d498.0760111766732!2d132.29699871620903!3d-2.9284433643029817!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2d4613c865f70d1d%3A0x117d687dba61797e!2sDinas%20Perhubungan%20Kab%20Fakfak!5e0!3m2!1sid!2sid!4v1711518284779!5m2!1sid!2sid" width="600" height="450" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <iframe style="border:0; width: 100%; height: 300px;" src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d498.0760111766732!2d132.29699871620903!3d-2.9284433643029817!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2d4613c865f70d1d%3A0x117d687dba61797e!2sDinas%20Perhubungan%20Kab%20{{ $instansi->nama_daerah }}!5e0!3m2!1sid!2sid!4v1711518284779!5m2!1sid!2sid" width="600" height="450" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div><!-- End Google Maps -->
         <div class="container" data-aos="fade-up" data-aos-delay="100">
             <div class="row gy-4">
@@ -38,21 +38,21 @@
                         <i class="bi bi-geo-alt flex-shrink-0"></i>
                         <div>
                             <h3>Alamat</h3>
-                            <p>Jl. Imam Bonjol No. 1, Kel. Wagom, Distrik Pariwari, Kabupaten fakfak 98613</p>
+                            <p>{{ $instansi->alamat }}</p>
                         </div>
                     </div><!-- End Info Item -->
                     <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="400">
                         <i class="bi bi-telephone flex-shrink-0"></i>
                         <div>
                             <h3>Call Us</h3>
-                            <p>(0956) 222218</p>
+                            <p>{{ $instansi->telepon }}</p>
                         </div>
                     </div><!-- End Info Item -->
                     <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="500">
                         <i class="bi bi-envelope flex-shrink-0"></i>
                         <div>
                             <h3>Email Us</h3>
-                            <p>dishubfakfak.pkb@gmail.com</p>
+                            <p>{{ $instansi->email }}</p>
                         </div>
                     </div><!-- End Info Item -->
                 </div>

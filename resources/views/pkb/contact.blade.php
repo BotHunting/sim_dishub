@@ -6,8 +6,8 @@
 <li class="{{ request()->is('pkb/cek-status') ? 'active' : '' }}"><a href="{{ url('/pkb/cek-status') }}">Cek Status</a></li>
 @endsection
 
-@section('title', 'Kontak — PKB Dishub Fakfak')
-@section('meta_description', 'Hubungi Dishub Fakfak — alamat, telepon, email, dan formulir kontak.')
+@section('title', 'Kontak — PKB ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Hubungi ' . $instansi->nama_singkat . ' — alamat, telepon, email, dan formulir kontak.')
 
 @section('content')
     <!-- Page Title -->
@@ -17,7 +17,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Kontak</h1>
-                        <p class="mb-0">Dishub Fakfak selalu berusaha untuk memberikan pelayanan terbaik bagi masyarakat. Kami menyediakan berbagai kanal komunikasi untuk memudahkan Anda dalam menghubungi kami.</p>
+                        <p class="mb-0">{{ $instansi->nama_singkat }} selalu berusaha untuk memberikan pelayanan terbaik bagi masyarakat. Kami menyediakan berbagai kanal komunikasi untuk memudahkan Anda dalam menghubungi kami.</p>
                     </div>
                 </div>
             </div>
@@ -48,7 +48,7 @@
                         <i class="bi bi-geo-alt flex-shrink-0"></i>
                         <div>
                             <h3>Alamat</h3>
-                            <p>Jl. Imam Bonjol No. 1, Fakfak, Papua Barat 98613</p>
+                            <p>{{ $instansi->alamat . ', ' . $instansi->kode_pos }}</p>
                         </div>
                     </div><!-- End Info Item -->
 
@@ -56,7 +56,7 @@
                         <i class="bi bi-telephone flex-shrink-0"></i>
                         <div>
                             <h3>Telepon</h3>
-                            <p>(0956) 222218</p>
+                            <p>{{ $instansi->telepon }}</p>
                         </div>
                     </div><!-- End Info Item -->
 
@@ -64,16 +64,16 @@
                         <i class="bi bi-envelope flex-shrink-0"></i>
                         <div>
                             <h3>Email</h3>
-                            <p>dishubfakfak@gmail.com</p>
+                            <p>{{ $instansi->email }}</p>
                         </div>
                     </div><!-- End Info Item -->
 
                     <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="600">
                         <i class="bi bi-google-play flex-shrink-0"></i>
                         <div>
-                            <h3>Siap Kir Fakfak</h3>
+                            <h3>Siap Kir {{ $instansi->nama_daerah }}</h3>
                             <p>
-                                Unduh aplikasi resmi Siap Kir Fakfak untuk kemudahan layanan pengujian kendaraan bermotor.
+                                Unduh aplikasi resmi Siap Kir {{ $instansi->nama_daerah }} untuk kemudahan layanan pengujian kendaraan bermotor.
                                 <a href="https://play.google.com/store/apps/details?id=com.inotafstudio.kirfakfak&pcampaignid=web_share" target="_blank">Klik di sini untuk mengunduh</a>.
                             </p>
                         </div>

@@ -53,7 +53,9 @@ class TataUsahaService
         if (preg_match('/[\s\x00-\x1f\x7f]/', $candidate)) {
             return $fallback;
         }
-        if (preg_match('~^[/?a-zA-Z0-9_.\-/]+$~', $candidate)) {
+        // Izinkan query string internal (?a=b&c=d) untuk kembali ke daftar
+        // terfilter; karakter lain di luar whitelist tetap ditolak.
+        if (preg_match('~^[/?a-zA-Z0-9_.\-&%=+,;:@]*$~', $candidate)) {
             return $candidate;
         }
 

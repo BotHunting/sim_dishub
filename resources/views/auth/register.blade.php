@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pendaftaran Pegawai — Dishub Fakfak</title>
+    <title>Pendaftaran Pegawai — {{ $instansi->nama_singkat }}</title>
     <link rel="icon" href="{{ asset('assets/img/favicon.png') }}" type="image/png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
@@ -48,7 +48,7 @@
 <body>
     <div class="auth-card">
         <div class="auth-logo text-center mb-3">
-            <img src="{{ asset('assets/img/favicon.png') }}" alt="Logo Dishub Fakfak">
+            <img src="{{ asset('assets/img/favicon.png') }}" alt="Logo {{ $instansi->nama_singkat }}">
         </div>
         <h1 class="auth-title text-center">Pendaftaran Pegawai</h1>
         <p class="auth-sub text-center">Ajukan akun baru melalui WhatsApp Admin — data akan diverifikasi sebelum diaktifkan.</p>
@@ -102,7 +102,7 @@
             if (!telepon) { document.getElementById('err_telepon').textContent = 'Nomor WhatsApp wajib diisi.'; valid = false; }
             else if (!/^[0-9+\-\s()]{8,20}$/.test(telepon)) { document.getElementById('err_telepon').textContent = 'Format nomor WhatsApp tidak valid.'; valid = false; }
             if (!valid) return;
-            var message = 'Pendaftaran Pegawai Baru — Dishub Fakfak\n' +
+            var message = 'Pendaftaran Pegawai Baru — {{ $instansi->nama_singkat }}\n' +
                 'Nama: ' + nama + '\nNIP: ' + nip + '\nJabatan: ' + (jabatan || '-') + '\nNo. WhatsApp: ' + telepon;
             var target = '+6281290320438';
             window.open('https://api.whatsapp.com/send?phone=' + encodeURIComponent(target) +

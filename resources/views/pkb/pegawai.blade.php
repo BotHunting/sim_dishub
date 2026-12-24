@@ -12,8 +12,14 @@
         if (str_contains($j, 'administrasi') || str_contains($j, 'tata usaha') || str_contains($j, 'tu')) return 'info';
         return 'warning';
     };
-    $fotoExists = fn ($foto) => $foto !== null && $foto !== ''
-        && is_file(public_path('assets/img/trainers/' . basename((string) $foto)));
+    // foto bisa berupa URL http(s) (input link gambar) atau nama file lokal legacy
+    $resolveFoto = function ($foto) {
+        $foto = trim((string) $foto);
+        if ($foto === '') return '';
+        if (preg_match('~^https?://~i', $foto)) return $foto;
+        return is_file(public_path('assets/img/trainers/' . basename($foto)))
+            ? asset('assets/img/trainers/' . basename($foto)) : '';
+    };
 @endphp
 
 @section('content')
@@ -27,10 +33,11 @@
     <div class="card border-0 shadow-sm">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div>
-                <h5 class="mb-1"><i class="bi bi-people me-2"></i>Daftar Pegawai &amp; Penguji Dishub Fakfak</h5>
+                <h5 class="mb-1"><i class="bi bi-people me-2"></i>Daftar Pegawai &amp; Penguji {{ $instansi->nama_singkat }}</h5>
                 <span class="badge bg-primary">{{ $pegawai->count() }} Pegawai</span>
             </div>
             <div class="d-flex gap-2">
+                <a href="{{ safe_return_url(request('return'), '/pkb/dashboard') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
                 <input type="search" id="filterPegawai" class="form-control form-control-sm" placeholder="Cari nama / jabatan..." style="max-width:220px">
                 <a href="{{ url('/pkb/tambah-pegawai') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Pegawai</a>
             </div>
@@ -50,7 +57,7 @@
                     <tbody>
                     @foreach($pegawai as $i => $p)
                         @php
-                            $fotoUrl = $fotoExists($p->foto) ? asset('assets/img/trainers/' . basename((string) $p->foto)) : '';
+                            $fotoUrl = $resolveFoto($p->foto);
                             $inisial  = mb_strtoupper(mb_substr(trim((string) $p->nama), 0, 1));
                         @endphp
                         <tr data-teks="{{ mb_strtolower($p->nama . ' ' . $p->jabatan) }}">

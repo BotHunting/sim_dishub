@@ -1,8 +1,9 @@
 # AGENTS.md — Panduan untuk AI Agent di SIM Dishub (Laravel)
 
 Baca `README.md` untuk peta modul, hardening, dan perintah verifikasi.
-`legacy/README.md` + `legacy/docs/` berisi dokumentasi aplikasi PHP native lama
-(arsip referensi — jangan dijadikan acuan struktur baru).
+`legacy/` berisi codebase PHP native lama (arsip referensi — jangan dijadikan
+acuan struktur baru). Dokumentasi aktif ada di `docs/` (`ARCHITECTURE.md`,
+`PRD.md`, `AUDIT.md`).
 
 ## Konteks Proyek
 

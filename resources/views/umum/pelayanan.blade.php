@@ -7,7 +7,7 @@
 <li class="{{ request()->is('publik/kontak') ? 'active' : '' }}"><a href="{{ url('/publik/kontak') }}">Kontak</a></li>
 @endsection
 
-@section('title', 'Pelayanan Masyarakat — Dinas Perhubungan Kabupaten Fakfak')
+@section('title', 'Pelayanan Masyarakat — ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . '')
 
 @section('content')
 <!-- Page Title -->
@@ -17,7 +17,7 @@
             <div class="row d-flex justify-content-center text-center">
                 <div class="col-lg-8">
                     <h1>Pelayanan Masyarakat</h1>
-                    <p class="mb-0">Website ini dibuat untuk memberikan informasi dan layanan kepada masyarakat terkait dengan tugas dan fungsi Dinas Perhubungan Kabupaten Fakfak.</p>
+                    <p class="mb-0">Website ini dibuat untuk memberikan informasi dan layanan kepada masyarakat terkait dengan tugas dan fungsi {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}.</p>
                 </div>
             </div>
         </div>

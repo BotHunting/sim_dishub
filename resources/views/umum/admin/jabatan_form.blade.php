@@ -11,7 +11,7 @@
             <div class="card border-0 shadow-sm mb-3">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="bi {{ $isEdit ? 'bi-pencil-square' : 'bi-plus-lg' }} me-2"></i>{{ $isEdit ? 'Edit Jabatan' : 'Tambah Jabatan' }}</h5>
-                    <a href="{{ $returnUrl }}" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                    <a href="{{ safe_return_url(request('return'), '/umum/admin/jabatan') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
                 </div>
                 <div class="card-body">
                     <form method="post" action="{{ $isEdit ? url('/umum/admin/edit-jabatan/' . $item->id) : url('/umum/admin/tambah-jabatan') }}">
@@ -49,7 +49,7 @@
                         </div>
                         <div class="d-flex gap-2 mt-3">
                             <button type="submit" name="simpan_perubahan" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ $isEdit ? 'Simpan Perubahan' : 'Simpan' }}</button>
-                            <a href="{{ $returnUrl }}" class="btn btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Batal</a>
+                            <a href="{{ safe_return_url(request('return'), '/umum/admin/jabatan') }}" class="btn btn-outline-secondary">Batal</a>
                         </div>
                     </form>
                 </div>

@@ -14,7 +14,10 @@
 <div class="row g-3">
     <div class="col-lg-5">
         <div class="card border-0 shadow-sm">
-            <div class="card-header"><h5 class="mb-0">Proses Pembayaran</h5></div>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Proses Pembayaran</h5>
+                <a href="{{ safe_return_url(request('return'), '/parkir/info') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+            </div>
             <div class="card-body">
                 <form method="POST" action="{{ url('/parkir/proses-pembayaran') }}">
                     @csrf

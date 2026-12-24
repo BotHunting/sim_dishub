@@ -53,7 +53,7 @@
                         <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
                     </div>
                     <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
-                    <a href="{{ $return_url }}" class="btn btn-outline-secondary">Kembali</a>
+                    <a href="{{ safe_return_url(request('return'), '/parkir/info') }}" class="btn btn-outline-secondary">Kembali</a>
                 </form>
             </div>
         </div>

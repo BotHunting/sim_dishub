@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Parkir;
 
 use App\Http\Controllers\Controller;
 use App\Models\Kendaraan;
+use App\Models\PengaturanInstansi;
 use App\Models\LaporanParkir;
 use App\Models\PetugasParkir;
 use App\Models\TarifParkir;
@@ -43,7 +44,7 @@ class PembayaranController extends Controller
                 'status'          => $k->status,
             ]);
         }
-        $today = Carbon::now('Asia/Jayapura')->toDateString();
+        $today = Carbon::now(self::tz())->toDateString();
         foreach (LaporanParkir::whereRaw('DATE(waktu_keluar) = ?', [$today])
             ->orderByDesc('waktu_keluar')->get() as $l) {
             $aktivitas->push((object) [
@@ -91,7 +92,7 @@ class PembayaranController extends Controller
         }
 
         // Waktu keluar: hanya Kepala boleh input manual; selain itu paksa now() (WIT)
-        $waktuKeluar = Carbon::now('Asia/Jayapura');
+        $waktuKeluar = Carbon::now(self::tz());
         $manualKeluar = trim((string) $request->input('waktu_keluar', ''));
         if ($manualKeluar !== '' && auth()->user()?->rules === 'Kepala') {
             $parsedKeluar = self::parseWaktuKeluar($manualKeluar);
@@ -122,7 +123,7 @@ class PembayaranController extends Controller
         // Durasi & hitung biaya — port persis logika lama
         $durasiMenit = max(1, (int) ceil(
             ($waktuKeluar->getTimestamp()
-                - Carbon::parse($waktuMasuk, 'Asia/Jayapura')->getTimestamp()) / 60
+                - Carbon::parse($waktuMasuk, self::tz())->getTimestamp()) / 60
         ));
         $durasiJam = $durasiMenit / 60;
 
@@ -156,7 +157,7 @@ class PembayaranController extends Controller
         $petugas = PetugasParkir::find($petugasId);
         $namaPetugas = $petugas->nama ?? '';
 
-        $now = Carbon::now('Asia/Jayapura');
+        $now = Carbon::now(self::tz());
 
         try {
             DB::table('laporan_parkir')->insert([
@@ -189,6 +190,12 @@ class PembayaranController extends Controller
         }
     }
 
+    /** Zona waktu instansi (pengaturan white-label), fallback WIT. */
+    private static function tz(): string
+    {
+        return PengaturanInstansi::current()->zona_waktu ?: 'Asia/Jayapura';
+    }
+
     /**
      * Parse input waktu_keluar manual (Kepala): menerima "YYYY-MM-DD HH:mm:ss",
      * "YYYY-MM-DDTHH:mm[:ss]", atau "HH:mm[:ss]" (diartikan hari ini, WIT).
@@ -197,13 +204,13 @@ class PembayaranController extends Controller
     {
         $val = trim($val);
         foreach (['Y-m-d H:i:s', 'Y-m-d\TH:i:s', 'Y-m-d\TH:i'] as $fmt) {
-            $c = Carbon::createFromFormat($fmt, $val, 'Asia/Jayapura');
+            $c = Carbon::createFromFormat($fmt, $val, self::tz());
             if ($c !== false) {
                 return $c;
             }
         }
         if (preg_match('/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/', $val, $m)) {
-            return Carbon::now('Asia/Jayapura')->setTime((int) $m[1], (int) $m[2], (int) ($m[3] ?? 0));
+            return Carbon::now(self::tz())->setTime((int) $m[1], (int) $m[2], (int) ($m[3] ?? 0));
         }
 
         return null;

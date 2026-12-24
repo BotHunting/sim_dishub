@@ -8,8 +8,8 @@
 <li class="{{ request()->is('parkir/daftar-kendaraan') ? 'active' : '' }}"><a href="{{ url('/parkir/daftar-kendaraan') }}">Daftar Kendaraan</a></li>
 @endsection
 
-@section('title', 'Petugas Parkir — Kontak Petugas Dishub Fakfak')
-@section('meta_description', 'Hubungi petugas parkir Dinas Perhubungan Fakfak melalui informasi kontak yang tersedia.')
+@section('title', 'Petugas Parkir — Kontak Petugas ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Hubungi petugas parkir ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . ' melalui informasi kontak yang tersedia.')
 
 @section('content')
 <div class="page-title" data-aos="fade">
@@ -18,7 +18,7 @@
             <div class="row d-flex justify-content-center text-center">
                 <div class="col-lg-8">
                     <h1>Petugas</h1>
-                    <p class="mb-0">Hubungi Petugas Parkir Dinas Perhubungan Fakfak melalui informasi kontak yang tersedia.</p>
+                    <p class="mb-0">Hubungi Petugas Parkir {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }} melalui informasi kontak yang tersedia.</p>
                 </div>
             </div>
         </div>

@@ -18,7 +18,7 @@
         <div class="row d-flex justify-content-center text-center">
           <div class="col-lg-8">
             <h1>Informasi Terminal</h1>
-            <p class="mb-0">Rencanakan perjalanan Anda dengan cerdas. Akses website Sistem Terminal Dinas Perhubungan sekarang!</p>
+            <p class="mb-0">Rencanakan perjalanan Anda dengan cerdas. Akses website Sistem Terminal {{ $instansi->nama_dinas }} sekarang!</p>
           </div>
         </div>
       </div>

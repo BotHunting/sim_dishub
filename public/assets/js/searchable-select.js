@@ -27,9 +27,13 @@
         });
 
         var firstText = select.options.length ? select.options[0].textContent.trim() : '';
+        // data-search-create="1" → user boleh mengetik nilai baru (mis. nama
+        // pegawai yang belum ada di daftar); nilai teks jadi option value.
+        var allowCreate = select.dataset.searchCreate === '1';
 
         new TomSelect(select, {
-            create: false,
+            create: allowCreate,
+            createFilter: allowCreate ? function (input) { return input.trim() !== ''; } : undefined,
             allowEmptyOption: true,
             maxOptions: 1000,
             placeholder: select.dataset.searchPlaceholder || firstText || 'Pilih...',

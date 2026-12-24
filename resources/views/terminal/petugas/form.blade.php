@@ -10,7 +10,7 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="bi bi-{{ $isEdit ? 'pencil-square' : 'person-plus' }} me-2"></i>{{ $isEdit ? 'Edit Petugas' : 'Tambah Petugas Terminal' }}</h5>
-                    <a href="{{ $returnUrl }}" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>{{ $isEdit ? 'Kembali ke Data Petugas' : 'Kembali ke Data Petugas' }}</a>
+                    <a href="{{ safe_return_url(request('return'), '/terminal/laporan') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>{{ $isEdit ? 'Kembali ke Data Petugas' : 'Kembali ke Data Petugas' }}</a>
                 </div>
                 <div class="card-body">
                     @if(session('flash_error'))
@@ -80,7 +80,7 @@
                         </div>
                         <hr>
                         <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ $isEdit ? 'Simpan Perubahan' : 'Simpan Petugas' }}</button>
-                        <a href="{{ $returnUrl }}" class="btn btn-outline-secondary ms-2" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Batal</a>
+                        <a href="{{ safe_return_url(request('return'), '/terminal/laporan') }}" class="btn btn-outline-secondary ms-2">Batal</a>
                     </form>
                 </div>
             </div>

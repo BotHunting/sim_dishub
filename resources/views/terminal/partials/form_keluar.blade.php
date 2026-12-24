@@ -21,7 +21,7 @@
     </div>
     <div class="mb-3">
         <label for="trayek{{ $sid }}" class="form-label">Trayek:</label>
-        <input type="text" id="trayek{{ $sid }}" name="trayek" class="form-control" style="text-transform:uppercase" placeholder="Contoh: FAKFAK - KOKAS" required>
+        <input type="text" id="trayek{{ $sid }}" name="trayek" class="form-control" style="text-transform:uppercase" placeholder="Contoh: {{ strtoupper($instansi->nama_daerah) }} - KOKAS" required>
     </div>
     <div class="row g-3">
         <div class="col-md-6">

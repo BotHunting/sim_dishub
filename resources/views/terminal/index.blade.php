@@ -7,7 +7,7 @@
 <li class="{{ request()->is('terminal/tampil-petugas') ? 'active' : '' }}"><a href="{{ url('/terminal/tampil-petugas') }}">Petugas</a></li>
 @endsection
 
-@section('title', 'Terminal Penumpang — Dinas Perhubungan Kabupaten Fakfak')
+@section('title', 'Terminal Penumpang — ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . '')
 
 @section('content')
 
@@ -17,9 +17,9 @@
     <img src="{{ asset('assets/img/hero-bg.jpg') }}" alt="" data-aos="fade-in">
 
     <div class="container">
-      <h2 data-aos="fade-up" data-aos-delay="100">Terminal Penumpang,<br>Dinas Perhubungan Kabupaten Fakfak</h2>
+      <h2 data-aos="fade-up" data-aos-delay="100">Terminal Penumpang,<br>{{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}</h2>
       <p data-aos="fade-up" data-aos-delay="200">Bingung mau bepergian jauh tapi takut kehabisan tiket? Atau pusing cari
-        informasi seputar terminal? Website Sistem Terminal Dinas Perhubungan hadir sebagai solusi cerdas untuk Anda!
+        informasi seputar terminal? Website Sistem Terminal {{ $instansi->nama_dinas }} hadir sebagai solusi cerdas untuk Anda!
       </p>
       <div class="d-flex mt-4" data-aos="fade-up" data-aos-delay="300">
         @auth
@@ -44,17 +44,17 @@
         </div>
 
         <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
-          <h3>Bernavigasi Lancar di Terminal - Website Sistem Terminal Dinas Perhubungan!</h3>
+          <h3>Bernavigasi Lancar di Terminal - Website Sistem Terminal {{ $instansi->nama_dinas }}!</h3>
           <p class="fst-italic">
-            Selamat datang di website resmi Sistem Terminal Dinas Perhubungan! Di sini, perjalanan Anda akan terasa
+            Selamat datang di website resmi Sistem Terminal {{ $instansi->nama_dinas }}! Di sini, perjalanan Anda akan terasa
             lebih mudah dan terencana. Website kami dirancang khusus untuk memenuhi kebutuhan Anda, para pengguna setia
             terminal.</p>
           <ul>
             <li><i class="bi bi-check-circle"></i> <span>Statistik Real-time: Lihat statistik jumlah penumpang,
                 kendaraan, dan pendapatan terminal secara langsung.</span></li>
             <li><i class="bi bi-check-circle"></i> <span>Tetap Terhubung: Dapatkan berita terbaru terkait terminal dan
-                Dinas Perhubungan.</span></li>
-            <li><i class="bi bi-check-circle"></i> <span>Jangkau Kami: Hubungi Dinas Perhubungan dan terminal melalui
+                {{ $instansi->nama_dinas }}.</span></li>
+            <li><i class="bi bi-check-circle"></i> <span>Jangkau Kami: Hubungi {{ $instansi->nama_dinas }} dan terminal melalui
                 informasi kontak yang tersedia.</span></li>
           </ul>
           <a href="#" class="read-more"><span>Read More</span><i class="bi bi-arrow-right"></i></a>
@@ -138,7 +138,7 @@
               <div class="icon-box d-flex flex-column justify-content-center align-items-center">
                 <i class="bi bi-clipboard-data"></i>
                 <h4>Terminal Sekitar Anda</h4>
-                <p>Cari tahu alamat, jam operasional, dan fasilitas terminal yang dikelola Dinas Perhubungan</p>
+                <p>Cari tahu alamat, jam operasional, dan fasilitas terminal yang dikelola {{ $instansi->nama_dinas }}</p>
               </div>
             </div><!-- End Icon Box -->
 

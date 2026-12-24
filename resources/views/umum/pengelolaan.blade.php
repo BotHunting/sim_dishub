@@ -5,7 +5,7 @@
 @section('content')
 <div class="mb-3">
     <h1 class="h3 fw-bold mb-1">Pengelolaan Inventaris</h1>
-    <p class="text-muted mb-0">Catat dan kelola inventaris barang milik Dinas Perhubungan.</p>
+    <p class="text-muted mb-0">Catat dan kelola inventaris barang milik {{ $instansi->nama_dinas }}.</p>
 </div>
 
 <div class="card">

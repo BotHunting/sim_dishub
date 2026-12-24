@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pkb;
 
 use App\Http\Controllers\Controller;
+use App\Models\Pegawai;
 use App\Models\PegawaiPkb;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
@@ -17,8 +18,6 @@ use Illuminate\Support\Facades\DB;
 class PegawaiController extends Controller
 {
     private const DIR_FOTO = 'assets/img/trainers/';
-    private const MAX_BYTES = 2097152; // 2MB
-    private const EKTENSI   = ['jpg', 'jpeg', 'png', 'gif'];
 
     /** trainers.php — daftar seluruh pegawai PKB untuk tabel manajemen. */
     public function index()
@@ -37,9 +36,10 @@ class PegawaiController extends Controller
     public function create()
     {
         return view('pkb.pegawai-form', [
-            'mode'    => 'create',
-            'pegawai' => null,
-            'activeMenu' => 'pkb-pegawai',
+            'mode'          => 'create',
+            'pegawai'       => null,
+            'daftarPegawai' => $this->daftarPegawai(),
+            'activeMenu'    => 'pkb-pegawai',
         ]);
     }
 
@@ -51,16 +51,18 @@ class PegawaiController extends Controller
         if (!$pegawai) {
             return redirect('/pkb/pegawai');
         }
-        $fotoLama = basename((string) $pegawai->foto);
-        $adaFoto  = $fotoLama !== '' && is_file(public_path(self::DIR_FOTO . $fotoLama));
-
         return view('pkb.pegawai-form', [
-            'mode'       => 'edit',
-            'pegawai'    => $pegawai,
-            'foto_path'  => self::DIR_FOTO . $fotoLama,
-            'ada_foto'   => $adaFoto,
-            'activeMenu' => 'pkb-pegawai',
+            'mode'          => 'edit',
+            'pegawai'       => $pegawai,
+            'daftarPegawai' => $this->daftarPegawai(),
+            'activeMenu'    => 'pkb-pegawai',
         ]);
+    }
+
+    /** Daftar pegawai instansi untuk combobox Nama Pegawai (urutan nama). */
+    private function daftarPegawai()
+    {
+        return Pegawai::orderBy('nama')->get(['id', 'nama', 'nip', 'jabatan']);
     }
 
     /**
@@ -98,38 +100,32 @@ class PegawaiController extends Controller
         ];
     }
 
-    /** Upload foto; kembalikan null bila tidak ada/gagal. */
-    private function uploadFoto(Request $request): ?string
+    /**
+     * Input foto kini berupa link gambar (URL http/https), opsional.
+     * Return ['status' => 'kosong'|'valid'|'invalid', 'url' => ?string].
+     */
+    private function fotoDariRequest(Request $request): array
     {
-        $file = $request->file('foto');
-        if (!$file || !$file->isValid() || $file->getSize() <= 0 || $file->getSize() > self::MAX_BYTES) {
-            return null;
+        $url = trim((string) $request->input('foto', ''));
+        if ($url === '') {
+            return ['status' => 'kosong', 'url' => null];
         }
-        $ext = strtolower($file->getClientOriginalExtension());
-        if (!in_array($ext, self::EKTENSI, true)) {
-            return null;
+        if (!preg_match('~^https?://~i', $url) || filter_var($url, FILTER_VALIDATE_URL) === false) {
+            return ['status' => 'invalid', 'url' => null];
         }
-        // Verifikasi konten benar-benar gambar (padanan getimagesize)
-        if (@getimagesize($file->getRealPath()) === false) {
-            return null;
-        }
-        $dir = public_path(self::DIR_FOTO);
-        if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
-        }
-        $filename = bin2hex(random_bytes(8)) . '.' . $ext;
-        $file->move($dir, $filename);
-        return $filename;
+        return ['status' => 'valid', 'url' => $url];
     }
 
-    /** Hapus file foto lama di disk. */
+    /** Hapus file foto lama di disk (hanya file lokal legacy, bukan URL). */
     private function hapusFoto(?string $namaFile): void
     {
-        if (!empty($namaFile)) {
-            $path = public_path(self::DIR_FOTO . basename($namaFile));
-            if (is_file($path)) {
-                unlink($path);
-            }
+        $namaFile = trim((string) $namaFile);
+        if ($namaFile === '' || preg_match('~^https?://~i', $namaFile)) {
+            return;
+        }
+        $path = public_path(self::DIR_FOTO . basename($namaFile));
+        if (is_file($path)) {
+            unlink($path);
         }
     }
 
@@ -140,19 +136,19 @@ class PegawaiController extends Controller
         }
 
         $f = $this->fields($request);
-        $foto = $this->uploadFoto($request);
-        if ($foto === null) {
-            session()->flash('flash_error', 'Upload foto gagal. Gunakan JPG/PNG/GIF, maks 2MB.');
+        $foto = $this->fotoDariRequest($request);
+        if ($foto['status'] === 'invalid') {
+            session()->flash('flash_error', 'Link gambar tidak valid. Gunakan URL http:// atau https:// yang benar.');
             return redirect('/pkb/tambah-pegawai');
         }
+        $f['foto'] = $foto['url'] ?? '';
 
         try {
-            $id = DB::table('pegawai_pkb')->insertGetId($f + ['foto' => $foto]);
+            $id = DB::table('pegawai_pkb')->insertGetId($f);
             AuditService::log('pkb', 'tambah_pegawai', 'pegawai_pkb', $id, "Tambah pegawai PKB: {$f['nama']}");
             session()->flash('flash_success', 'Data pegawai berhasil ditambahkan.');
         } catch (\Throwable $e) {
             report($e);
-            $this->hapusFoto($foto);
             session()->flash('flash_error', 'Gagal menyimpan data pegawai.');
         }
         return redirect('/pkb/pegawai');
@@ -175,14 +171,21 @@ class PegawaiController extends Controller
             return redirect('/pkb/pegawai');
         }
 
-        $foto = $pegawai->foto;
-        if (($baru = $this->uploadFoto($request)) !== null) {
+        $fotoInput = $this->fotoDariRequest($request);
+        if ($fotoInput['status'] === 'invalid') {
+            session()->flash('flash_error', 'Link gambar tidak valid. Gunakan URL http:// atau https:// yang benar.');
+            return redirect('/pkb/edit-pegawai?id=' . $id);
+        }
+        // Kosong = tidak diganti; valid = URL baru menggantikan nilai lama.
+        if ($fotoInput['status'] === 'valid') {
             $this->hapusFoto($pegawai->foto);
-            $foto = $baru;
+            $f['foto'] = $fotoInput['url'];
+        } else {
+            $f['foto'] = (string) $pegawai->foto;
         }
 
         try {
-            DB::table('pegawai_pkb')->where('id', $id)->update($f + ['foto' => $foto]);
+            DB::table('pegawai_pkb')->where('id', $id)->update($f);
             AuditService::log('pkb', 'edit_pegawai', 'pegawai_pkb', $id, "Edit pegawai PKB: {$f['nama']}");
             session()->flash('flash_success', 'Data pegawai berhasil diperbarui.');
         } catch (\Throwable $e) {

@@ -7,16 +7,16 @@
 <li class="{{ request()->is('publik/kontak') ? 'active' : '' }}"><a href="{{ url('/publik/kontak') }}">Kontak</a></li>
 @endsection
 
-@section('title', 'Pelayanan Umum & Surat — Dinas Perhubungan Kabupaten Fakfak')
-@section('meta_description', 'Website Tata Usaha Dinas Perhubungan Kabupaten Fakfak — informasi dan layanan publik.')
+@section('title', 'Pelayanan Umum & Surat — ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . '')
+@section('meta_description', 'Website Tata Usaha ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . ' — informasi dan layanan publik.')
 
 @section('content')
     <!-- Hero Section -->
     <section id="hero" class="hero section">
         <img src="{{ asset('assets/img/hero-bg.jpg') }}" alt="" data-aos="fade-in">
         <div class="container">
-            <h2 data-aos="fade-up" data-aos-delay="100">Selamat datang di website Tata Usaha,<br>Dinas Perhubungan Kabupaten Fakfak</h2>
-            <p data-aos="fade-up" data-aos-delay="200">Website ini dibuat untuk memberikan informasi dan layanan kepada masyarakat terkait dengan tugas dan fungsi Dinas Perhubungan Kabupaten Fakfak</p>
+            <h2 data-aos="fade-up" data-aos-delay="100">Selamat datang di website Tata Usaha,<br>{{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}</h2>
+            <p data-aos="fade-up" data-aos-delay="200">Website ini dibuat untuk memberikan informasi dan layanan kepada masyarakat terkait dengan tugas dan fungsi {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}</p>
             <div class="d-flex mt-4" data-aos="fade-up" data-aos-delay="300">
                 <a href="{{ url('/umum/pelayanan') }}" class="btn-get-started">Pelayanan Masyarakat</a>
             </div>
@@ -33,14 +33,14 @@
                 <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
                     <h3>Fitur Utama</h3>
                     <p class="fst-italic">
-                        Tata Usaha Dinas Perhubungan Kabupaten Fakfak berkomitmen untuk memberikan pelayanan terbaik kepada masyarakat.
+                        Tata Usaha {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }} berkomitmen untuk memberikan pelayanan terbaik kepada masyarakat.
                     </p>
                     <ul>
                         <li><i class="bi bi-check-circle"></i> <span>Fitur untuk mengelola disposisi surat, baik untuk membuat, menyetujui, atau menolak disposisi.</span></li>
-                        <li><i class="bi bi-check-circle"></i> <span>Fitur untuk membuat, mengirim, dan melacak surat-menyurat yang dikelola oleh Dinas Perhubungan.</span></li>
-                        <li><i class="bi bi-check-circle"></i> <span>Fitur untuk menghasilkan laporan-laporan terkait aktivitas dan kinerja Dinas Perhubungan.</span></li>
-                        <li><i class="bi bi-check-circle"></i> <span>Fitur untuk mengelola inventaris dan barang-barang milik Dinas Perhubungan.</span></li>
-                        <li><i class="bi bi-check-circle"></i> <span>Fitur untuk memantau aktivitas dan kinerja Dinas Perhubungan secara berkala.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Fitur untuk membuat, mengirim, dan melacak surat-menyurat yang dikelola oleh {{ $instansi->nama_dinas }}.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Fitur untuk menghasilkan laporan-laporan terkait aktivitas dan kinerja {{ $instansi->nama_dinas }}.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Fitur untuk mengelola inventaris dan barang-barang milik {{ $instansi->nama_dinas }}.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Fitur untuk memantau aktivitas dan kinerja {{ $instansi->nama_dinas }} secara berkala.</span></li>
                         <li><i class="bi bi-check-circle"></i> <span>Fitur untuk memberikan layanan publik kepada masyarakat terkait dengan sektor perhubungan.</span></li>
                     </ul>
                     <a href="{{ url('/umum/transparansi') }}" class="read-more"><span>Read More</span><i class="bi bi-arrow-right"></i></a>
@@ -89,7 +89,7 @@
                     <div class="why-box">
                         <h3>Tata Usaha</h3>
                         <p>
-                            Website ini diharapkan dapat menjadi sumber informasi yang bermanfaat bagi masyarakat dan menjadi alat yang efektif untuk meningkatkan pelayanan publik Dinas Perhubungan Kabupaten Fakfak.
+                            Website ini diharapkan dapat menjadi sumber informasi yang bermanfaat bagi masyarakat dan menjadi alat yang efektif untuk meningkatkan pelayanan publik {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}.
                         </p>
                         <div class="text-center">
                             <a href="{{ url('/publik/tentang') }}" class="more-btn"><span>Learn More</span> <i class="bi bi-chevron-right"></i></a>
@@ -102,7 +102,7 @@
                             <div class="icon-box d-flex flex-column justify-content-center align-items-center">
                                 <i class="bi bi-clipboard-data"></i>
                                 <h4>Pengembangan Sarpras</h4>
-                                <p>Menuju Fakfak yang Terhubung: Membangun Infrastruktur Transportasi yang Aman dan Nyaman</p>
+                                <p>{{ $instansi->tagline_hero }}</p>
                             </div>
                         </div>
                         <div class="col-xl-4">
@@ -116,7 +116,7 @@
                             <div class="icon-box d-flex flex-column justify-content-center align-items-center">
                                 <i class="bi bi-inboxes"></i>
                                 <h4>Penegakan Hukum</h4>
-                                <p>Tertib Lalu Lintas, Fakfak Makin Keren: Bersama Menjaga Keselamatan dan Kenyamanan di Jalan</p>
+                                <p>Tertib Lalu Lintas, {{ $instansi->nama_daerah }} Makin Keren: Bersama Menjaga Keselamatan dan Kenyamanan di Jalan</p>
                             </div>
                         </div>
                     </div>

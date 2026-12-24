@@ -5,7 +5,7 @@
 @section('content')
 <div class="mb-3">
     <h1 class="h3 fw-bold mb-1">Daftar Jabatan</h1>
-    <p class="text-muted mb-0">Struktur organisasi dan jabatan di Dinas Perhubungan Kabupaten Fakfak.</p>
+    <p class="text-muted mb-0">Struktur organisasi dan jabatan di {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}.</p>
 </div>
 
 @if(empty($jabatanPerBidang))

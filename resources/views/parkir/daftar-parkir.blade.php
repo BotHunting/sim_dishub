@@ -8,8 +8,8 @@
 <li class="{{ request()->is('parkir/daftar-kendaraan') ? 'active' : '' }}"><a href="{{ url('/parkir/daftar-kendaraan') }}">Daftar Kendaraan</a></li>
 @endsection
 
-@section('title', 'Daftar Parkir — Lokasi & Tarif Dishub Fakfak')
-@section('meta_description', 'Daftar lokasi parkir resmi beserta alamat, kapasitas, dan informasi tarif retribusi Dishub Fakfak.')
+@section('title', 'Daftar Parkir — Lokasi & Tarif ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Daftar lokasi parkir resmi beserta alamat, kapasitas, dan informasi tarif retribusi ' . $instansi->nama_singkat . '.')
 
 @section('content')
 <div class="page-title" data-aos="fade">
@@ -18,7 +18,7 @@
             <div class="row d-flex justify-content-center text-center">
                 <div class="col-lg-8">
                     <h1>Daftar Parkir</h1>
-                    <p class="mb-0">Lokasi parkir resmi Dinas Perhubungan Kabupaten Fakfak beserta alamat, kapasitas, dan tarif retribusi.</p>
+                    <p class="mb-0">Lokasi parkir resmi {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }} beserta alamat, kapasitas, dan tarif retribusi.</p>
                 </div>
             </div>
         </div>

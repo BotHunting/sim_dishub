@@ -28,7 +28,7 @@
                 @if (! $isStaff)
                     <a href="{{ url('/umum/admin/pinjam-barang') }}?return={{ $ret }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Pinjam</a>
                     <a href="{{ url('/umum/admin/riwayat-pinjam') }}?return={{ $ret }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-clock-history me-1"></i>Log</a>
-                    <a href="{{ $returnUrl }}" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                    <a href="{{ safe_return_url(request('return'), '/umum/admin/pengelolaan') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
                 @endif
             </div>
         </div>

@@ -149,15 +149,10 @@ class UmumPublicController extends Controller
         return "{$a} + {$b} = ?";
     }
 
-    /** URL kembali yang aman: hanya path internal, fallback ke /umum/pelayanan. */
+    /** URL kembali yang aman: delegasi ke helper global safe_return_url(). */
     private function safeReturnUrl(?string $return): string
     {
-        $return = (string) $return;
-        if ($return !== '' && str_starts_with($return, '/') && ! str_starts_with($return, '//')) {
-            return $return;
-        }
-
-        return '/umum/pelayanan';
+        return safe_return_url($return, '/umum/pelayanan');
     }
 
     /** @return array<int, string> basename berkas di folder templates/anjab/ */

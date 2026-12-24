@@ -8,15 +8,15 @@
 <li class="{{ request()->is('parkir/daftar-kendaraan') ? 'active' : '' }}"><a href="{{ url('/parkir/daftar-kendaraan') }}">Daftar Kendaraan</a></li>
 @endsection
 
-@section('title', 'Parkir Cerdas Dishub Fakfak — Solusi Parkir Mudah dan Aman')
+@section('title', 'Parkir Cerdas ' . $instansi->nama_singkat . ' — Solusi Parkir Mudah dan Aman')
 
 @section('content')
     <!-- Hero Section -->
     <section id="hero" class="hero section">
         <img src="{{ asset('assets/img/hero-bg.jpg') }}" alt="" data-aos="fade-in">
         <div class="container">
-            <h2 data-aos="fade-up" data-aos-delay="100" class="">Parkir Cerdas Dishub Fakfak<br>Solusi Parkir Mudah dan Aman di Fakfak</h2>
-            <p data-aos="fade-up" data-aos-delay="200">Parkir Bebas Hambatan dengan Parkir Dinas Perhubungan Fakfak!</p>
+            <h2 data-aos="fade-up" data-aos-delay="100" class="">Parkir Cerdas {{ $instansi->nama_singkat }}<br>Solusi Parkir Mudah dan Aman di {{ $instansi->nama_daerah }}</h2>
+            <p data-aos="fade-up" data-aos-delay="200">Parkir Bebas Hambatan dengan Parkir {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}!</p>
             <div class="d-flex mt-4" data-aos="fade-up" data-aos-delay="300">
                 @if($is_logged_in)
                     <a href="{{ url('/parkir/tambah-kendaraan') }}" class="btn-get-started">Tambah Kendaraan</a>
@@ -35,7 +35,7 @@
                     <img src="{{ asset('assets/img/about.jpg') }}" class="img-fluid" alt="">
                 </div>
                 <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
-                    <h3>Aplikasi Parkir Resmi Dinas Perhubungan Kabupaten Fakfak!</h3>
+                    <h3>Aplikasi Parkir Resmi {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}!</h3>
                     <p class="fst-italic">
                         Temukan Tempat Parkir Terdekat dengan Mudah, Bayar Parkir Tanpa Ribet, Langsung dari Ponsel Anda.</p>
                     <ul>

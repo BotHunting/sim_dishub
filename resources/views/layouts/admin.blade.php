@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Admin Workspace') | {{ config('app.name') }}</title>
+    <title>@yield('title', 'Admin Workspace') | {{ $instansi->nama_singkat }}</title>
     <link rel="icon" href="{{ asset('assets/img/favicon.png') }}" type="image/png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
@@ -61,7 +61,7 @@
 
 <nav class="aw-sidebar" id="awSidebar">
     <a class="aw-brand" href="{{ url('/dashboard') }}">
-        <i class="bi bi-hdd-network"></i> Admin Workspace
+        <i class="bi bi-hdd-network"></i> SIM {{ $instansi->nama_singkat }}
     </a>
     <div class="aw-group">Utama</div>
     <a class="nav-link{{ $isActive('dashboard') }}" href="{{ url('/dashboard') }}"><i class="bi bi-grid-1x2"></i> Command Center</a>
@@ -129,8 +129,8 @@
         @if($user?->isKepala())
             <a class="nav-link{{ $isActive('sistem-akun') }}" href="{{ url('/pengaturan/akun') }}">Manajemen Akun Admin</a>
             <a class="nav-link{{ $isActive('sistem-audit') }}" href="{{ url('/pengaturan/audit-log') }}">Audit Log Aktivitas</a>
+            <a class="nav-link{{ $isActive('sistem-identitas') }}" href="{{ url('/pengaturan/identitas') }}">Identitas Website</a>
         @endif
-        <a class="nav-link{{ $isActive('sistem-menu') }}" href="{{ url('/pengaturan') }}">Menu Pengaturan</a>
         <a class="nav-link{{ $isActive('sistem-layanan') }}" href="{{ url('/pengaturan/layanan') }}">Pengaturan Layanan &amp; Testimoni</a>
     </div>
 </nav>

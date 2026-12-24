@@ -7,7 +7,7 @@
 <li class="{{ request()->is('lalin/kontak') ? 'active' : '' }}"><a href="{{ url('/lalin/kontak') }}">Kontak &amp; Pengaduan</a></li>
 @endsection
 
-@section('title', 'Kontak Kami — Dishub Fakfak')
+@section('title', 'Kontak Kami — ' . $instansi->nama_singkat . '')
 
 @section('content')
     <!-- Page Title -->
@@ -17,7 +17,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Kontak Kami</h1>
-                        <p class="mb-0">Hubungi kami untuk pertanyaan, laporan, atau saran terkait layanan CCTV di Dishub Fakfak.</p>
+                        <p class="mb-0">Hubungi kami untuk pertanyaan, laporan, atau saran terkait layanan CCTV di {{ $instansi->nama_singkat }}.</p>
                     </div>
                 </div>
             </div>
@@ -43,7 +43,7 @@
                     <div class="info-item d-flex flex-column justify-content-center align-items-center" data-aos="fade-up" data-aos-delay="200">
                         <i class="bi bi-geo-alt"></i>
                         <h3>Alamat</h3>
-                        <p>Jl. Imam Bonjol No. 1, Fakfak, Papua Barat 98613</p>
+                        <p>{{ $instansi->alamat . ', ' . $instansi->kode_pos }}</p>
                     </div>
                 </div><!-- End Info Item -->
 
@@ -51,7 +51,7 @@
                     <div class="info-item d-flex flex-column justify-content-center align-items-center" data-aos="fade-up" data-aos-delay="300">
                         <i class="bi bi-telephone"></i>
                         <h3>Telepon</h3>
-                        <p>(0956) 222218</p>
+                        <p>{{ $instansi->telepon }}</p>
                     </div>
                 </div><!-- End Info Item -->
 
@@ -59,7 +59,7 @@
                     <div class="info-item d-flex flex-column justify-content-center align-items-center" data-aos="fade-up" data-aos-delay="400">
                         <i class="bi bi-envelope"></i>
                         <h3>Email</h3>
-                        <p>dishubfakfak@gmail.com</p>
+                        <p>{{ $instansi->email }}</p>
                     </div>
                 </div><!-- End Info Item -->
 

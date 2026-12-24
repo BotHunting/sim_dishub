@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\PengaturanInstansi;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -45,29 +46,12 @@ class TerminalService
     }
 
     /**
-     * URL kembali yang aman — hanya path internal (mulai '/').
-     * Port dari sim_safe_return_url(), disederhanakan untuk routing Laravel.
+     * URL kembali yang aman — delegasi ke helper global safe_return_url()
+     * (path internal saja + anti redirect loop).
      */
     public static function safeReturnUrl(?string $candidate, string $fallback): string
     {
-        $candidate = trim((string) $candidate);
-        if ($candidate === '') {
-            return $fallback;
-        }
-        $lower = strtolower($candidate);
-        if (str_contains($lower, '://') || str_starts_with($candidate, '//')
-            || str_starts_with($lower, 'javascript:') || str_contains($candidate, '..')) {
-            return $fallback;
-        }
-        if (preg_match('/[\s\x00-\x1f\x7f]/', $candidate)) {
-            return $fallback;
-        }
-        // Hanya path absolut internal
-        if (preg_match('~^/[a-zA-Z0-9_.\-/?&=%]*$~', $candidate)) {
-            return $candidate;
-        }
-
-        return $fallback;
+        return safe_return_url($candidate, $fallback);
     }
 
     /**
@@ -139,12 +123,13 @@ class TerminalService
      */
     private static function resolveWaktu(?string $submitted, string $field, string $tabel): string
     {
-        $now = Carbon::now('Asia/Jayapura');
+        $tz  = PengaturanInstansi::current()->zona_waktu ?: 'Asia/Jayapura';
+        $now = Carbon::now($tz);
         if (auth()->user()?->rules !== 'Kepala' || $submitted === null || $submitted === '') {
             return $now->format('Y-m-d H:i:s');
         }
         try {
-            $parsed = Carbon::parse($submitted, 'Asia/Jayapura');
+            $parsed = Carbon::parse($submitted, $tz);
             if (abs($parsed->getTimestamp() - $now->getTimestamp()) > 60) {
                 AuditService::log('terminal', 'ubah-waktu-manual', $tabel, null,
                     "$field diisi manual: $submitted (server now: {$now->format('Y-m-d H:i:s')})");

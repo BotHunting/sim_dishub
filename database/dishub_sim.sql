@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Waktu pembuatan: 24 Des 2026 pada 11.56
+-- Waktu pembuatan: 24 Des 2026 pada 15.37
 -- Versi server: 9.4.0
 -- Versi PHP: 8.6.0
 
@@ -325,7 +325,9 @@ INSERT INTO `kendaraan_keluar` (`id`, `nomor_kendaraan`, `jenis_angkutan`, `tray
 (51, 'PB6969F', 'BUS SEDANG', 'A', '2026-12-06 00:55:00', 2, 'TERMINAL BOMBERAI', 5000, '2025-04-14 17:41:00', 3, 'TERMINAL BOMBERAI'),
 (52, 'PB5488F', 'KENDARAAN UMUM LAINNYA', 'C', '2026-12-06 00:56:00', 1, 'TERMINAL BOMBERAI', 2000, '2025-04-14 23:53:00', 6, 'TERMINAL PUNCAK'),
 (53, 'PB5488F', 'BUS BESAR / AKAP', 'C', '2026-12-06 00:57:00', 0, 'TERMINAL BOMBERAI', 10000, '2025-04-14 23:53:00', 6, 'TERMINAL PUNCAK'),
-(54, 'PB1111F', 'ANGKUTAN KOTA / TRAYEK (MIKROLET)', 'A', '2026-12-06 01:00:00', 0, 'TERMINAL BOMBERAI', 2000, '2025-04-15 13:21:00', 0, 'TERMINAL BOMBERAI');
+(54, 'PB1111F', 'ANGKUTAN KOTA / TRAYEK (MIKROLET)', 'A', '2026-12-06 01:00:00', 0, 'TERMINAL BOMBERAI', 2000, '2025-04-15 13:21:00', 0, 'TERMINAL BOMBERAI'),
+(56, 'W8673A', 'ANGKUTAN KOTA / TRAYEK (MIKROLET)', 'A', '2026-12-24 19:16:00', 0, 'TERMINAL BOMBERAI', 2000, '2026-12-06 00:41:00', 1, 'TERMINAL BOMBERAI'),
+(57, 'W4823C', 'ANGKUTAN KOTA / TRAYEK (MIKROLET)', 'B', '2026-12-24 19:19:00', 0, 'TERMINAL BOMBERAI', 2000, '2026-12-24 19:17:00', 4, 'TERMINAL THUMBURUNI');
 
 -- --------------------------------------------------------
 
@@ -355,7 +357,6 @@ INSERT INTO `kendaraan_masuk` (`id`, `nomor_kendaraan`, `jenis_angkutan`, `traye
 (55, 'PB9999F', NULL, 'A', '2024-07-25 04:22:01', 5, 'Terminal Kokas'),
 (57, 'PB6969F', NULL, 'A', '2025-04-14 17:41:00', 3, 'Terminal Bomberai'),
 (61, 'W1932E', NULL, 'E', '2026-12-06 00:10:00', 2, 'TERMINAL KOKAS'),
-(62, 'W8673A', NULL, 'A', '2026-12-06 00:41:00', 1, 'TERMINAL BOMBERAI'),
 (63, 'W1255L', 'BUS BESAR / AKAP', 'B', '2026-12-06 00:51:00', 1, 'TERMINAL THUMBURUNI');
 
 -- --------------------------------------------------------
@@ -757,6 +758,41 @@ CREATE TABLE `pelayanan_kantor` (
 INSERT INTO `pelayanan_kantor` (`id`, `nama`, `jadwal`, `keterangan`, `foto`) VALUES
 (1, 'Operasional Pelayanan', 'Senin - Jumat, 08.00 - 16.00 WIB', 'Pelayanan di luar jam operasional dapat dilakukan melalui website atau aplikasi Dinas Perhubungan Kabupaten Fakfak. Untuk layanan pengaduan darurat, silakan hubungi nomor telepon (0956) 22214', 'Operasional Pelayanan.jpg'),
 (2, 'Pelayanan Keamanan pada Hari Besar', 'Hari Raya Idul Fitri, Natal, Tahun Baru, HUT RI', 'Layanan ini meliputi: Pengaturan lalu lintas, Penjagaan di tempat-tempat wisata, Patroli keamanan', 'Pelayanan Keamanan pada Hari Besar.jpg');
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `pengaturan_instansi`
+--
+
+CREATE TABLE `pengaturan_instansi` (
+  `id` tinyint UNSIGNED NOT NULL DEFAULT '1',
+  `nama_singkat` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DISHUB FAKFAK',
+  `nama_dinas` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Dinas Perhubungan',
+  `nama_pemda` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Pemerintah Kabupaten Fakfak',
+  `nama_daerah` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Kabupaten Fakfak',
+  `tagline_hero` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Menuju Fakfak yang Terhubung dan Nyaman: Bersinergi Mewujudkan Sistem Transportasi yang Aman, Efisien, dan Berkelanjutan',
+  `visi_singkat` text COLLATE utf8mb4_unicode_ci,
+  `alamat` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Jl. Jenderal Sudirman, Fakfak, Papua Barat',
+  `kode_pos` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT '98611',
+  `telepon` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT '(0956) 222-xxx',
+  `email` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT 'dishub@fakfakkab.go.id',
+  `website` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT 'https://dishub.fakfakkab.go.id',
+  `zona_waktu` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Asia/Jayapura',
+  `logo_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `favicon_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `nama_kepala` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `nip_kepala` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `updated_by` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data untuk tabel `pengaturan_instansi`
+--
+
+INSERT INTO `pengaturan_instansi` (`id`, `nama_singkat`, `nama_dinas`, `nama_pemda`, `nama_daerah`, `tagline_hero`, `visi_singkat`, `alamat`, `kode_pos`, `telepon`, `email`, `website`, `zona_waktu`, `logo_path`, `favicon_path`, `nama_kepala`, `nip_kepala`, `updated_by`, `updated_at`) VALUES
+(1, 'DISHUB FAKFAK', 'Dinas Perhubungan', 'Pemerintah Kabupaten Fakfak', 'Kabupaten Fakfak', 'Menuju Fakfak yang Terhubung dan Nyaman: Bersinergi Mewujudkan Sistem Transportasi yang Aman, Efisien, dan Berkelanjutan', 'Menjadi Dinas Perhubungan yang unggul dalam mewujudkan sistem transportasi yang aman, efisien, dan berkelanjutan untuk mendukung pembangunan daerah.', 'Jl. Jenderal Sudirman, Fakfak, Papua Barat', '98611', '(0956) 222-000', 'dishub@fakfakkab.go.id', 'https://dishub.fakfakkab.go.id', 'Asia/Jayapura', NULL, NULL, NULL, NULL, NULL, '2026-12-24 22:32:28');
 
 -- --------------------------------------------------------
 
@@ -1551,6 +1587,12 @@ ALTER TABLE `pelayanan_kantor`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indeks untuk tabel `pengaturan_instansi`
+--
+ALTER TABLE `pengaturan_instansi`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indeks untuk tabel `pengawasan`
 --
 ALTER TABLE `pengawasan`
@@ -1680,7 +1722,7 @@ ALTER TABLE `admin`
 -- AUTO_INCREMENT untuk tabel `audit_log`
 --
 ALTER TABLE `audit_log`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT untuk tabel `bidang`
@@ -1710,13 +1752,13 @@ ALTER TABLE `kendaraan`
 -- AUTO_INCREMENT untuk tabel `kendaraan_keluar`
 --
 ALTER TABLE `kendaraan_keluar`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=56;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=58;
 
 --
 -- AUTO_INCREMENT untuk tabel `kendaraan_masuk`
 --
 ALTER TABLE `kendaraan_masuk`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=66;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=70;
 
 --
 -- AUTO_INCREMENT untuk tabel `laporan`

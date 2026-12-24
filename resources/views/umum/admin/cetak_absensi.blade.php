@@ -13,6 +13,7 @@
         }
 
         @media print {
+            .no-print { display: none !important; }
             .btn {
                 display: none !important;
             }
@@ -90,9 +91,9 @@
         <div class="logo-container">
             <img src="{{ asset('assets/img/logo.png') }}" alt="Logo" class="logo">
             <div class="header-text">
-                <h2>PEMERINTAH KABUPATEN FAKFAK</h2>
-                <h3>DINAS PERHUBUNGAN</h3>
-                <p>Jl. Imam Bonjol No. 1 Telp. (0956) 22214 Fax. (0956) 222218</p>
+                <h2>{{ strtoupper($instansi->nama_pemda) }}</h2>
+                <h3>{{ strtoupper($instansi->nama_dinas) }}</h3>
+                <p>{{ $instansi->alamat }} Telp. {{ $instansi->telepon }} Fax. {{ $instansi->telepon }}</p>
                 <p>Kotak Pos 171 Kode Pos 98613</p>
                 <hr>
             </div>
@@ -148,8 +149,8 @@
         </tbody>
     </table>
     <div class="ttd">
-        <p>KEPALA DINAS PERHUBUNGAN</p>
-        <p>KABUPATEN FAKFAK</p>
+        <p>KEPALA {{ strtoupper($instansi->nama_dinas) }}</p>
+        <p>{{ strtoupper($instansi->nama_daerah) }}</p>
         <br>
         <br>
         <p>T. HERU USWANAS, S.Sos. M.Si</p>
@@ -158,7 +159,7 @@
     </div>
     <div class="text-center mt-4">
         <button onclick="window.print()" class="btn btn-primary">Cetak</button>
-        <a href="{{ url('/umum/admin/absensi-form') }}" class="btn btn-secondary">Kembali</a>
+        <a href="{{ url('/umum/admin/absensi-form') }}" class="btn btn-secondary no-print">Kembali</a>
     </div>
 </body>
 </html>

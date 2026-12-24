@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Pelayanan - SIM Dishub Fakfak')
+@section('title', 'Pelayanan - SIM ' . $instansi->nama_singkat . '')
 @section('meta_description', 'Mitra Anda dalam mewujudkan mobilitas yang aman, nyaman, dan ramah lingkungan')
 
 @section('content')

@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Services - SIM Dishub Fakfak')
-@section('meta_description', 'Layanan Dinas Perhubungan Kabupaten Fakfak')
+@section('title', 'Services - SIM ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Layanan ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . '')
 
 @section('content')
     <!-- Page Title -->
@@ -11,7 +11,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Services</h1>
-                        <p class="mb-0">Dinas Perhubungan Kabupaten Fakfak berkomitmen untuk memberikan pelayanan terbaik bagi masyarakat. Kami terus berbenah dan berinovasi untuk menghadirkan layanan yang cepat, mudah, dan memuaskan.</p>
+                        <p class="mb-0">{{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }} berkomitmen untuk memberikan pelayanan terbaik bagi masyarakat. Kami terus berbenah dan berinovasi untuk menghadirkan layanan yang cepat, mudah, dan memuaskan.</p>
                     </div>
                 </div>
             </div>

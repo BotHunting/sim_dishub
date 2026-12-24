@@ -6,8 +6,8 @@
 <li class="{{ request()->is('pkb/cek-status') ? 'active' : '' }}"><a href="{{ url('/pkb/cek-status') }}">Cek Status</a></li>
 @endsection
 
-@section('title', 'Pelayanan Rekomendasi — PKB Dishub Fakfak')
-@section('meta_description', 'Layanan rekomendasi pengujian kendaraan bermotor Dishub Fakfak: Mutasi, Numpang Uji, Rubah Bentuk, dan Rubah Sifat.')
+@section('title', 'Pelayanan Rekomendasi — PKB ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Layanan rekomendasi pengujian kendaraan bermotor ' . $instansi->nama_singkat . ': Mutasi, Numpang Uji, Rubah Bentuk, dan Rubah Sifat.')
 
 @section('content')
     <!-- Page Title -->
@@ -17,7 +17,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Pelayanan Rekomendasi</h1>
-                        <p class="mb-0">Dishub Fakfak menyediakan layanan rekomendasi untuk memudahkan masyarakat dalam mengurus pengujian kendaraan bermotor. Layanan ini membantu Anda untuk mendapatkan informasi yang akurat tentang persyaratan, prosedur, dan biaya pengujian kendaraan bermotor.</p>
+                        <p class="mb-0">{{ $instansi->nama_singkat }} menyediakan layanan rekomendasi untuk memudahkan masyarakat dalam mengurus pengujian kendaraan bermotor. Layanan ini membantu Anda untuk mendapatkan informasi yang akurat tentang persyaratan, prosedur, dan biaya pengujian kendaraan bermotor.</p>
                     </div>
                 </div>
             </div>

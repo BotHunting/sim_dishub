@@ -6,8 +6,8 @@
 <li class="{{ request()->is('pkb/cek-status') ? 'active' : '' }}"><a href="{{ url('/pkb/cek-status') }}">Cek Status</a></li>
 @endsection
 
-@section('title', 'Pengujian Kendaraan Bermotor (PKB) — Dishub Fakfak')
-@section('meta_description', 'Sistem Informasi Pengujian Kendaraan Bermotor Dinas Perhubungan Kabupaten Fakfak')
+@section('title', 'Pengujian Kendaraan Bermotor (PKB) — ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Sistem Informasi Pengujian Kendaraan Bermotor ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . '')
 
 @section('content')
     <!-- Hero Section -->
@@ -344,7 +344,7 @@
                         <img src="{{ asset('assets/img/trainers/trainer-1.jpg') }}" class="img-fluid" alt="">
                         <div class="member-content">
                             <h4>Dwi Feri Ardiansyah</h4>
-                            <span>Kepala Dishub Fakfak</span>
+                            <span>Kepala {{ $instansi->nama_singkat }}</span>
                             <p>
                                 Saya harap website ini dapat membantu masyarakat dalam mengurus pengujian kendaraan
                                 bermotor dengan lebih mudah dan nyaman

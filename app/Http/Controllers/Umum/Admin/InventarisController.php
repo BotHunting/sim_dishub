@@ -19,10 +19,7 @@ class InventarisController extends Controller
     private function safeReturn(Request $request, string $default): string
     {
         $ret = (string) ($request->query('return') ?? $request->input('return') ?? '');
-        if ($ret !== '' && str_starts_with($ret, '/') && ! str_starts_with($ret, '//') && ! str_contains($ret, '..')) {
-            return $ret;
-        }
-        return $default;
+        return safe_return_url($ret, $default);
     }
 
     /** Hapus file foto barang di disk public (bila ada). */

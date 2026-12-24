@@ -144,8 +144,8 @@
     <div class="container">
         <header>
             <div class="kop">
-                PEMERINTAH KABUPATEN FAKFAK<br>
-                DINAS PERHUBUNGAN<br>
+                {{ strtoupper($instansi->nama_pemda) }}<br>
+                {{ strtoupper($instansi->nama_dinas) }}<br>
                 BIDANG PENGEMBANGAN DAN KESELAMATAN
             </div>
             <h1>LAPORAN BULANAN RETRIBUSI PARKIR</h1>

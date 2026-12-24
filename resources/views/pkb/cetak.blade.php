@@ -147,8 +147,8 @@
     <div class="container">
         <header>
             <div class="kop">
-                PEMERINTAH KABUPATEN FAKFAK<br>
-                DINAS PERHUBUNGAN<br>
+                {{ strtoupper($instansi->nama_pemda) }}<br>
+                {{ strtoupper($instansi->nama_dinas) }}<br>
                 SEKSI PENGUJIAN KENDARAAN BERMOTOR
             </div>
             <h1>SURAT REKOMENDASI {{ strtoupper($label) }}</h1>
@@ -176,12 +176,12 @@
         </p>
 
         <div class="signature-container">
-            <span class="jabatan">{{ $penandatangan['jabatan'] !== '' ? $penandatangan['jabatan'] : 'Kepala Dinas Perhubungan' }}</span><br>
+            <span class="jabatan">{{ $penandatangan['jabatan'] !== '' ? $penandatangan['jabatan'] : 'Kepala {{ $instansi->nama_dinas }}' }}</span><br>
             <br>
             <br>
             <span class="nama">{{ $penandatangan['nama'] !== '' ? $penandatangan['nama'] : '____________________' }}</span><br>
             NIP. {{ $penandatangan['nip'] !== '' ? $penandatangan['nip'] : '____________________' }}<br>
-            Fakfak, {{ date('d F Y') }}
+            {{ $instansi->nama_daerah }}, {{ date('d F Y') }}
         </div>
     </div>
 

@@ -12,7 +12,7 @@
                     <h5 class="mb-0"><i class="bi bi-{{ $isMasuk ? 'box-arrow-in-down' : 'box-arrow-up' }} me-2 {{ $isMasuk ? 'text-success' : 'text-warning' }}"></i>{{ $isMasuk ? 'Catat Kendaraan Masuk' : 'Catat Kendaraan Keluar' }}</h5>
                     <div>
                         <a href="{{ url('/terminal/tambah-kendaraan') }}?return={{ urlencode(request()->getRequestUri()) }}" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-grid me-1"></i>Input Cepat</a>
-                        <a href="{{ $returnUrl }}" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>Lihat Data</a>
+                        <a href="{{ safe_return_url(request('return'), '/terminal/info-terminal') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Lihat Data</a>
                     </div>
                 </div>
                 <div class="card-body">

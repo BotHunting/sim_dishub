@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Direktori Pegawai - SIM Dishub Fakfak')
-@section('meta_description', 'Direktori pegawai Dinas Perhubungan Kabupaten Fakfak')
+@section('title', 'Direktori Pegawai - SIM ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Direktori pegawai ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . '')
 
 @section('content')
     <!-- Page Title -->
@@ -10,8 +10,8 @@
             <div class="container">
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
-                        <h1>Bersama Membangun Mobilitas Fakfak yang Lebih Baik!</h1>
-                        <p class="mb-0">Tim yang solid dan profesional: Kami terdiri dari para ASN dan tenaga honorer yang berkomitmen untuk memberikan pelayanan terbaik bagi masyarakat Fakfak.</p>
+                        <h1>Bersama Membangun Mobilitas {{ $instansi->nama_daerah }} yang Lebih Baik!</h1>
+                        <p class="mb-0">Tim yang solid dan profesional: Kami terdiri dari para ASN dan tenaga honorer yang berkomitmen untuk memberikan pelayanan terbaik bagi masyarakat {{ $instansi->nama_daerah }}.</p>
                     </div>
                 </div>
             </div>

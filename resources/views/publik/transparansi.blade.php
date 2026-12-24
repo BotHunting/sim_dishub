@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Transparansi Data - SIM Dishub Fakfak')
-@section('meta_description', 'Pusat data terbuka (Open Data) Dinas Perhubungan Kabupaten Fakfak')
+@section('title', 'Transparansi Data - SIM ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Pusat data terbuka (Open Data) ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . '')
 
 @section('content')
     <!-- Page Title -->
@@ -11,7 +11,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Transparansi Data</h1>
-                        <p class="mb-0">Pusat data terbuka (Open Data) Dinas Perhubungan Kabupaten Fakfak — seluruh angka diperbarui real-time dari database.</p>
+                        <p class="mb-0">Pusat data terbuka (Open Data) {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }} — seluruh angka diperbarui real-time dari database.</p>
                     </div>
                 </div>
             </div>
@@ -22,7 +22,7 @@
     <section class="section">
         <div class="container section-title" data-aos="fade-up">
             <h2>Kepegawaian per Bidang</h2>
-            <p>Distribusi aparatur Dishub Fakfak</p>
+            <p>Distribusi aparatur {{ $instansi->nama_singkat }}</p>
         </div>
         <div class="container">
             <div class="row gy-4">
@@ -31,7 +31,7 @@
                         <div class="card-body">
                             <h5 class="card-title">Total Pegawai</h5>
                             <p class="display-6 fw-bold text-primary mb-0">{{ $total_pegawai }}</p>
-                            <small class="text-muted"> Aparatur Dishub tercatat</small>
+                            <small class="text-muted"> Aparatur {{ $instansi->nama_singkat }} tercatat</small>
                         </div>
                     </div>
                 </div>
@@ -106,7 +106,7 @@
     <section class="section light-background">
         <div class="container section-title" data-aos="fade-up">
             <h2>Lokasi Parkir Resmi</h2>
-            <p>Titik parkir resmi di bawah pengelolaan Dishub — waspada pungli</p>
+            <p>Titik parkir resmi di bawah pengelolaan {{ $instansi->nama_singkat }} — waspada pungli</p>
         </div>
         <div class="container">
             <div class="row gy-4">

@@ -10,7 +10,7 @@
             <div class="card border-0 shadow-sm">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="bi {{ $isEdit ? 'bi-pencil-square' : 'bi-plus-lg' }} me-2"></i>{{ $isEdit ? 'Edit Seksi' : 'Tambah Seksi' }}</h5>
-                    <a href="{{ $returnUrl }}" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+                    <a href="{{ safe_return_url(request('return'), '/umum/admin/seksi') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
                 </div>
                 <div class="card-body">
                     @include('umum.admin._flash')
@@ -34,7 +34,7 @@
                         </div>
                         <div class="d-flex gap-2 mt-3">
                             <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>{{ $isEdit ? 'Simpan Perubahan' : 'Simpan' }}</button>
-                            <a href="{{ $returnUrl }}" class="btn btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }">Batal</a>
+                            <a href="{{ safe_return_url(request('return'), '/umum/admin/seksi') }}" class="btn btn-outline-secondary">Batal</a>
                         </div>
                     </form>
                 </div>

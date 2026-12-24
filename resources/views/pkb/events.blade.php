@@ -6,8 +6,8 @@
 <li class="{{ request()->is('pkb/cek-status') ? 'active' : '' }}"><a href="{{ url('/pkb/cek-status') }}">Cek Status</a></li>
 @endsection
 
-@section('title', 'Pelayanan — PKB Dishub Fakfak')
-@section('meta_description', 'Jam pelayanan Dishub Fakfak — pelayanan administrasi dan pelaksanaan pengujian kendaraan bermotor.')
+@section('title', 'Pelayanan — PKB ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Jam pelayanan ' . $instansi->nama_singkat . ' — pelayanan administrasi dan pelaksanaan pengujian kendaraan bermotor.')
 
 @section('content')
     <!-- Page Title -->
@@ -17,7 +17,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Pelayanan</h1>
-                        <p class="mb-0">Dishub Fakfak berkomitmen untuk memberikan pelayanan yang mudah diakses bagi masyarakat. Kami menyediakan jam pelayanan yang fleksibel untuk memudahkan Anda dalam mengurus pengujian kendaraan bermotor.</p>
+                        <p class="mb-0">{{ $instansi->nama_singkat }} berkomitmen untuk memberikan pelayanan yang mudah diakses bagi masyarakat. Kami menyediakan jam pelayanan yang fleksibel untuk memudahkan Anda dalam mengurus pengujian kendaraan bermotor.</p>
                     </div>
                 </div>
             </div>
@@ -46,7 +46,7 @@
                         <div class="card-body">
                             <h5 class="card-title"><a href="">Pelayanan Administrasi</a></h5>
                             <p class="fst-italic text-center">Senin - Jumat: 08:00 - 12:00 WIB</p>
-                            <p class="card-text">Dishub Fakfak berkomitmen untuk memberikan pelayanan terbaik bagi masyarakat. Kami menyediakan jam pelayanan yang fleksibel untuk memudahkan Anda dalam mengurus pengujian kendaraan bermotor</p>
+                            <p class="card-text">{{ $instansi->nama_singkat }} berkomitmen untuk memberikan pelayanan terbaik bagi masyarakat. Kami menyediakan jam pelayanan yang fleksibel untuk memudahkan Anda dalam mengurus pengujian kendaraan bermotor</p>
                         </div>
                     </div>
                 </div>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Pengaturan\AuditLogController;
+use App\Http\Controllers\Pengaturan\IdentitasController;
 use App\Http\Controllers\Pengaturan\LayananController;
 use App\Http\Controllers\Pengaturan\PanelController;
 use App\Http\Controllers\Pengaturan\PengaturanController;
@@ -44,4 +45,9 @@ Route::middleware(['auth', 'kepala'])->group(function () {
 
     // audit_log.php → Audit Log Aktivitas
     Route::get('/pengaturan/audit-log', [AuditLogController::class, 'index'])->name('pengaturan.audit-log');
+
+    // identitas.php - Identitas Website & Instansi (white-label)
+    Route::get('/pengaturan/identitas', [IdentitasController::class, 'edit'])->name('pengaturan.identitas');
+    Route::post('/pengaturan/identitas', [IdentitasController::class, 'update'])->name('pengaturan.identitas.update');
+    Route::post('/pengaturan/identitas/reset', [IdentitasController::class, 'reset'])->name('pengaturan.identitas.reset');
 });

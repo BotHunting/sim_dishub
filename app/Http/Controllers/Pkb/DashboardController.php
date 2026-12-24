@@ -20,7 +20,8 @@ class DashboardController extends Controller
     /** Redirect aman untuk param 'kembali' — hanya path /pkb/dashboard. */
     private function safeKembali(?string $kembali): string
     {
-        $kembali = (string) $kembali;
+        $kembali = safe_return_url($kembali, '');
+        // Hanya boleh kembali ke halaman dashboard PKB (dengan query filter).
         return str_starts_with($kembali, '/pkb/dashboard') ? $kembali : '/pkb/dashboard';
     }
 

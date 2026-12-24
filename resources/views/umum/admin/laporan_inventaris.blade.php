@@ -8,7 +8,7 @@
     <div class="card border-0 shadow-sm">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h5 class="mb-0"><i class="bi bi-boxes me-2"></i>Laporan Inventaris</h5>
-            <a href="{{ $returnUrl }}" class="btn btn-sm btn-outline-secondary" onclick="if (window.history.length > 1) { window.history.back(); return false; }"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+            <a href="{{ safe_return_url(request('return'), '/umum/admin/pengelolaan') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
         </div>
         <div class="card-body">
             <form method="post" action="{{ url('/umum/admin/laporan-inventaris') }}" class="row g-3 align-items-end">

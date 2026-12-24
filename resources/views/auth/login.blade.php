@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login — Dishub Fakfak</title>
+    <title>Login — {{ $instansi->nama_singkat }}</title>
     <link rel="icon" href="{{ asset('assets/img/favicon.png') }}" type="image/png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
@@ -50,10 +50,10 @@
 <body>
     <div class="auth-card">
         <div class="auth-logo text-center mb-3">
-            <img src="{{ asset('assets/img/favicon.png') }}" alt="Logo Dishub Fakfak">
+            <img src="{{ asset('assets/img/favicon.png') }}" alt="Logo {{ $instansi->nama_singkat }}">
         </div>
         <h1 class="auth-title text-center">Masuk ke Sistem</h1>
-        <p class="auth-sub text-center">Sistem Informasi Dinas Perhubungan Kabupaten Fakfak</p>
+        <p class="auth-sub text-center">Sistem Informasi {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}</p>
 
         @if ($errors->any())
             <div class="alert alert-danger py-2">{{ $errors->first() }}</div>

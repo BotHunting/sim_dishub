@@ -6,8 +6,8 @@
 <li class="{{ request()->is('pkb/cek-status') ? 'active' : '' }}"><a href="{{ url('/pkb/cek-status') }}">Cek Status</a></li>
 @endsection
 
-@section('title', 'Cek Status Berkas — PKB Dishub Fakfak')
-@section('meta_description', 'Lacak status pengajuan rekomendasi PKB Dishub Fakfak dengan Nomor Uji atau Nomor Kendaraan.')
+@section('title', 'Cek Status Berkas — PKB ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Lacak status pengajuan rekomendasi PKB ' . $instansi->nama_singkat . ' dengan Nomor Uji atau Nomor Kendaraan.')
 
 @php
     use App\Services\PkbService;

@@ -8,7 +8,10 @@
         <h1 class="h3 fw-bold mb-1">Daftar dan Tambah Petugas Baru</h1>
         <p class="text-muted mb-0">Kelola data petugas retribusi parkir.</p>
     </div>
-    <a href="{{ url('/parkir/tambah-petugas') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Tambah dari Pegawai</a>
+    <div class="d-flex gap-2">
+        <a href="{{ safe_return_url(request('return'), '/parkir/info') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+        <a href="{{ url('/parkir/tambah-petugas') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Tambah dari Pegawai</a>
+    </div>
 </div>
 
 @if(!empty($success))

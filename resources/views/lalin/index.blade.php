@@ -7,8 +7,8 @@
 <li class="{{ request()->is('lalin/kontak') ? 'active' : '' }}"><a href="{{ url('/lalin/kontak') }}">Kontak &amp; Pengaduan</a></li>
 @endsection
 
-@section('title', 'Lalu Lintas & CCTV — Dishub Fakfak')
-@section('meta_description', 'Pantau kondisi lalu lintas dan CCTV secara real-time — Dinas Perhubungan Kabupaten Fakfak.')
+@section('title', 'Lalu Lintas & CCTV — ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Pantau kondisi lalu lintas dan CCTV secara real-time — ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . '.')
 
 @section('content')
     <!-- Hero Section -->
@@ -19,7 +19,7 @@
             <div class="row justify-content-center text-center">
                 <div class="col-lg-9">
                     <h1 class="text-white mb-3" data-aos="fade-up">Area Traffic Control System</h1>
-                    <p class="text-white-50 fs-5 mb-4" data-aos="fade-up" data-aos-delay="100">Dinas Perhubungan Kabupaten Fakfak — Pantau kondisi lalu lintas dan CCTV secara real-time.</p>
+                    <p class="text-white-50 fs-5 mb-4" data-aos="fade-up" data-aos-delay="100">{{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }} — Pantau kondisi lalu lintas dan CCTV secara real-time.</p>
                     <div class="d-flex justify-content-center gap-2 flex-wrap" data-aos="fade-up" data-aos-delay="200">
                         <a href="{{ url('/lalin/live') }}" class="btn btn-primary btn-lg">Live CCTV</a>
                         <a href="{{ url('/lalin/kontak') }}" class="btn btn-outline-light btn-lg">Kontak &amp; Pengaduan</a>
@@ -58,7 +58,7 @@
                     <div class="card border-0 shadow-sm h-100 text-center p-4">
                         <div class="display-4 text-success mb-2"><i class="bi bi-headset"></i></div>
                         <h3 class="h5">Kontak &amp; Pengaduan</h3>
-                        <p class="text-muted mb-3">Sampaikan masukan, laporan, atau pengaduan layanan Dishub.</p>
+                        <p class="text-muted mb-3">Sampaikan masukan, laporan, atau pengaduan layanan {{ $instansi->nama_singkat }}.</p>
                         <span class="badge text-bg-success align-self-center">Siap Melayani</span>
                         <div class="mt-3"><a href="{{ url('/lalin/kontak') }}" class="btn btn-sm btn-outline-primary">Hubungi Kami</a></div>
                     </div>
@@ -74,12 +74,12 @@
             <div class="row gy-4 align-items-center">
                 <div class="col-lg-6" data-aos="fade-right">
                     <h2>Sistem Informasi Lalu Lintas</h2>
-                    <p class="fst-italic">Mewujudkan lalu lintas yang tertib, aman, dan informatif bagi seluruh masyarakat Kabupaten Fakfak.</p>
+                    <p class="fst-italic">Mewujudkan lalu lintas yang tertib, aman, dan informatif bagi seluruh masyarakat {{ $instansi->nama_daerah }}.</p>
                     <p>Sistem ini menyediakan informasi dan layanan terkait manajemen lalu lintas, pemantauan CCTV area strategis, serta kanal pengaduan masyarakat secara langsung.</p>
                     <a href="{{ url('/lalin/tentang_atcs') }}" class="btn btn-primary">Tentang ATCS</a>
                 </div>
                 <div class="col-lg-6" data-aos="fade-left">
-                    <img src="{{ asset('assets/img/lalin/index.jpg') }}" class="img-fluid rounded shadow-sm" alt="ATCS Dishub Fakfak">
+                    <img src="{{ asset('assets/img/lalin/index.jpg') }}" class="img-fluid rounded shadow-sm" alt="ATCS {{ $instansi->nama_singkat }}">
                 </div>
             </div>
         </div>

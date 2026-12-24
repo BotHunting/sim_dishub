@@ -70,9 +70,9 @@
 @endphp
 <div class="sheet">
     <div class="kop">
-        <h1>PEMERINTAH KABUPATEN FAKFAK</h1>
-        <h2>DINAS PERHUBUNGAN</h2>
-        <div class="alamat">Jl. Imam Bonjol No. 1, Fakfak, Papua Barat 98613 &nbsp;|&nbsp; Telp. (0956) 222218</div>
+        <h1>{{ strtoupper($instansi->nama_pemda) }}</h1>
+        <h2>{{ strtoupper($instansi->nama_dinas) }}</h2>
+        <div class="alamat">{{ $instansi->alamat . ', ' . $instansi->kode_pos }} &nbsp;|&nbsp; Telp. {{ $instansi->telepon }}</div>
     </div>
 
     <div class="judul"><h3>Laporan Pendapatan Terminal</h3></div>

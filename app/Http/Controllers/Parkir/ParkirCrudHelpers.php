@@ -12,16 +12,12 @@ use Illuminate\Http\UploadedFile;
 trait ParkirCrudHelpers
 {
     /**
-     * Return URL aman: hanya path internal yang diawali '/' (bukan '//').
+     * Return URL aman — delegasi ke helper global safe_return_url()
+     * (path internal saja, tolak eksternal/javascript/traversal/loop).
      */
     private function parkirReturnUrl(?string $candidate, string $fallback): string
     {
-        if (is_string($candidate) && $candidate !== ''
-            && str_starts_with($candidate, '/')
-            && !str_starts_with($candidate, '//')) {
-            return $candidate;
-        }
-        return $fallback;
+        return safe_return_url($candidate, $fallback);
     }
 
     /**

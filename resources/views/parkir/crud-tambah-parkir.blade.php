@@ -17,7 +17,7 @@
                     <div class="mb-3">
                         <label for="lokasi" class="form-label">Lokasi Parkir</label>
                         <input type="text" class="form-control" id="lokasi" name="lokasi" required
-                               style="text-transform:uppercase" placeholder="Contoh: PELABUHAN FAKFAK" value="{{ $lokasi }}">
+                               style="text-transform:uppercase" placeholder="Contoh: PELABUHAN {{ strtoupper($instansi->nama_daerah) }}" value="{{ $lokasi }}">
                     </div>
                     <div class="mb-3">
                         <label for="alamat" class="form-label">Alamat</label>
@@ -32,7 +32,7 @@
                         <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
                     </div>
                     <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Lokasi</button>
-                    <a href="{{ $return_url }}" class="btn btn-outline-secondary">Kembali</a>
+                    <a href="{{ safe_return_url(request('return'), '/parkir/info') }}" class="btn btn-outline-secondary">Kembali</a>
                 </form>
             </div>
         </div>

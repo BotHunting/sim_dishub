@@ -4,10 +4,10 @@
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>@yield('title', 'Sistem Informasi Dinas Perhubungan Kabupaten Fakfak')</title>
-    <meta name="description" content="@yield('meta_description', 'Sistem Informasi Dinas Perhubungan Kabupaten Fakfak')">
+    <title>@yield('title', 'Sistem Informasi ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah)</title>
+    <meta name="description" content="@yield('meta_description', 'Sistem Informasi ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah)">
 
-    <link rel="icon" href="{{ asset('assets/img/favicon.png') }}" type="image/png">
+    <link rel="icon" href="{{ $instansi->favicon_path ? asset($instansi->favicon_path) : asset('assets/img/favicon.png') }}" type="image/png">
     <link href="{{ asset('assets/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
 
     <link href="https://fonts.googleapis.com" rel="preconnect">
@@ -29,7 +29,7 @@
         <div class="container-fluid container-xl position-relative d-flex align-items-center">
 
             <a href="{{ url('/') }}" class="logo d-flex align-items-center me-auto">
-                <h1 class="">DISHUB FAKFAK</h1>
+                <h1 class="">{{ $instansi->nama_singkat }}</h1>
             </a>
 
             <nav id="navmenu" class="navmenu">
@@ -50,15 +50,15 @@
                     <li><a href="{{ url('/publik/transparansi') }}">Transparansi Data</a></li>
                     <li class="dropdown has-dropdown"><a href="#"><span>Profil &amp; Kontak</span> <i class="bi bi-chevron-down"></i></a>
                         <ul>
-                            <li><a href="{{ url('/publik/tentang') }}">Tentang Dishub</a></li>
+                            <li><a href="{{ url('/publik/tentang') }}">Tentang {{ $instansi->nama_dinas }}</a></li>
                             <li><a href="{{ url('/publik/pegawai') }}">Direktori Pegawai</a></li>
                             <li><a href="{{ url('/publik/kontak') }}">Kontak &amp; Aduan</a></li>
-                            <li><a href="https://dishub.fakfakkab.go.id/" target="_blank">Pemda Fakfak</a></li>
+                            <li><a href="{{ $instansi->website }}" target="_blank">Pemda {{ $instansi->nama_daerah }}</a></li>
                             <li><a href="https://www.facebook.com/dishub.fakfak" target="_blank">Facebook</a></li>
                             <li><a href="https://discord.gg/Zuh4ES92Hm" target="_blank">Discord</a></li>
                             @auth
                                 @if(auth()->user()->rules !== 'Staff')
-                                    <li><a href="{{ url('/pengaturan') }}">Setting</a></li>
+                                    <li><a href="{{ url('/pengaturan/layanan') }}">Setting</a></li>
                                 @endif
                             @endauth
                         </ul>
@@ -90,16 +90,17 @@
             <div class="row gy-4">
                 <div class="col-lg-4 col-md-6 footer-about">
                     <a href="{{ url('/') }}" class="logo d-flex align-items-center">
-                        <span class="">Dishub Fakfak</span>
+                        <span class="">{{ $instansi->nama_singkat }}</span>
                     </a>
                     <div class="footer-contact pt-3">
-                        <p>Jl. Imam Bonjol No. 1</p>
-                        <p>Fakfak, Papua Barat 98613</p>
-                        <p class="mt-3"><strong>Phone:</strong> <span>(0956) 222218</span></p>
-                        <p><strong>Email:</strong> <span>dishubfakfak@gmail.com</span></p>
+                        <p>{{ $instansi->alamat }}</p>
+                        <p>{{ $instansi->nama_daerah }}, Papua Barat {{ $instansi->kode_pos }}</p>
+                        <p class="mt-3"><strong>Telepon:</strong> <span>{{ $instansi->telepon }}</span></p>
+                        <p><strong>Email:</strong> <span>{{ $instansi->email }}</span></p>
+                        <p><strong>Website:</strong> <span>{{ $instansi->website }}</span></p>
                     </div>
                     <div class="social-links d-flex mt-4">
-                        <a href="https://dishub.fakfakkab.go.id/" target="_blank"><i class="bi bi-twitter"></i></a>
+                        <a href="{{ $instansi->website }}" target="_blank"><i class="bi bi-twitter"></i></a>
                         <a href="https://www.facebook.com/dishub.fakfak" target="_blank"><i class="bi bi-facebook"></i></a>
                         <a href="https://www.instagram.com/dishubkab.fakfak/" target="_blank"><i class="bi bi-instagram"></i></a>
                         <a href="https://fakfakkab.go.id/" target="_blank"><i class="bi bi-linkedin"></i></a>
@@ -110,7 +111,7 @@
                     <h4>Menu</h4>
                     <ul>
                         <li><a href="{{ url('/') }}">Beranda</a></li>
-                        <li><a href="{{ url('/publik/tentang') }}">Tentang Dishub</a></li>
+                        <li><a href="{{ url('/publik/tentang') }}">Tentang {{ $instansi->nama_dinas }}</a></li>
                         <li><a href="{{ url('/publik/courses') }}">Layanan</a></li>
                         <li><a href="{{ url('/publik/pegawai') }}">Pegawai</a></li>
                         <li><a href="{{ url('/publik/kontak') }}">Kontak</a></li>
@@ -139,7 +140,7 @@
         </div>
 
         <div class="container copyright text-center mt-4">
-            <p>&copy; {{ date('Y') }} Sistem Informasi Dinas Perhubungan Fakfak</p>
+            <p>&copy; {{ date('Y') }} Sistem Informasi {{ $instansi->nama_dinas }} {{ $instansi->nama_daerah }}</p>
             <div class="credits">
                 <a href="https://bot-hunting.vercel.app/" target="_blank" rel="noopener noreferrer">
                     Bot Hunting Company Limited

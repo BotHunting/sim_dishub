@@ -6,7 +6,7 @@
 <li class="{{ request()->is('pkb/cek-status') ? 'active' : '' }}"><a href="{{ url('/pkb/cek-status') }}">Cek Status</a></li>
 @endsection
 
-@section('title', 'Ajukan Rekomendasi PKB — Dishub Fakfak')
+@section('title', 'Ajukan Rekomendasi PKB — ' . $instansi->nama_singkat . '')
 @section('meta_description', 'Ajukan rekomendasi Mutasi, Numpang Uji, Rubah Bentuk, atau Rubah Sifat kendaraan bermotor.')
 
 @php

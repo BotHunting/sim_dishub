@@ -1,5 +1,66 @@
 # Laporan Audit Keamanan & Kualitas — SIM Dishub
 
+## Audit Sistem Laravel — 25 Desember 2026 (AKTIF)
+
+Audit kondisi sistem **pasca-migrasi Laravel 13** (MVC, `app/`, `routes/`,
+`resources/views/`). Cakupan: 64 controller, 39 model, 132 view Blade,
+~236 route (`routes/modules/*` + `routes/api.php`), 4 service, 4 migrasi.
+
+### Ringkasan Postur Keamanan Saat Ini
+
+| Area | Status | Catatan |
+|---|---|---|
+| Autentikasi route tulis | ✅ | Seluruh route POST/PUT/DELETE/`Route::match` tulis berada di dalam `Route::middleware('auth')->group()` per file modul. Route publik POST yang tersisa memang disengaja: form kontak (`/lalin/kontak`, `/contact`, `/forms/contact`), PKB publik (`/pkb/pengajuan`, `/pkb/cek-status`, `/pkb/contact`), `publik/get_jabatan`. |
+| RBAC Kepala | ✅ | `RoleMiddleware` (`kepala`) pada aksi khusus: hapus admin, identitas website, pengaturan layanan. Kolom `admin.rules` (`Kepala`/`Staff`). |
+| API `/api/*` | ✅ | `ApiKeyMiddleware` (`api.key`) + response JSON; kontrak mengikuti legacy. |
+| CSRF | ✅ | `@csrf` semua form POST; `@method('DELETE')` untuk hapus. |
+| Validasi & query | ✅ | `$request->validate()` + Eloquent/Query Builder berparameter; `safe_return_url()` untuk semua `return=` (anti open-redirect & loop). |
+| Password & sesi | ✅ | `Hash::make/check`; login di-throttle; session cookie hardened. |
+| Security headers | ✅ | `SecurityHeaders` middleware global. |
+| Audit trail | ✅ | `AuditService::log()` pada mutasi; halaman Audit Log untuk Kepala. |
+| Upload | ✅ | Validasi mime+size+nama acak; foto PKB kini URL tervalidasi `FILTER_VALIDATE_URL`. |
+
+### Temuan & Tindakan (audit Desember 2026)
+
+| # | Temuan | Severity | Status |
+|---|---|---|---|
+| L1 | `pegawai_pkb.id` bukan AUTO_INCREMENT & tanpa PK → `insertGetId` gagal `SQLSTATE 1364`; tambah pegawai PKB diam-diam rusak sejak migrasi | High | ✅ Diperbaiki — migrasi `2026_12_25_000000_add_auto_increment_pegawai_pkb_id` |
+| L2 | `PegawaiController::uploadFoto()`/`getimagesize()` → `ValueError: Path must not be empty` saat simpan pegawai | High | ✅ Diperbaiki — upload diganti input URL gambar (`fotoDariRequest()`) |
+| L3 | Aksi hapus menerima **GET** + `?csrf_token=` (link warisan): `terminal/hapus-*`, `umum/admin/*?aksi=hapus`, `pkb/proses?aksi=hapus`, `pkb/hapus`, `lalin/hapus_video`, `pengaturan-biaya/{id}/hapus` | Medium | ⚠️ Diterima sementara — semua di-guard token sesi (bukan CSRF-able), link masih dipakai view. Rencana: migrasi bertahap ke `@method('DELETE')`. |
+| L4 | View masih memakai `url('/path')` literal, bukan `route()` bernama | Info | 🔶 Deviasi diketahui — route bernama ditambah bertahap per modul. |
+| L5 | `composer dump-autoload` hang di mesin dev (optimize scan) | Info | ℹ️ Workaround: `require_once` di `AppServiceProvider` + `autoload.files`. |
+| L6 | Relasi antar tabel level aplikasi (bukan FK); duplikasi `pegawai`/`pegawai_pkb`, `petugas`/`petugas_parkir`; `testimoni_pelayanan.gambar` BLOB | Info | 🔶 Warisan skema — jangan ubah langsung (aturan proyek). |
+
+### Yang Diperbaiki pada Iterasi Audit Ini
+
+- Standarisasi seluruh tombol **Kembali** via `safe_return_url()` +
+  penghapusan `onclick="history.back()"` (22 tautan) + `.no-print` pada
+  view cetak — detail di changelog `2026-12-24`.
+- Perapian sidebar Sistem (hapus duplikasi "Menu Pengaturan").
+- Combobox Tom Select Nama Pegawai PKB dari tabel `pegawai` + auto-fill
+  jabatan; label disederhanakan nama saja.
+- White-label `pengaturan_instansi` + `$instansi` di seluruh view & kop
+  cetak; zona waktu dari pengaturan.
+- Live clock `datetime-local` `step=1` di form armada terminal.
+
+### Rekomendasi Lanjutan
+
+1. Migrasikan link hapus GET+token ke form `@method('DELETE')` (L3).
+2. Tambahkan nama route (`->name()`) lalu ganti `url()` → `route()` (L4).
+3. Uji E2E otomatis (belum ada test suite).
+4. Pertimbangkan 2FA/TOTP untuk akun `Kepala` & idle session timeout.
+5. Konsolidasi duplikasi tabel pegawai/petugas bila memungkinkan dengan
+   rencana migrasi data.
+
+---
+---
+
+# Arsip: Audit Codebase PHP Native (Legacy, pra-Laravel)
+
+> Bagian di bawah adalah **snapshot audit pada codebase PHP native lama**
+> (5–6 Desember 2026). Semua temuan di arsip ini sudah ditangani pada masanya
+> dan warisannya dibawa ke Laravel. Disimpan untuk referensi historis.
+
 Tanggal audit: 5 Desember 2026
 Cakupan: ~250 file PHP (root + `umum/`, `umum/admin/`, `terminal/`, `parkir/`,
 `pkb/` + submodul, `lalin/`, `crudflutter/`, `forms/`).

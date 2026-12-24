@@ -7,7 +7,7 @@
 <li class="{{ request()->is('publik/kontak') ? 'active' : '' }}"><a href="{{ url('/publik/kontak') }}">Kontak</a></li>
 @endsection
 
-@section('title', 'Tambah Pelayanan — Dinas Perhubungan Kabupaten Fakfak')
+@section('title', 'Tambah Pelayanan — ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . '')
 
 @section('content')
 <!-- Page Title -->
@@ -17,7 +17,7 @@
             <div class="row d-flex justify-content-center text-center">
                 <div class="col-lg-8">
                     <h1>Tambah Data Pelayanan Umum</h1>
-                    <p class="mb-0">Ajukan layanan atau laporan kepada Dinas Perhubungan Kabupaten Fakfak. Status pengajuan akan diproses oleh admin.</p>
+                    <p class="mb-0">Ajukan layanan atau laporan kepada {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}. Status pengajuan akan diproses oleh admin.</p>
                 </div>
             </div>
         </div>
@@ -81,7 +81,7 @@
             @error('captcha')<div class="text-danger small">{{ $message }}</div>@enderror
         </div><br>
         <button type="submit" class="btn btn-primary">Tambah</button>
-        <a href="{{ $returnUrl }}" class="btn btn-secondary">Kembali</a>
+        <a href="{{ safe_return_url(request('return'), '/umum/pelayanan') }}" class="btn btn-secondary">Kembali</a>
     </form>
 </div>
 @endsection

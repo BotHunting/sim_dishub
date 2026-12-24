@@ -5,8 +5,8 @@
     <section id="hero" class="hero section">
         <img src="{{ asset('assets/img/hero-bg.jpg') }}" alt="" data-aos="fade-in">
         <div class="container">
-            <h2 data-aos="fade-up" data-aos-delay="100" class="">Sistem Informasi,<br>Dinas Perhubungan Kabupaten Fakfak</h2>
-            <p data-aos="fade-up" data-aos-delay="200">Menuju Fakfak yang Terhubung dan Nyaman: Bersinergi Mewujudkan Sistem Transportasi yang Aman, Efisien, dan Berkelanjutan</p>
+            <h2 data-aos="fade-up" data-aos-delay="100" class="">Sistem Informasi,<br>{{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}</h2>
+            <p data-aos="fade-up" data-aos-delay="200">{{ $instansi->tagline_hero }}</p>
             <div class="d-flex mt-4" data-aos="fade-up" data-aos-delay="300">
                 <a href="{{ url('/umum') }}" class="btn-get-started">Get Started</a>
             </div>
@@ -23,8 +23,8 @@
                 <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
                     <h3>Visi dan Misi</h3>
                     <p class="fst-italic">
-                        Menjadi Dinas Perhubungan yang unggul dalam mewujudkan sistem transportasi yang aman, efisien,
-                        dan berkelanjutan untuk mendukung pembangunan daerah Kabupaten Fakfak.
+                        Menjadi {{ $instansi->nama_dinas }} yang unggul dalam mewujudkan sistem transportasi yang aman, efisien,
+                        dan berkelanjutan untuk mendukung pembangunan daerah {{ $instansi->nama_daerah }}.
                     </p>
                     <ul>
                         <li><i class="bi bi-check-circle"></i> <span>Meningkatkan kualitas pelayanan dan keselamatan transportasi.</span></li>
@@ -76,10 +76,10 @@
             <div class="row gy-4">
                 <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
                     <div class="why-box">
-                        <h3>Dishub Fakfak</h3>
+                        <h3>{{ $instansi->nama_singkat }}</h3>
                         <p>
-                            Dinas Perhubungan Kabupaten Fakfak selalu berbenah dan berinovasi untuk memberikan pelayanan
-                            terbaik bagi masyarakat. Mari bersama-sama membangun Fakfak yang terhubung, aman, dan nyaman
+                            {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }} selalu berbenah dan berinovasi untuk memberikan pelayanan
+                            terbaik bagi masyarakat. Mari bersama-sama membangun {{ $instansi->nama_daerah }} yang terhubung, aman, dan nyaman
                             untuk masa depan yang lebih gemilang.
                         </p>
                         <div class="text-center">
@@ -93,7 +93,7 @@
                             <div class="icon-box d-flex flex-column justify-content-center align-items-center">
                                 <i class="bi bi-clipboard-data"></i>
                                 <h4>Pengembangan Sarpras</h4>
-                                <p>Menuju Fakfak yang Terhubung: Membangun Infrastruktur Transportasi yang Aman dan Nyaman</p>
+                                <p>{{ $instansi->tagline_hero }}</p>
                             </div>
                         </div>
                         <div class="col-xl-4">
@@ -107,7 +107,7 @@
                             <div class="icon-box d-flex flex-column justify-content-center align-items-center">
                                 <i class="bi bi-inboxes"></i>
                                 <h4>Penegakan Hukum</h4>
-                                <p>Tertib Lalu Lintas, Fakfak Makin Keren: Bersama Menjaga Keselamatan dan Kenyamanan di Jalan</p>
+                                <p>Tertib Lalu Lintas, {{ $instansi->nama_daerah }} Makin Keren: Bersama Menjaga Keselamatan dan Kenyamanan di Jalan</p>
                             </div>
                         </div>
                     </div>
@@ -121,7 +121,7 @@
         <div class="container">
             <div class="section-title" data-aos="fade-up">
                 <h2>Layanan</h2>
-                <p>Pelayanan Dinas Perhubungan</p>
+                <p>Pelayanan {{ $instansi->nama_dinas }}</p>
             </div>
             <div class="row gy-4">
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">

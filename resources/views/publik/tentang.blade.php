@@ -1,7 +1,7 @@
 @extends('layouts.public')
 
-@section('title', 'Tentang Dishub - SIM Dishub Fakfak')
-@section('meta_description', 'Tentang Sistem Informasi Dinas Perhubungan Kabupaten Fakfak')
+@section('title', 'Tentang ' . $instansi->nama_singkat . ' - SIM ' . $instansi->nama_singkat . '')
+@section('meta_description', 'Tentang Sistem Informasi ' . $instansi->nama_dinas . ' ' . $instansi->nama_daerah . '')
 
 @section('content')
     <!-- Page Title -->
@@ -10,9 +10,9 @@
             <div class="container">
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
-                        <h1>Selamat datang di Sistem Informasi Dinas Perhubungan Kabupaten Fakfak!</h1>
-                        <p class="mb-0">Menyambut Era Baru Mobilitas di Fakfak: Sistem Informasi Dinas Perhubungan Kabupaten Fakfak.</p>
-                        <p class="mb-0">Website ini hadir sebagai wujud komitmen kami untuk menghadirkan layanan publik yang transparan, akuntabel, dan mudah diakses bagi seluruh masyarakat Fakfak.</p>
+                        <h1>Selamat datang di Sistem Informasi {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}!</h1>
+                        <p class="mb-0">Menyambut Era Baru Mobilitas di {{ $instansi->nama_daerah }}: Sistem Informasi {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}.</p>
+                        <p class="mb-0">Website ini hadir sebagai wujud komitmen kami untuk menghadirkan layanan publik yang transparan, akuntabel, dan mudah diakses bagi seluruh masyarakat {{ $instansi->nama_daerah }}.</p>
                     </div>
                 </div>
             </div>
@@ -35,14 +35,14 @@
                     <img src="{{ asset('assets/img/about-2.jpg') }}" class="img-fluid" alt="">
                 </div>
                 <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
-                    <h3>Sistem Informasi Dinas Perhubungan Kabupaten Fakfak</h3>
+                    <h3>Sistem Informasi {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}</h3>
                     <p class="fst-italic">
-                        Website ini dirancang sebagai gerbang informasi dan layanan terpadu bagi masyarakat Fakfak dalam mengakses berbagai kebutuhan terkait transportasi dan perhubungan. Di sini, Anda akan menemukan berbagai informasi penting.</p>
+                        Website ini dirancang sebagai gerbang informasi dan layanan terpadu bagi masyarakat {{ $instansi->nama_daerah }} dalam mengakses berbagai kebutuhan terkait transportasi dan perhubungan. Di sini, Anda akan menemukan berbagai informasi penting.</p>
                     <ul>
-                        <li><i class="bi bi-check-circle"></i> <span>Informasi terkini: Temukan berita terbaru, pengumuman penting, dan agenda kegiatan Dinas Perhubungan.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Informasi terkini: Temukan berita terbaru, pengumuman penting, dan agenda kegiatan {{ $instansi->nama_dinas }}.</span></li>
                         <li><i class="bi bi-check-circle"></i> <span>Pelayanan publik: Akses berbagai layanan online seperti perizinan, pembayaran retribusi, dan aduan masyarakat.</span></li>
-                        <li><i class="bi bi-check-circle"></i> <span>Data dan statistik: Dapatkan informasi statistik terkini terkait sektor perhubungan di Kabupaten Fakfak.</span></li>
-                        <li><i class="bi bi-check-circle"></i> <span>Profil Dinas: Kenali lebih dekat tentang struktur organisasi, tugas pokok dan fungsi, serta program kerja Dinas Perhubungan.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Data dan statistik: Dapatkan informasi statistik terkini terkait sektor perhubungan di {{ $instansi->nama_daerah }}.</span></li>
+                        <li><i class="bi bi-check-circle"></i> <span>Profil Dinas: Kenali lebih dekat tentang struktur organisasi, tugas pokok dan fungsi, serta program kerja {{ $instansi->nama_dinas }}.</span></li>
                     </ul>
                 </div>
             </div>

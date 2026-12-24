@@ -6,7 +6,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <div>
         <h1 class="h3 fw-bold mb-1">Laporan</h1>
-        <p class="text-muted mb-0">Kelola dan simpan laporan terkait aktivitas Dinas Perhubungan.</p>
+        <p class="text-muted mb-0">Kelola dan simpan laporan terkait aktivitas {{ $instansi->nama_dinas }}.</p>
     </div>
     <a href="{{ url('/umum/sdm') }}" class="btn btn-primary"><i class="bi bi-people me-1"></i> Laporan SDM</a>
 </div>

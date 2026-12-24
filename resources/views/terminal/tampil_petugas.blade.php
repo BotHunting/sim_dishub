@@ -18,7 +18,7 @@
                 <div class="row d-flex justify-content-center text-center">
                     <div class="col-lg-8">
                         <h1>Petugas</h1>
-                        <p class="mb-0">Hubungi Petugas Terminal Dinas Perhubungan Fakfak melalui informasi kontak yang tersedia.</p>
+                        <p class="mb-0">Hubungi Petugas Terminal {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }} melalui informasi kontak yang tersedia.</p>
                     </div>
                 </div>
             </div>
