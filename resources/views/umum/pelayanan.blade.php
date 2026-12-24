@@ -37,7 +37,7 @@
         <div class="alert alert-success">{{ session('success') }}</div>
     @endif
     <h2>Pelayanan Masyarakat</h2>
-    <a href="{{ url('/umum/tambah-pelayanan', ['return' => request()->getRequestUri()]) }}" class="btn btn-primary mb-3">Tambah Pelayanan</a>
+    <a href="{{ route('umum.tambah-pelayanan', ['return' => request()->fullUrl()]) }}" class="btn btn-primary mb-3">Tambah Pelayanan</a>
     <div class="table-responsive">
         <table class="table">
             <thead>

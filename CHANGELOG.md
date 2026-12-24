@@ -7,6 +7,13 @@ Format mengikuti tanggal `YYYY-MM-DD`.
 
 ---
 
+### 2026-12-25 — Fix 404 `%2F` pada `/umum/tambah-pelayanan` (Parameter `return` ke Query String)
+
+- **Akar masalah**: `resources/views/umum/pelayanan.blade.php` memakai `url('/umum/tambah-pelayanan', ['return' => request()->getRequestUri()])`. Argumen kedua `url()` adalah *path parameter*, sehingga array `return` di-append sebagai path segment dengan slash ter-encode (`/umum/tambah-pelayanan/%2Fsim_dishub%2Fpublic%2Findex.php%2Fumum%2Fpelayanan`) → Apache 404, padahal route `GET /umum/tambah-pelayanan` di `routes/modules/umum.php` sudah tanpa `{return}`.
+- **`resources/views/umum/pelayanan.blade.php`** — tautan **Tambah Pelayanan** diubah ke `route('umum.tambah-pelayanan', ['return' => request()->fullUrl()])` agar `return` dikirim sebagai query string `?return=...`. Tombol **Kembali** di `umum/tambah_pelayanan.blade.php` tetap memakai `safe_return_url(request('return'), '/umum/pelayanan')` (URL absolut eksternal ditolak → aman jatuh ke fallback `/umum/pelayanan`).
+- **Audit view lain** — tidak ada lagi parameter `{return}` di path route manapun; seluruh `return` elsewhere sudah memakai query string `?return=...` + `safe_return_url()`. Perbaikan serupa: 3 tombol sortir di `resources/views/umum/sdm.blade.php` diubah dari `url('/umum/sdm', ['sort' => ...])` (yang menghasilkan path segment `/umum/sdm/nama_jabatan` 404) ke `route('umum.sdm', ['sort' => ...])` sesuai `$request->query('sort')` di `SdmController`.
+- **Verifikasi**: `route:clear` + `view:clear` + `view:cache` sukses; `route:list` memuat `GET/POST umum/tambah-pelayanan` tanpa `{return}`; smoke test via `artisan serve` — `/umum/pelayanan` 200 → link `?return=http%3A%2F%2F...%2Fumum%2Fpelayanan` → `/umum/tambah-pelayanan` **HTTP 200**, tombol **Kembali** → `/umum/pelayanan` **HTTP 200**.
+
 ### 2026-12-25 — Modernisasi Tampilan Publik SIM Dishub (White-Label Modern)
 
 - **Font self-hosted** — Plus Jakarta Sans (variable woff2, `public/assets/fonts/`) menggantikan Google Fonts Open Sans/Poppins/Raleway; `@font-face` + `font-display: swap` di `modern.css` — tetap patuh CSP `font-src 'self'`, tanpa request CDN eksternal.

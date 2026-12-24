@@ -10,9 +10,9 @@
 <div class="mb-3">
     <h1 class="h3 fw-bold mb-1">Data SDM</h1>
     <div class="d-flex flex-wrap gap-2 mt-2">
-        <a href="{{ url('/umum/sdm', ['sort' => 'nama_jabatan']) }}" class="btn btn-sm btn-primary">Sortir berdasarkan Jabatan</a>
-        <a href="{{ url('/umum/sdm', ['sort' => 'seksi']) }}" class="btn btn-sm btn-primary">Sortir berdasarkan Seksi</a>
-        <a href="{{ url('/umum/sdm', ['sort' => 'bidang']) }}" class="btn btn-sm btn-primary">Sortir berdasarkan Bidang</a>
+        <a href="{{ route('umum.sdm', ['sort' => 'nama_jabatan']) }}" class="btn btn-sm btn-primary">Sortir berdasarkan Jabatan</a>
+        <a href="{{ route('umum.sdm', ['sort' => 'seksi']) }}" class="btn btn-sm btn-primary">Sortir berdasarkan Seksi</a>
+        <a href="{{ route('umum.sdm', ['sort' => 'bidang']) }}" class="btn btn-sm btn-primary">Sortir berdasarkan Bidang</a>
     </div>
 </div>
 
