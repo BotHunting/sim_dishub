@@ -1,133 +1,88 @@
-# AGENTS.md — Panduan untuk AI Agent di SIM Dishub
+# AGENTS.md — Panduan untuk AI Agent di SIM Dishub (Laravel)
 
-Baca `docs/ARCHITECTURE.md` untuk peta modul dan detail arsitektur.
-`PRD.md` berisi requirement produk; `SECURITY.md` berisi kebijakan keamanan;
-`docs/AUDIT.md` berisi hasil audit keamanan & status perbaikannya.
+Baca `README.md` untuk peta modul, hardening, dan perintah verifikasi.
+`legacy/README.md` + `legacy/docs/` berisi dokumentasi aplikasi PHP native lama
+(arsip referensi — jangan dijadikan acuan struktur baru).
 
 ## Konteks Proyek
 
 - **SIM Dishub** — sistem informasi Dinas Perhubungan Kab. Fakfak.
-- PHP Native (tanpa framework), MySQL (`dishub_sim`, 33 tabel), Bootstrap 5.
-- Monolith file-per-halaman. Semua modul berada di `modules/`; layout publik di
-  `views/layouts/`; helper inti di `core/`; konfigurasi terpusat di `config/`
-  + `.env`.
-- File `koneksi.php`/`config.php` di dalam modul hanyalah **shim** ke
-  `config/database.php` — pertahankan pola ini untuk kompatibilitas.
+- **Laravel 13.49 + PHP 8.6** (MVC), MySQL `dishub_sim` (skema existing, 33+ tabel).
+- Document root = `public/` saja. `app/`, `config/`, `routes/`, `resources/`,
+  `storage/`, `.env` tidak bisa diakses browser.
+- Kode lama (PHP native) diarsip di `legacy/` — **jangan edit** kecuali untuk
+  referensi port; perubahannya tidak berdampak ke aplikasi aktif.
 - Bahasa UI dan komentar: **Bahasa Indonesia**. Pertahankan gaya ini.
+
+## Struktur
+
+- `app/Http/Controllers/<Modul>/` — controller per modul (Publik, Pkb, Terminal,
+  Parkir, Lalin, Umum, Umum\Admin, Pengaturan, Api, Auth, Admin).
+- `app/Models/` — 38 Eloquent model, `protected $table` + `$timestamps=false`.
+- `app/Services/` — `AuditService`, `PkbService`, `TerminalService`,
+  `TataUsahaService` (port helper `core/` lama).
+- `app/Http/Middleware/` — `SecurityHeaders`, `RoleMiddleware` (`kepala`),
+  `ApiKeyMiddleware` (`api.key`).
+- `resources/views/` — Blade; layout `layouts.public` & `layouts.admin`;
+  view cetak standalone (tanpa layout).
+- `routes/modules/*.php` — route per modul, di-load `routes/web.php`;
+  `routes/api.php` untuk endpoint Flutter.
 
 ## Aturan Wajib
 
-1. **Jangan merusak file `.sql`** — `database/dishub_sim.sql` adalah dump skema;
-   perubahan skema harus via file migrasi baru, bukan edit dump.
-2. **Selalu pakai prepared statement** untuk query yang menyentuh input user
-   (`$koneksi->prepare` + `bind_param`, atau `sim_db()`). Jangan menambah
-   interpolasi SQL baru.
-3. **Password** selalu `password_hash()`/`password_verify()`. Jangan pernah
-   simpan atau log password plain.
-4. **Jangan commit kredensial.** Kredensial dibaca dari `.env` via
-   `config/app.php` + `config/database.php`. Jangan menambah secret baru ke repo.
-5. **Handler tulis wajib auth guard** — panggil `sim_require_login()` atau
-   `sim_require_kepala()` dari `core/auth.php` sebelum memproses `$_POST`/`$_GET`.
-   Path login bersifat relatif terhadap file pemanggil (mis. `'../auth/login.php'`).
-6. **CSRF:** untuk form POST baru, sertakan `csrf_field()` dan panggil
-   `csrf_verify()` di handler (`core/Csrf.php`). Form lama belum semua dimigrasi.
-7. **Output ke HTML** sebaiknya `htmlspecialchars()` untuk data dari DB/input.
-8. Ikuti konvensi penamaan file: `proses_*` handler POST, `get_*` endpoint
-   JSON/AJAX, `hapus_*`/`edit_*`/`tampil_*`/`daftar_*` CRUD, `cetak_*` laporan.
-9. Endpoint `modules/api/` harus `json_encode` + guard `sim_api_require_key()`
-   (`core/api_key.php`). Jangan tambahkan HTML di endpoint tersebut.
-10. Frontend: Bootstrap 5 + `assets/css/main.css` + ikon `bi bi-*`. Link antar
-    modul memakai path relatif (`../terminal/index.php`) atau `BASE_URL`.
-11. Tidak ada test runner — verifikasi dengan `php -l <file>` untuk syntax check
-    dan uji manual via browser.
+1. **Jangan ubah skema `dishub_sim` langsung** — model memakai `$table` existing;
+   perubahan skema via migrasi Laravel baru.
+2. **Selalu validasi input** (`$request->validate()` / cast `(int)`), dan pakai
+   Query Builder/Eloquent berparameter — jangan interpolasi SQL.
+3. **Password** `Hash::make()`/`Hash::check()` — jangan plain.
+4. **Jangan commit kredensial** — `.env` via `config/`; `DISHUB_API_KEY` untuk API.
+5. **Handler tulis wajib `auth` middleware** (group route); aksi khusus Kepala
+   tambah `->middleware('kepala')`.
+6. **CSRF:** `@csrf` di semua form POST; hapus via `@method('DELETE')` +
+   `Route::delete/match`. Jangan buat route GET yang mengubah data.
+7. **Output Blade** `{{ }}` — `{!! !!}` hanya untuk HTML terkontrol (badge).
+8. **Upload:** validasi mime + `getimagesize` + nama acak; simpan di
+   `public/assets/img|uploads/` atau `storage/` untuk file sensitif.
+9. **Endpoint `/api/*`** wajib middleware `api.key` + response JSON (kontrak
+   scalar/`{"error":...}` mengikuti legacy — lihat `Api\*Controller`).
+10. **Audit** mutasi data via `AuditService::log($modul, $aksi, $tabel, $id, $detail)`.
+11. **Cetak A4:** view standalone tanpa layout, `@page` size tepat
+    (portrait surat / landscape rekap), `.no-print` untuk tombol, blok tanda
+    tangan dengan fallback `________________`.
+12. Verifikasi: `php -l`, `php artisan route:list`, `php artisan view:cache`,
+    smoke test via `php artisan serve`.
+
+## Catatan Migrasi (deviasi disengaja dari legacy)
+
+- `modules/pengaturan/key.php` (kunci hardcoded) **tidak** dimigrasi.
+- Beberapa bug legacy diperbaiki saat port (mis. INSERT petugas parkir ke
+  `petugas_parkir`, bukan `petugas`).
+- `return=` redirect selalu disanitasi ke path internal (`TataUsahaService::
+  safeReturnUrl` atau helper setara).
+- File upload ANJAB/PDF disajikan via controller (`/umum/admin/view-file`,
+  `/umum/view-file`, `/umum/templates/{folder}/{file}`) dengan proteksi traversal.
 
 ## Peran Agen (Agent Roles)
 
-Pilih scope berdasarkan area yang disentuh. Satu tugas = satu scope bila mungkin.
+Pilih scope berdasarkan area yang disentuh; satu tugas = satu scope.
 
-### `agent-frontend-public`
-**Scope:** `index.php`, `modules/publik/*`, `modules/forms/*`,
-`views/layouts/*`, `assets/css`, `assets/js`, `assets/img`.
-**Tugas khas:** konten halaman publik, testimoni, layout, SEO dasar.
-**Hindari:** logika auth, query tulis ke DB.
-
-### `agent-auth-admin`
-**Scope:** `modules/auth/*`, `modules/pengaturan/*`, `modules/dashboard/*`,
-`core/auth.php`, `core/Csrf.php`.
-**Tugas khas:** autentikasi, RBAC `rules` (`Staff`/`Kepala`), CRUD akun admin
-(`panel.php`), testimoni & pengaturan pelayanan.
-**Catatan:** `key.php` memakai kunci hardcoded — jangan perluas pola ini;
-flag sebagai hutang keamanan.
-
-### `agent-modul-umum`
-**Scope:** `modules/umum/` termasuk `admin/` (disposisi, surat_menyurat,
-laporan, pengawasan, pengelolaan, pinjaman, sdm, pelayanan, jabatan,
-absensi, inventaris/barang).
-**Tugas khas:** surat-menyurat digital, inventaris & peminjaman, absensi.
-**Catatan:** `admin/` memakai Admin Workspace — handler `proses_*`/`hapus_*`
-sudah dikonsolidasikan ke halaman pemiliknya (form self-post; hapus via
-`?aksi=hapus` + helper `tu_aksi_hapus()`/`tu_badge()`/`tu_cari_script()` di
-`_tu.php`). Jangan membuat file `proses_*`/`hapus_*` baru.
-
-### `agent-modul-terminal`
-**Scope:** `modules/terminal/` (kendaraan masuk/keluar, petugas, terminal,
-laporan, cetak_laporan, info_terminal).
-**Tugas khas:** retribusi, data armada realtime, laporan pendapatan.
-
-### `agent-modul-parkir`
-**Scope:** `modules/parkir/` (lokasi, kendaraan parkir, pembayaran, laporan,
-cetak, info_parkir).
-**Tugas khas:** hitung durasi/biaya parkir, laporan pendapatan bulanan.
-
-### `agent-modul-pkb`
-**Scope:** `modules/pkb/` (pegawai PKB + submodul `mutasi/`, `numpanguji/`,
-`rubah_bentuk/`, `rubah_sifat/`).
-**Tugas khas:** rekomendasi PKB, integrasi link Google Drive, cetak FPDF
-(`mutasi/fpdf/`).
-
-### `agent-modul-lalin`
-**Scope:** `modules/lalin/` (video CCTV/ATCS embed, layanan, kontak,
-tentang_atcs, proses_edit_embed).
-
-### `agent-api-flutter`
-**Scope:** `modules/api/` (read_*, tambah_*, get_*, koneksi.php shim).
-**Tugas khas:** endpoint JSON untuk aplikasi Flutter; konsistenkan format
-response; API key via `DISHUB_API_KEY`; waspadai CORS `*` di produksi.
-
-### `agent-database`
-**Scope:** `database/dishub_sim.sql`, `config/database.php`, `assets/config.php`,
-semua shim `*/koneksi.php`/`config.php`, query di seluruh repo.
-**Tugas khas:** skema, relasi (mayoritas implisit di aplikasi), inkonsistensi
-yang tercatat di PRD §8.6. Selalu cek PRD sebelum mengubah skema.
-
-### `agent-security`
-**Scope:** lintas modul — audit auth, SQL injection, upload file, session,
-CSRF, XSS, CORS, kredensial.
-**Prioritas temuan:** sisa interpolasi SQL; `key.php` hardcoded; session
-cookie flags; CSRF rollout; stored XSS (~140 `echo` belum di-escape).
-
-## Alur Kerja yang Disarankan untuk AI Agent
-
-1. Identifikasi scope → baca `header.php`/`footer.php`/`koneksi.php` modul
-   terkait dulu untuk memahami include chain.
-2. Untuk perubahan DB: cek `database/dishub_sim.sql` dan PRD §8 untuk nama
-   kolom persis.
-3. Edit → `php -l` pada file yang diubah → review diff.
-4. Perubahan yang menyentuh >1 modul: koordinasikan — shim `koneksi.php`/
-   `config.php` adalah *by design*, jangan "diperbaiki" dengan menghapusnya.
-5. Path file PHP baru di `modules/<mod>/` yang meng-include `core/` atau
-   `assets/` memakai `../../` (modul) atau `../../../` (submodul seperti
-   `modules/umum/admin/`, `modules/pkb/mutasi/`).
+- **Publik/Pkb/Terminal/Parkir/Lalin/Umum/Pengaturan/Api** — controller +
+  views + blok route di `routes/modules/<modul>.php` (jangan timpa blok agen
+  lain — edit append di dalam blok berlabel atau blok baru).
+- **Auth/admin** — `Auth\*Controller`, `Admin\DashboardController`,
+  `Pengaturan\PanelController` (akun), `RoleMiddleware`.
+- **Database** — `app/Models/`, `database/migrations/`, `.env` DB.
+- **Security** — `SecurityHeaders`, `ApiKeyMiddleware`, validasi, escaping.
 
 ## Risiko yang Harus Diketahui
 
-- **Sisa SQL interpolation** — banyak query masih string interpolation;
-  jangan menambah pola ini, dan catat saat menemukan.
-- **Auth session lintas modul** — `sim_is_logged_in()` mengenali 3 konvensi
-  session (`logged_in`, `username`, `admin`); login di satu modul berlaku global.
-- **Inkonsistensi nama file/kolom** — verifikasi nama kolom aktual di dump SQL,
-  jangan andalkan nama file.
-- **File gambar dihapus tidak dihapus dari disk** — saat menghapus record
-  konten, ikut hapus file di `assets/img/` yang direferensikan.
-- **Direktori upload runtime** — `modules/umum/admin/lib/`,
-  `modules/umum/templates/anjab/` dibuat di server, tidak di-track git.
+- **Route file race** — beberapa `routes/modules/*.php` pernah saling timpa
+  saat dikerjakan paralel; selalu cek `route:list` setelah menambah route.
+- **Model tanpa `$fillable`** — pakai `forceFill()`/`DB::table()` bila perlu;
+  jangan edit massal model tanpa koordinasi.
+- **Foto BLOB** — kolom `foto`/`gambar` menyimpan *filename string*, bukan
+  binary; resolve via `basename()` + `asset('assets/img/...')`.
+- **Bulan laporan** — filter `?month=Y-m` via `TataUsahaService::bulanUnik/
+  applyBulan/bulanAktif`; nama bulan format `F Y` (Inggris, sesuai legacy).
+- **PHP binary** Laragon tidak ada di PATH — gunakan
+  `C:\laragon\bin\php\php-8.6-nts-Win32-vs18-x64\php.exe`.

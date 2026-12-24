@@ -1,0 +1,69 @@
+# SIM DISHUB - Apache config
+# Security headers, blokir file sensitif, dan kompatibilitas URL lama crudflutter.
+#
+# Petakan akses publik (hasil audit struktur):
+#   PUBLIK  : / (index.php), /modules/** (page & endpoint), /assets/**,
+#             /modules/*/assets/**, /modules/umum/templates/** (foto barang,
+#             PDF ANJAB via link langsung), /modules/forms/** (form kontak live),
+#             /errors/** (halaman ErrorDocument), /crudflutter/* (rewrite API)
+#   INTERNAL: /config /core /database /views /docs /founder /tests /includes,
+#             dot-files/dirs (.env .git .github .devin .remember .playwright-mcp
+#             .vscode .idea .claude .agents), shim koneksi.php/config.php,
+#             partial _*.php, /modules/umum/admin/lib/ (dir upload runtime)
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # --- Dot-files & dot-directories ---
+    RewriteRule (^|/)\.git(?:/|$) - [F,L,NC]
+    RewriteRule (^|/)\.env - [F,L]
+    RewriteRule (^|/)\.(github|devin|remember|playwright-mcp|vscode|idea|claude|agents)(?:/|$) - [F,L,NC]
+    RewriteRule (^|/)\.(htaccess|htpasswd|user\.ini|gitignore|gitattributes|editorconfig|env\..*)$ - [F,L,NC]
+
+    # --- Direktori internal (bukan web root publik) ---
+    RewriteRule ^(config|core|database|includes|views|docs|founder|tests|vendor)/ - [F,L]
+
+    # --- Direktori upload runtime internal ---
+    RewriteRule ^modules/umum/admin/lib/ - [F,L]
+
+    # --- Shim include-only: koneksi.php & config.php tidak pernah diakses via URL ---
+    RewriteRule (^|/)(koneksi|config)\.php$ - [F,L]
+
+    # --- Partial PHP berawalan underscore (_init.php, _tu.php, _form_*.php) ---
+    RewriteRule (^|/)_.*\.php$ - [F,L]
+
+    # Kompatibilitas URL lama: /crudflutter/x.php -> /modules/api/x.php
+    RewriteRule ^crudflutter/(.*)$ modules/api/$1 [L]
+</IfModule>
+
+# Halaman error kustom (errors/*.html - statis agar tetap tampil saat PHP error)
+ErrorDocument 400 /errors/400.html
+ErrorDocument 401 /errors/401.html
+ErrorDocument 402 /errors/402.html
+ErrorDocument 403 /errors/403.html
+ErrorDocument 404 /errors/404.html
+ErrorDocument 405 /errors/405.html
+ErrorDocument 500 /errors/500.html
+ErrorDocument 503 /errors/503.html
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    # Aktifkan hanya bila sudah pakai HTTPS:
+    # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# MIME type file model AI/ML - octet-stream memaksa download yang benar
+# untuk file biner besar (GGUF, ONNX, safetensors, dst)
+<IfModule mod_mime.c>
+    AddType application/octet-stream .gguf .safetensors .onnx .pt .pth .ckpt .pb .tflite .mlmodel .mlpackage .coreml .mlmodelc .wasm .joblib .pkl .npz .parquet .arrow .keras .h5 .bin .dat .weights
+</IfModule>
+
+# Blokir akses ke file backup/dump/source internal
+<FilesMatch "\.(sql|log|md|lock|example|scss|yaml|yml|py|sh|ini|bak|swp|tmp|dist|sqlite|db)$">
+    Require all denied
+</FilesMatch>
+
+# Nonaktifkan directory listing
+Options -Indexes
