@@ -7,6 +7,16 @@ Format mengikuti tanggal `YYYY-MM-DD`.
 
 ---
 
+### 2026-12-25 — Modernisasi Tampilan Publik SIM Dishub (White-Label Modern)
+
+- **Font self-hosted** — Plus Jakarta Sans (variable woff2, `public/assets/fonts/`) menggantikan Google Fonts Open Sans/Poppins/Raleway; `@font-face` + `font-display: swap` di `modern.css` — tetap patuh CSP `font-src 'self'`, tanpa request CDN eksternal.
+- **`public/assets/css/modern.css`** (baru, dimuat setelah `main.css`) — design tokens `:root` (`--sim-primary:#0f4c81`, `--sim-accent:#0ea5e9`, `--sim-surface:#f8fafc`, radius 14–18px, shadow halus), tipografi modern, `::selection`/focus ring/scrollbar tematik, `prefers-reduced-motion`, dan komponen: navbar frosted glass, hero scrim gradient, KPI card, bento service card, `.page-title` gradient, polish card/tabel/button, `.sim-steps` stepper, footer profesional.
+- **`public/assets/js/modern.js`** (baru) — toggle class `.scrolled` pada navbar sticky → efek frosted glass (`backdrop-filter: blur(12px)`, bg `rgba(255,255,255,.92)`) saat scroll.
+- **`resources/views/layouts/public.blade.php`** — link Google Fonts dihapus; `modern.css` + `modern.js` dimuat dengan cache-busting `filemtime`; aturan Login Petugas hanya di `/` & Dashboard Kerja untuk user login tetap; `@yield('module_nav')` per modul utuh.
+- **`resources/views/public/home.blade.php`** — hero dengan scrim gradient `linear-gradient(120deg, rgba(15,23,42,.82), rgba(15,76,129,.58))`, 2 CTA ("Ajukan / Cek Layanan" → `/umum`, "Transparansi Data" → `/publik/transparansi`), **5 quick chips** pintasan layanan (Cek Status PKB, Lokasi Parkir, Armada Terminal, Live CCTV, Pelayanan Umum); statistik menjadi **KPI card** berikon (`bi-people`, `bi-clipboard2-pulse`, `bi-patch-check`, `bi-box-seam`) + `tabular-nums`; 6 kartu layanan menjadi bento card dengan badge status ("Aktif"/"Terbuka") + hover `translateY(-4px)`; seksi Visi-Misi & 3 Pilar (why-us) mendapat whitespace lega + card styling.
+- **Seluruh sub-modul publik** otomatis ikut modern karena memakai class shared: `.hero` (scrim baru), `.page-title` (gradient primary untuk `/umum`, `/terminal`, `/parkir/*`, `/lalin/*`, `/pkb/*`, `/publik/transparansi`), `.section-title`, `.card`, `.table`, `.features-item` — footer putih-label `$instansi` tetap 100%.
+- **Verifikasi**: `view:cache` sukses; smoke test 12 halaman publik (`/`, `/umum`, `/terminal`, `/parkir`, `/lalin`, `/pkb`, `/publik/transparansi`, `/pkb/pengajuan`, `/pkb/cek-status`, `/parkir/daftar-parkir`, `/parkir/tampil-parkir`, `/lalin/live`) semua HTTP 200; aset `modern.css`/`modern.js`/font woff2 → 200; browser check — font Plus Jakarta Sans aktif, hero 57.6px/800, navbar `.scrolled` aktif saat scroll, 5 chips + 4 ikon KPI + 6 badge + 2 CTA ter-render; detector impeccable hanya menyisakan warning font (di-pin brief).
+
 ### 2026-12-25 — Pemisahan Changelog ke `CHANGELOG.md` + Refresh README
 
 - **`CHANGELOG.md`** (baru) — seluruh riwayat perbaikan & pembaruan sistem dipindah dari `README.md` ke file tersendiri agar README ringkas dan CHANGELOG menampung histori lengkap.

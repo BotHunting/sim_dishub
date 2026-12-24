@@ -5,11 +5,19 @@
     <section id="hero" class="hero section">
         <img src="{{ asset('assets/img/hero-bg.jpg') }}" alt="" data-aos="fade-in">
         <div class="container">
-            <h2 data-aos="fade-up" data-aos-delay="100" class="">Sistem Informasi,<br>{{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}</h2>
+            <h2 data-aos="fade-up" data-aos-delay="100">Sistem Informasi,<br>{{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}</h2>
             <p data-aos="fade-up" data-aos-delay="200">{{ $instansi->tagline_hero }}</p>
-            <div class="d-flex mt-4" data-aos="fade-up" data-aos-delay="300">
-                <a href="{{ url('/umum') }}" class="btn-get-started">Get Started</a>
+            <div class="hero-actions" data-aos="fade-up" data-aos-delay="300">
+                <a href="{{ url('/umum') }}" class="btn-get-started">Ajukan / Cek Layanan</a>
+                <a href="{{ url('/publik/transparansi') }}" class="btn-hero-ghost">Transparansi Data <i class="bi bi-arrow-right"></i></a>
             </div>
+            <nav class="sim-chips" aria-label="Pintasan layanan" data-aos="fade-up" data-aos-delay="400">
+                <a class="sim-chip" href="{{ url('/pkb/cek-status') }}"><i class="bi bi-clipboard2-check"></i> Cek Status PKB</a>
+                <a class="sim-chip" href="{{ url('/parkir/tampil-parkir') }}"><i class="bi bi-p-square"></i> Lokasi Parkir</a>
+                <a class="sim-chip" href="{{ url('/terminal') }}"><i class="bi bi-bus-front"></i> Jadwal / Armada Terminal</a>
+                <a class="sim-chip" href="{{ url('/lalin/live') }}"><i class="bi bi-camera-video"></i> Live CCTV</a>
+                <a class="sim-chip" href="{{ url('/umum') }}"><i class="bi bi-building"></i> Pelayanan Umum</a>
+            </nav>
         </div>
     </section>
 
@@ -44,24 +52,28 @@
             <div class="row gy-4">
                 <div class="col-lg-3 col-md-6">
                     <div class="stats-item text-center w-100 h-100">
+                        <span class="sim-kpi-icon"><i class="bi bi-people"></i></span>
                         <span data-purecounter-start="0" data-purecounter-end="{{ $total_pegawai }}" data-purecounter-duration="1" class="purecounter">{{ $total_pegawai }}</span>
                         <p class="">Pegawai</p>
                     </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
                     <div class="stats-item text-center w-100 h-100">
+                        <span class="sim-kpi-icon"><i class="bi bi-clipboard2-pulse"></i></span>
                         <span data-purecounter-start="0" data-purecounter-end="{{ $total_pelayanan }}" data-purecounter-duration="1" class="purecounter">{{ $total_pelayanan }}</span>
                         <p class="">Pelayanan</p>
                     </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
                     <div class="stats-item text-center w-100 h-100">
+                        <span class="sim-kpi-icon"><i class="bi bi-patch-check"></i></span>
                         <span data-purecounter-start="0" data-purecounter-end="{{ $total_pelayanan_approved }}" data-purecounter-duration="1" class="purecounter">{{ $total_pelayanan_approved }}</span>
                         <p class="">Selesai</p>
                     </div>
                 </div>
                 <div class="col-lg-3 col-md-6">
                     <div class="stats-item text-center w-100 h-100">
+                        <span class="sim-kpi-icon"><i class="bi bi-box-seam"></i></span>
                         <span data-purecounter-start="0" data-purecounter-end="{{ $jumlah_inventaris }}" data-purecounter-duration="1" class="purecounter">{{ $jumlah_inventaris }}</span>
                         <p class="">Inventaris</p>
                     </div>
@@ -126,42 +138,48 @@
             <div class="row gy-4">
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="100">
                     <div class="features-item">
-                        <i class="bi bi-building" style="color: #2980b9;"></i>
+                        <span class="sim-badge">Aktif</span>
+                        <i class="bi bi-building"></i>
                         <h3><a href="{{ url('/umum') }}" class="stretched-link">Pelayanan Umum</a></h3>
                         <p>Layanan administrasi, surat menyurat, dan informasi umum</p>
                     </div>
                 </div>
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
                     <div class="features-item">
-                        <i class="bi bi-truck" style="color: #27ae60;"></i>
+                        <span class="sim-badge">Aktif</span>
+                        <i class="bi bi-truck"></i>
                         <h3><a href="{{ url('/terminal') }}" class="stretched-link">Terminal</a></h3>
                         <p>Layanan terminal, retribusi, dan manajemen angkutan</p>
                     </div>
                 </div>
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
                     <div class="features-item">
-                        <i class="bi bi-p-square" style="color: #f39c12;"></i>
+                        <span class="sim-badge">Aktif</span>
+                        <i class="bi bi-p-square"></i>
                         <h3><a href="{{ url('/parkir') }}" class="stretched-link">Perparkiran</a></h3>
                         <p>Layanan parkir, retribusi, dan manajemen area parkir</p>
                     </div>
                 </div>
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
                     <div class="features-item">
-                        <i class="bi bi-clipboard-check" style="color: #e74c3c;"></i>
+                        <span class="sim-badge">Aktif</span>
+                        <i class="bi bi-clipboard-check"></i>
                         <h3><a href="{{ url('/pkb') }}" class="stretched-link">Pengujian Kendaraan</a></h3>
                         <p>Layanan uji berkala, numpang uji, dan mutasi kendaraan</p>
                     </div>
                 </div>
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
                     <div class="features-item">
-                        <i class="bi bi-signpost-split" style="color: #8e44ad;"></i>
+                        <span class="sim-badge">Aktif</span>
+                        <i class="bi bi-signpost-split"></i>
                         <h3><a href="{{ url('/lalin') }}" class="stretched-link">Lalu Lintas</a></h3>
                         <p>Manajemen lalu lintas dan rekayasa jalan</p>
                     </div>
                 </div>
                 <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
                     <div class="features-item">
-                        <i class="bi bi-eye" style="color: #0e7c86;"></i>
+                        <span class="sim-badge">Terbuka</span>
+                        <i class="bi bi-eye"></i>
                         <h3><a href="{{ url('/publik/transparansi') }}" class="stretched-link">Transparansi Data</a></h3>
                         <p>Akses data pelayanan, retribusi, dan kepegawaian secara terbuka</p>
                     </div>
