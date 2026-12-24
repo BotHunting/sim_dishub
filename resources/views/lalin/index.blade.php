@@ -12,14 +12,13 @@
 
 @section('content')
     <!-- Hero Section -->
-    <section class="hero section" style="position: relative; min-height: 480px; display: flex; align-items: center; overflow: hidden;">
-        <img src="{{ asset('assets/img/lalin/atcs.jpg') }}" alt="Ruang Kontrol ATCS" class="img-fluid w-100" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;">
-        <div style="position: absolute; inset: 0; background: linear-gradient(rgba(15, 23, 42, 0.68), rgba(15, 23, 42, 0.55));"></div>
-        <div class="container position-relative" style="z-index: 2;">
+    <section class="hero section" style="min-height: 480px; overflow: hidden;">
+        <img src="{{ asset('assets/img/lalin/atcs.jpg') }}" alt="Ruang Kontrol ATCS" class="hero-banner-img">
+        <div class="container">
             <div class="row justify-content-center text-center">
                 <div class="col-lg-9">
                     <h1 class="text-white mb-3" data-aos="fade-up">Area Traffic Control System</h1>
-                    <p class="text-white-50 fs-5 mb-4" data-aos="fade-up" data-aos-delay="100">{{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }} — Pantau kondisi lalu lintas dan CCTV secara real-time.</p>
+                    <p class="text-white fs-5 mb-4" style="text-shadow: 0 1px 8px rgba(0,0,0,.35);" data-aos="fade-up" data-aos-delay="100">{{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }} — Pantau kondisi lalu lintas dan CCTV secara real-time.</p>
                     <div class="d-flex justify-content-center gap-2 flex-wrap" data-aos="fade-up" data-aos-delay="200">
                         <a href="{{ url('/lalin/live') }}" class="btn btn-primary btn-lg">Live CCTV</a>
                         <a href="{{ url('/lalin/kontak') }}" class="btn btn-outline-light btn-lg">Kontak &amp; Pengaduan</a>
@@ -79,7 +78,7 @@
                     <a href="{{ url('/lalin/tentang_atcs') }}" class="btn btn-primary">Tentang ATCS</a>
                 </div>
                 <div class="col-lg-6" data-aos="fade-left">
-                    <img src="{{ asset('assets/img/lalin/index.jpg') }}" class="img-fluid rounded shadow-sm" alt="ATCS {{ $instansi->nama_singkat }}">
+                    <img src="{{ asset('assets/img/lalin/index.jpg') }}" class="img-fluid content-photo" alt="ATCS {{ $instansi->nama_singkat }}">
                 </div>
             </div>
         </div>

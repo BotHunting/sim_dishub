@@ -185,7 +185,14 @@
                                                 onclick="pkbRiwayat(this)"><i class="bi bi-clock-history"></i></button>
                                             @if($mode !== 'selesai')
                                                 <a href="{{ url('/pkb/edit') }}?layanan={{ $row['layanan_key'] }}&id={{ (int) $row['id'] }}" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
-                                                <a href="{{ url('/pkb/hapus') }}?layanan={{ $row['layanan_key'] }}&id={{ (int) $row['id'] }}&csrf_token={{ csrf_token() }}&kembali={{ urlencode($kembali) }}" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus data ini?')"><i class="bi bi-trash"></i></a>
+                                                <form method="POST" action="{{ url('/pkb/hapus') }}" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <input type="hidden" name="layanan" value="{{ $row['layanan_key'] }}">
+                                                    <input type="hidden" name="id" value="{{ (int) $row['id'] }}">
+                                                    <input type="hidden" name="kembali" value="{{ $kembali }}">
+                                                    <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="bi bi-trash"></i></button>
+                                                </form>
                                             @endif
                                             @if($mode === 'ttd')
                                                 <button type="button" class="btn btn-dark btn-sm" title="Setujui & Tandatangani"

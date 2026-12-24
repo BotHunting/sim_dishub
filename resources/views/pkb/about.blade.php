@@ -40,7 +40,7 @@
             <div class="row gy-4">
 
                 <div class="col-lg-6 order-1 order-lg-2" data-aos="fade-up" data-aos-delay="100">
-                    <img src="{{ asset('assets/img/about-2.jpg') }}" class="img-fluid" alt="">
+                    <img src="{{ asset('assets/img/about-2.jpg') }}" class="img-fluid content-photo" alt="">
                 </div>
 
                 <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
@@ -144,7 +144,7 @@
                     <div class="swiper-slide">
                         <div class="testimonial-wrap">
                             <div class="testimonial-item">
-                                <img src="{{ asset('assets/img/testimonials/testimonials-1.jpg') }}" class="testimonial-img" alt="">
+                                <img src="{{ asset('assets/img/testimonials/testimonials-1.jpg') }}" class="testimonial-img foto-pegawai" alt="">
                                 <h3>Budi Santoso</h3>
                                 <h4>Warga {{ $instansi->nama_daerah }}</h4>
                                 <div class="stars">
@@ -162,7 +162,7 @@
                     <div class="swiper-slide">
                         <div class="testimonial-wrap">
                             <div class="testimonial-item">
-                                <img src="{{ asset('assets/img/testimonials/testimonials-2.jpg') }}" class="testimonial-img" alt="">
+                                <img src="{{ asset('assets/img/testimonials/testimonials-2.jpg') }}" class="testimonial-img foto-pegawai" alt="">
                                 <h3>Siti Aminah</h3>
                                 <h4>Pemilik Kendaraan</h4>
                                 <div class="stars">
@@ -180,7 +180,7 @@
                     <div class="swiper-slide">
                         <div class="testimonial-wrap">
                             <div class="testimonial-item">
-                                <img src="{{ asset('assets/img/testimonials/testimonials-3.jpg') }}" class="testimonial-img" alt="">
+                                <img src="{{ asset('assets/img/testimonials/testimonials-3.jpg') }}" class="testimonial-img foto-pegawai" alt="">
                                 <h3>Andi Pratama</h3>
                                 <h4>Pengusaha Angkutan</h4>
                                 <div class="stars">
@@ -198,7 +198,7 @@
                     <div class="swiper-slide">
                         <div class="testimonial-wrap">
                             <div class="testimonial-item">
-                                <img src="{{ asset('assets/img/testimonials/testimonials-4.jpg') }}" class="testimonial-img" alt="">
+                                <img src="{{ asset('assets/img/testimonials/testimonials-4.jpg') }}" class="testimonial-img foto-pegawai" alt="">
                                 <h3>Dewi Lestari</h3>
                                 <h4>Ibu Rumah Tangga</h4>
                                 <div class="stars">
@@ -216,7 +216,7 @@
                     <div class="swiper-slide">
                         <div class="testimonial-wrap">
                             <div class="testimonial-item">
-                                <img src="{{ asset('assets/img/testimonials/testimonials-5.jpg') }}" class="testimonial-img" alt="">
+                                <img src="{{ asset('assets/img/testimonials/testimonials-5.jpg') }}" class="testimonial-img foto-pegawai" alt="">
                                 <h3>Rudi Hartono</h3>
                                 <h4>Warga {{ $instansi->nama_daerah }}</h4>
                                 <div class="stars">

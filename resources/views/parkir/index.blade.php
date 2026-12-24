@@ -13,7 +13,7 @@
 @section('content')
     <!-- Hero Section -->
     <section id="hero" class="hero section">
-        <img src="{{ asset('assets/img/hero-bg.jpg') }}" alt="" data-aos="fade-in">
+        <img src="{{ asset('assets/img/hero-bg.jpg') }}" class="hero-banner-img" alt="" data-aos="fade-in">
         <div class="container">
             <h2 data-aos="fade-up" data-aos-delay="100" class="">Parkir Cerdas {{ $instansi->nama_singkat }}<br>Solusi Parkir Mudah dan Aman di {{ $instansi->nama_daerah }}</h2>
             <p data-aos="fade-up" data-aos-delay="200">Parkir Bebas Hambatan dengan Parkir {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}!</p>
@@ -32,7 +32,7 @@
         <div class="container">
             <div class="row gy-4">
                 <div class="col-lg-6 order-1 order-lg-2" data-aos="fade-up" data-aos-delay="100">
-                    <img src="{{ asset('assets/img/about.jpg') }}" class="img-fluid" alt="">
+                    <img src="{{ asset('assets/img/about.jpg') }}" class="img-fluid content-photo" alt="">
                 </div>
                 <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
                     <h3>Aplikasi Parkir Resmi {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}!</h3>

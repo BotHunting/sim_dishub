@@ -59,7 +59,12 @@
                                     @auth
                                         <div>
                                             <a href="{{ url('/lalin/edit_video?id=' . $video->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                                            <a href="{{ url('/lalin/hapus_video?id=' . $video->id . '&csrf_token=' . csrf_token()) }}" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus video ini?')">Hapus</a>
+                                            <form method="POST" action="{{ url('/lalin/hapus_video') }}" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus video ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <input type="hidden" name="id" value="{{ $video->id }}">
+                                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                            </form>
                                         </div>
                                     @endauth
                                 </div>

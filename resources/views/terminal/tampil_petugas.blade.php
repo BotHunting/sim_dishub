@@ -47,7 +47,7 @@
                     @endphp
                     <div class="col-lg-4 col-md-6 member" data-aos="fade-up" data-aos-delay="100">
                         <div class="member-img">
-                            <img src="{{ $fotoUrl }}" class="img-fluid" alt="">
+                            <img src="{{ $fotoUrl }}" class="img-fluid foto-pegawai" alt="{{ $p->nama }}">
                             <div class="social">
                                 <a href="#"><i class="bi bi-twitter"></i></a>
                                 <a href="#"><i class="bi bi-facebook"></i></a>

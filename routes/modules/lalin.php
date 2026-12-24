@@ -34,7 +34,7 @@ Route::prefix('lalin')->name('lalin.')->group(function () {
         Route::post('/tambah_video', [VideoController::class, 'store'])->name('video.store');
         Route::get('/edit_video', [VideoController::class, 'edit'])->name('video.edit');
         Route::post('/edit_video', [VideoController::class, 'update'])->name('video.update');
-        Route::get('/hapus_video', [VideoController::class, 'destroy'])->name('video.destroy');
+        Route::delete('/hapus_video', [VideoController::class, 'destroy'])->name('video.destroy');
         Route::post('/proses_edit_embed', [VideoController::class, 'updateEmbed'])->name('video.embed');
     });
 });

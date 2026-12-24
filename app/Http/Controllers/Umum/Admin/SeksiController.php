@@ -89,7 +89,7 @@ class SeksiController extends Controller
         return redirect('/umum/admin/seksi')->with('success', 'Seksi berhasil diperbarui.');
     }
 
-    public function destroy(int $id)
+    public function destroy(Request $request, int $id)
     {
         if (auth()->user()->rules === 'Staff') {
             abort(403);
@@ -99,7 +99,9 @@ class SeksiController extends Controller
             AuditService::log('umum', 'hapus', 'seksi', $id, 'Hapus data seksi');
         }
 
-        return redirect()->back()->with(
+        $returnUrl = safe_return_url($request->input('return', $request->query('return', '')), '/umum/admin/seksi');
+
+        return redirect($returnUrl)->with(
             $deleted ? 'success' : 'error',
             $deleted ? 'Data berhasil dihapus.' : 'Gagal menghapus data.'
         );

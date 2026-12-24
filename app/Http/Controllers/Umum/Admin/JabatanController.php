@@ -126,7 +126,9 @@ class JabatanController extends Controller
             ]);
             DB::table('jabatan')->where('id', $id)->update(['anjab' => $data['link_google_drive'] ?? '']);
 
-            return redirect()->back()->with('success', 'Link ANJAB berhasil disimpan.');
+            $returnUrl = safe_return_url($request->input('return', $request->query('return', '')), '/umum/admin/jabatan');
+
+            return redirect($returnUrl)->with('success', 'Link ANJAB berhasil disimpan.');
         }
 
         $data = $request->validate([
@@ -136,7 +138,9 @@ class JabatanController extends Controller
         ]);
         DB::table('jabatan')->where('id', $id)->update($data);
 
-        return redirect()->back()->with('success', 'Data jabatan berhasil diperbarui.');
+        $returnUrl = safe_return_url($request->input('return', $request->query('return', '')), '/umum/admin/jabatan');
+
+        return redirect($returnUrl)->with('success', 'Data jabatan berhasil diperbarui.');
     }
 
     /** get_bidang_jabatan.php — bidang untuk nama seksi (JSON). */
@@ -156,7 +160,7 @@ class JabatanController extends Controller
     }
 
     /** Hapus jabatan. */
-    public function destroy(int $id)
+    public function destroy(Request $request, int $id)
     {
         if (auth()->user()->rules === 'Staff') {
             abort(403);
@@ -166,7 +170,9 @@ class JabatanController extends Controller
             AuditService::log('umum', 'hapus', 'jabatan', $id, 'Hapus data jabatan');
         }
 
-        return redirect()->back()->with(
+        $returnUrl = safe_return_url($request->input('return', $request->query('return', '')), '/umum/admin/jabatan');
+
+        return redirect($returnUrl)->with(
             $deleted ? 'success' : 'error',
             $deleted ? 'Data berhasil dihapus.' : 'Gagal menghapus data.'
         );

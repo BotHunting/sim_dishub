@@ -17,12 +17,7 @@ class AdminController extends Controller
 {
     public function hapusAdmin(Request $request)
     {
-        if ($request->isMethod('get')
-            && !hash_equals((string) csrf_token(), (string) $request->query('csrf_token', ''))) {
-            abort(419);
-        }
-
-        $id = (int) $request->input('id', $request->query('id', 0));
+        $id = (int) $request->input('id', 0);
 
         if ($id > 0) {
             $admin = Admin::find($id);

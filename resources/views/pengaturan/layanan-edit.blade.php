@@ -58,7 +58,7 @@
                                     <div class="form-text">Kosongkan bila tidak ingin mengganti foto lama.</div>
                                     @if ($row->foto)
                                         <div class="mt-2">
-                                            <img src="{{ asset('assets/img/' . $fotoDir . '/' . $row->foto) }}" class="img-thumbnail" alt="Foto saat ini" style="max-height:110px;object-fit:cover">
+                                            <img src="{{ asset('assets/img/' . $fotoDir . '/' . $row->foto) }}" class="img-thumbnail admin-thumb" alt="Foto saat ini">
                                             <div class="text-muted small">{{ $row->foto }}</div>
                                         </div>
                                     @endif
@@ -69,7 +69,7 @@
                                     <div class="form-text">Kosongkan bila tidak ingin mengganti gambar lama.</div>
                                     @if ($row->gambar)
                                         <div class="mt-2">
-                                            <img src="{{ asset('assets/img/' . $gambarDir . '/' . $row->gambar) }}" class="img-thumbnail" alt="Gambar saat ini" style="max-height:110px;object-fit:cover">
+                                            <img src="{{ asset('assets/img/' . $gambarDir . '/' . $row->gambar) }}" class="img-thumbnail admin-thumb" alt="Gambar saat ini">
                                             <div class="text-muted small">{{ $row->gambar }}</div>
                                         </div>
                                     @endif
@@ -93,7 +93,7 @@
                                     <div class="form-text">Kosongkan bila tidak ingin mengganti foto lama.</div>
                                     @if ($row->foto)
                                         <div class="mt-2">
-                                            <img src="{{ asset('assets/img/' . $fotoDir . '/' . $row->foto) }}" class="img-thumbnail" alt="Foto saat ini" style="max-height:110px;object-fit:cover">
+                                            <img src="{{ asset('assets/img/' . $fotoDir . '/' . $row->foto) }}" class="img-thumbnail admin-thumb" alt="Foto saat ini">
                                             <div class="text-muted small">{{ $row->foto }}</div>
                                         </div>
                                     @endif
@@ -117,7 +117,7 @@
                                     <div class="form-text">Kosongkan bila tidak ingin mengganti foto lama.</div>
                                     @if ($row->foto)
                                         <div class="mt-2">
-                                            <img src="{{ asset('assets/img/' . $fotoDir . '/' . $row->foto) }}" class="img-thumbnail" alt="Foto saat ini" style="max-height:110px;object-fit:cover">
+                                            <img src="{{ asset('assets/img/' . $fotoDir . '/' . $row->foto) }}" class="img-thumbnail admin-thumb" alt="Foto saat ini">
                                             <div class="text-muted small">{{ $row->foto }}</div>
                                         </div>
                                     @endif

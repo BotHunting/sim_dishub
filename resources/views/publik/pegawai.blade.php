@@ -33,7 +33,7 @@
                 @forelse($testimoni_pegawai as $t)
                     <div class="col-lg-4 col-md-6 member" data-aos="fade-up" data-aos-delay="100">
                         <div class="member-img">
-                            <img src="{{ asset('assets/img/team/' . $t->foto) }}" class="img-fluid" alt="">
+                            <img src="{{ asset('assets/img/team/' . $t->foto) }}" class="img-fluid foto-pegawai" alt="">
                         </div>
                         <div class="member-info text-center">
                             <h4>{{ $t->nama }}</h4>

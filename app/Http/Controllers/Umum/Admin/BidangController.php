@@ -81,7 +81,7 @@ class BidangController extends Controller
         return redirect('/umum/admin/bidang')->with('success', 'Bidang berhasil diperbarui.');
     }
 
-    public function destroy(int $id)
+    public function destroy(Request $request, int $id)
     {
         if (auth()->user()->rules === 'Staff') {
             abort(403);
@@ -91,7 +91,9 @@ class BidangController extends Controller
             AuditService::log('umum', 'hapus', 'bidang', $id, 'Hapus data bidang');
         }
 
-        return redirect()->back()->with(
+        $returnUrl = safe_return_url($request->input('return', $request->query('return', '')), '/umum/admin/bidang');
+
+        return redirect($returnUrl)->with(
             $deleted ? 'success' : 'error',
             $deleted ? 'Data berhasil dihapus.' : 'Gagal menghapus data.'
         );

@@ -33,16 +33,26 @@
                             <textarea class="form-control" id="keterangan" name="keterangan" rows="3" required>{{ $isEdit ? $row->keterangan : '' }}</textarea>
                         </div>
                         <div class="mb-3">
-                            <label for="foto" class="form-label">Foto{{ $isEdit ? ' <small class="text-muted">(kosongkan jika tidak diganti)</small>' : '' }}</label>
-                            <input type="file" class="form-control" id="foto" name="foto" accept="image/*" {{ $isEdit ? '' : 'required' }}>
+                            <label for="foto" class="form-label">Link Foto (URL) — kosongkan jika tidak diganti</label>
+                            <input type="url" class="form-control" id="foto" name="foto" placeholder="https://example.com/foto.jpg" value="{{ old('foto', $row->foto ?? '') }}">
+                            <div class="form-text">Kosongkan jika tidak diganti. Wajib URL http:// atau https://.</div>
                             @if($isEdit)
                                 @php
-                                    $fotoDb = trim((string) $row->foto);
-                                    $fotoUrl = $fotoDb !== '' ? asset('assets/img/terminal/' . basename($fotoDb)) : '';
-                                    $fotoExists = $fotoUrl !== '' && is_file(public_path('assets/img/terminal/' . basename($fotoDb)));
+                                    $fotoVal = trim((string) ($row->foto ?? ''));
+                                    $fotoSrc = '';
+                                    if ($fotoVal !== '') {
+                                        if (str_starts_with($fotoVal, 'http://') || str_starts_with($fotoVal, 'https://')) {
+                                            $fotoSrc = $fotoVal;
+                                        } else {
+                                            $p = public_path('assets/img/terminal/' . basename($fotoVal));
+                                            if (is_file($p)) {
+                                                $fotoSrc = asset('assets/img/terminal/' . basename($fotoVal));
+                                            }
+                                        }
+                                    }
                                 @endphp
-                                @if($fotoExists)
-                                    <div class="mt-2"><img src="{{ $fotoUrl }}" class="rounded border" width="90" height="90" style="object-fit:cover"><div class="form-text">Foto saat ini</div></div>
+                                @if($fotoSrc !== '')
+                                    <div class="mt-2"><img src="{{ $fotoSrc }}" class="rounded border admin-thumb" width="90" height="90" onerror="this.style.display='none'"><div class="form-text">Foto saat ini</div></div>
                                 @endif
                             @endif
                         </div>

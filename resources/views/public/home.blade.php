@@ -3,7 +3,7 @@
 @section('content')
     <!-- Hero Section -->
     <section id="hero" class="hero section">
-        <img src="{{ asset('assets/img/hero-bg.jpg') }}" alt="" data-aos="fade-in">
+        <img src="{{ asset('assets/img/hero-bg.jpg') }}" class="hero-banner-img" alt="" data-aos="fade-in">
         <div class="container">
             <h2 data-aos="fade-up" data-aos-delay="100">Sistem Informasi,<br>{{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}</h2>
             <p data-aos="fade-up" data-aos-delay="200">{{ $instansi->tagline_hero }}</p>
@@ -26,7 +26,7 @@
         <div class="container">
             <div class="row gy-4">
                 <div class="col-lg-6 order-1 order-lg-2" data-aos="fade-up" data-aos-delay="100">
-                    <img src="{{ asset('assets/img/about.jpg') }}" class="img-fluid" alt="">
+                    <img src="{{ asset('assets/img/about.jpg') }}" class="img-fluid content-photo" alt="">
                 </div>
                 <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
                     <h3>Visi dan Misi</h3>
@@ -206,7 +206,7 @@
                     @endphp
                     <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="zoom-in" data-aos-delay="100">
                         <div class="course-item">
-                            <img src="{{ asset('assets/img/pelayanan/' . $row->gambar) }}" class="img-fluid" alt="">
+                            <img src="{{ asset('assets/img/pelayanan/' . $row->gambar) }}" class="img-fluid card-photo" alt="">
                             <div class="course-content">
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <p class="category">{{ $row->sebutan }}</p>
@@ -216,7 +216,7 @@
                                 <p class="description">{{ $row->keterangan }}</p>
                                 <div class="trainer d-flex justify-content-between align-items-center">
                                     <div class="trainer-profile d-flex align-items-center">
-                                        <img src="{{ asset('assets/img/trainers/' . $row->foto) }}" class="img-fluid" alt="">
+                                        <img src="{{ asset('assets/img/trainers/' . $row->foto) }}" class="img-fluid foto-pegawai-sm" alt="">
                                         <a href="{{ url('/publik/pegawai') }}" class="trainer-link">{{ $row->pejabat }}</a>
                                     </div>
                                 </div>
@@ -241,7 +241,7 @@
                 @forelse($testimoni_home as $row)
                     <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
                         <div class="member">
-                            <img src="{{ asset('assets/img/testihome/' . $row->foto) }}" class="img-fluid" alt="">
+                            <img src="{{ asset('assets/img/testihome/' . $row->foto) }}" class="img-fluid foto-pegawai" alt="">
                             <div class="member-content">
                                 <h4>{{ $row->nama }}</h4>
                                 <span>{{ $row->jabatan }}</span>

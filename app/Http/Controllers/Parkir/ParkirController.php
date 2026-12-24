@@ -60,21 +60,19 @@ class ParkirController extends Controller
             ]);
         }
 
-        $namaFoto = null;
-        $up = $this->parkirHandleUpload($request, 'foto', 'parkir');
-        if ($up['error']) {
+        $foto = trim((string) $request->input('foto', ''));
+        if ($foto !== '' && !preg_match('~^https?://~i', $foto)) {
             return view('parkir.crud-tambah-parkir', [
                 'lokasi'     => $lokasi,
                 'alamat'     => $alamat,
                 'keterangan' => $keterangan,
-                'err'        => 'Upload foto gagal. Pastikan file gambar maksimal 5MB.',
+                'err'        => 'Link foto tidak valid. Gunakan URL http:// atau https://.',
                 'return_url' => $this->parkirReturnUrl(
                     $request->input('return', $request->query('return')),
                     '/parkir/info'
                 ),
             ]);
         }
-        $namaFoto = $up['name'];
 
         try {
             $lokasiUc = mb_strtoupper($lokasi, 'UTF-8');
@@ -82,7 +80,7 @@ class ParkirController extends Controller
                 'lokasi'     => $lokasiUc,
                 'alamat'     => $alamat,
                 'keterangan' => $keterangan,
-                'foto'       => $namaFoto ?? '',
+                'foto'       => $foto ?? '',
             ]);
             AuditService::log('parkir', 'tambah_parkir', 'parkir', null, 'Lokasi: ' . $lokasiUc);
             return redirect('/parkir/info')->with('flash_success', 'Lokasi parkir ' . $lokasiUc . ' berhasil ditambahkan.');
@@ -161,8 +159,8 @@ class ParkirController extends Controller
             'keterangan' => $keterangan,
         ];
 
-        $up = $this->parkirHandleUpload($request, 'foto', 'parkir');
-        if ($up['error']) {
+        $foto = trim((string) $request->input('foto', ''));
+        if ($foto !== '' && !preg_match('~^https?://~i', $foto)) {
             return view('parkir.crud-edit-parkir', [
                 'row'        => $row,
                 'id'         => $id,
@@ -170,15 +168,16 @@ class ParkirController extends Controller
                 'alamat'     => $alamat,
                 'keterangan' => $keterangan,
                 'foto_url'   => $this->parkirFotoUrl($row->foto, 'parkir'),
-                'err'        => 'Upload foto gagal. Pastikan file gambar maksimal 5MB.',
+                'err'        => 'Link foto tidak valid. Gunakan URL http:// atau https://.',
                 'return_url' => $this->parkirReturnUrl(
                     $request->input('return', $request->query('return')),
                     '/parkir/info'
                 ),
             ]);
         }
-        if ($up['name'] !== null) {
-            $data['foto'] = $up['name'];
+        if ($foto !== '') {
+            $data['foto'] = $foto;
+        }
         }
 
         try {

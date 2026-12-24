@@ -283,9 +283,8 @@ class DashboardController extends Controller
     }
 
     /**
-     * hapus.php — hapus data PKB terpusat.
-     * GET/POST/DELETE ?layanan=<key>&id=<id>&kembali=<redirect>
-     * (GET memakai ?csrf_token= token sesi, padanan csrf_verify_request).
+     * hapus.php — hapus data PKB terpusat via DELETE + CSRF.
+     * ?layanan=<key>&id=<id>&kembali=<redirect>
      */
     public function hapus(Request $request)
     {
@@ -296,14 +295,6 @@ class DashboardController extends Controller
 
         if (!isset(PkbService::LAYANAN[$layanan]) || $id <= 0) {
             return redirect('/pkb/dashboard?status=invalid');
-        }
-
-        // CSRF: POST/DELETE divalidasi middleware; GET memerlukan csrf_token query
-        if ($request->isMethod('get')) {
-            $token = (string) $request->query('csrf_token', '');
-            if ($token === '' || !hash_equals((string) csrf_token(), $token)) {
-                abort(419, 'Sesi kedaluwarsa atau token tidak valid. Muat ulang halaman.');
-            }
         }
 
         try {

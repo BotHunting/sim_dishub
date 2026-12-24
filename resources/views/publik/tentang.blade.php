@@ -32,7 +32,7 @@
         <div class="container">
             <div class="row gy-4">
                 <div class="col-lg-6 order-1 order-lg-2" data-aos="fade-up" data-aos-delay="100">
-                    <img src="{{ asset('assets/img/about-2.jpg') }}" class="img-fluid" alt="">
+                    <img src="{{ asset('assets/img/about-2.jpg') }}" class="img-fluid content-photo" alt="">
                 </div>
                 <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
                     <h3>Sistem Informasi {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}</h3>
@@ -120,7 +120,7 @@
                         <div class="swiper-slide">
                             <div class="testimonial-wrap">
                                 <div class="testimonial-item">
-                                    <img src="{{ asset('assets/img/testimonials/' . $t->foto) }}" class="testimonial-img" alt="{{ $t->nama }}">
+                                    <img src="{{ asset('assets/img/testimonials/' . $t->foto) }}" class="testimonial-img foto-pegawai" alt="{{ $t->nama }}">
                                     <h3>{{ $t->nama }}</h3>
                                     <h4>{{ $t->jabatan }}</h4>
                                     <div class="stars">

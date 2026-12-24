@@ -12,7 +12,7 @@
 @section('content')
     <!-- Hero Section -->
     <section id="hero" class="hero section">
-        <img src="{{ asset('assets/img/hero-bg.jpg') }}" alt="" data-aos="fade-in">
+        <img src="{{ asset('assets/img/hero-bg.jpg') }}" class="hero-banner-img" alt="" data-aos="fade-in">
         <div class="container">
             <h2 data-aos="fade-up" data-aos-delay="100">Unit Pelaksana Teknis<br>Pengujian Kendaraan Bermotor
             </h2>
@@ -32,7 +32,7 @@
             <div class="row gy-4">
 
                 <div class="col-lg-6 order-1 order-lg-2" data-aos="fade-up" data-aos-delay="100">
-                    <img src="{{ asset('assets/img/about.jpg') }}" class="img-fluid" alt="">
+                    <img src="{{ asset('assets/img/about.jpg') }}" class="img-fluid content-photo" alt="">
                 </div>
 
                 <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
@@ -248,7 +248,7 @@
 
                 <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="zoom-in" data-aos-delay="100">
                     <div class="course-item">
-                        <img src="{{ asset('assets/img/course-1.jpg') }}" class="img-fluid" alt="...">
+                        <img src="{{ asset('assets/img/course-1.jpg') }}" class="img-fluid card-photo" alt="...">
                         <div class="course-content">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <p class="category">Mutasi</p>
@@ -259,7 +259,7 @@
                                 untuk mutasi kendaraan.</p>
                             <div class="trainer d-flex justify-content-between align-items-center">
                                 <div class="trainer-profile d-flex align-items-center">
-                                    <img src="{{ asset('assets/img/trainers/trainer-1-2.jpg') }}" class="img-fluid" alt="">
+                                    <img src="{{ asset('assets/img/trainers/trainer-1-2.jpg') }}" class="img-fluid foto-pegawai-sm" alt="">
                                     <a href="" class="trainer-link">Yulianto</a>
                                 </div>
                                 <div class="trainer-rank d-flex align-items-center">
@@ -275,7 +275,7 @@
                 <div class="col-lg-4 col-md-6 d-flex align-items-stretch mt-4 mt-md-0" data-aos="zoom-in"
                     data-aos-delay="200">
                     <div class="course-item">
-                        <img src="{{ asset('assets/img/course-2.jpg') }}" class="img-fluid" alt="...">
+                        <img src="{{ asset('assets/img/course-2.jpg') }}" class="img-fluid card-photo" alt="...">
                         <div class="course-content">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <p class="category">Numpang Uji</p>
@@ -286,7 +286,7 @@
                                 dan tenaga Anda.</p>
                             <div class="trainer d-flex justify-content-between align-items-center">
                                 <div class="trainer-profile d-flex align-items-center">
-                                    <img src="{{ asset('assets/img/trainers/trainer-2-2.jpg') }}" class="img-fluid" alt="">
+                                    <img src="{{ asset('assets/img/trainers/trainer-2-2.jpg') }}" class="img-fluid foto-pegawai-sm" alt="">
                                     <a href="" class="trainer-link">Silfi Maulidatur Rohmah</a>
                                 </div>
                                 <div class="trainer-rank d-flex align-items-center">
@@ -302,7 +302,7 @@
                 <div class="col-lg-4 col-md-6 d-flex align-items-stretch mt-4 mt-lg-0" data-aos="zoom-in"
                     data-aos-delay="300">
                     <div class="course-item">
-                        <img src="{{ asset('assets/img/course-3.jpg') }}" class="img-fluid" alt="...">
+                        <img src="{{ asset('assets/img/course-3.jpg') }}" class="img-fluid card-photo" alt="...">
                         <div class="course-content">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <p class="category">Rubah Bentuk</p>
@@ -313,7 +313,7 @@
                                 untuk rubah bentuk kendaraan.</p>
                             <div class="trainer d-flex justify-content-between align-items-center">
                                 <div class="trainer-profile d-flex align-items-center">
-                                    <img src="{{ asset('assets/img/trainers/trainer-3-2.jpg') }}" class="img-fluid" alt="">
+                                    <img src="{{ asset('assets/img/trainers/trainer-3-2.jpg') }}" class="img-fluid foto-pegawai-sm" alt="">
                                     <a href="" class="trainer-link">Patriot Teguh</a>
                                 </div>
                                 <div class="trainer-rank d-flex align-items-center">
@@ -341,7 +341,7 @@
 
                 <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="100">
                     <div class="member">
-                        <img src="{{ asset('assets/img/trainers/trainer-1.jpg') }}" class="img-fluid" alt="">
+                        <img src="{{ asset('assets/img/trainers/trainer-1.jpg') }}" class="img-fluid foto-pegawai" alt="">
                         <div class="member-content">
                             <h4>Dwi Feri Ardiansyah</h4>
                             <span>Kepala {{ $instansi->nama_singkat }}</span>
@@ -361,7 +361,7 @@
 
                 <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="200">
                     <div class="member">
-                        <img src="{{ asset('assets/img/trainers/trainer-2.jpg') }}" class="img-fluid" alt="">
+                        <img src="{{ asset('assets/img/trainers/trainer-2.jpg') }}" class="img-fluid foto-pegawai" alt="">
                         <div class="member-content">
                             <h4>Yulianto</h4>
                             <span>Administrasi Pengujian</span>
@@ -381,7 +381,7 @@
 
                 <div class="col-lg-4 col-md-6 d-flex" data-aos="fade-up" data-aos-delay="300">
                     <div class="member">
-                        <img src="{{ asset('assets/img/trainers/trainer-3.jpg') }}" class="img-fluid" alt="">
+                        <img src="{{ asset('assets/img/trainers/trainer-3.jpg') }}" class="img-fluid foto-pegawai" alt="">
                         <div class="member-content">
                             <h4>Patriot Teguh</h4>
                             <span>Penguji Kendaraan Bermotor</span>

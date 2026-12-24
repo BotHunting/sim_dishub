@@ -14,7 +14,7 @@
                 @if($foto_url !== '')
                     <div class="mb-3">
                         <label class="form-label">Foto Saat Ini</label><br>
-                        <img src="{{ $foto_url }}" alt="" class="img-thumbnail" style="max-height:160px" onerror="this.style.display='none'">
+                        <img src="{{ $foto_url }}" alt="" class="img-thumbnail admin-thumb" onerror="this.style.display='none'">
                     </div>
                 @endif
                 <form method="POST" action="{{ url('/parkir/edit-parkir?id=' . $id) }}" enctype="multipart/form-data">

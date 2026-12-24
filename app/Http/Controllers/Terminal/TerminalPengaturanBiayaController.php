@@ -106,14 +106,10 @@ class TerminalPengaturanBiayaController extends Controller
     }
 
     /**
-     * Hapus satu tarif (GET + token CSRF — pola lama pengaturan_biaya.php).
+     * Hapus satu tarif — DELETE + CSRF (form).
      */
     public function hapus(Request $request, int $id)
     {
-        if (! hash_equals((string) csrf_token(), (string) $request->query('token', ''))) {
-            abort(403);
-        }
-
         $this->ensureTableAndSeed();
 
         $tarif = TarifTerminal::find($id);

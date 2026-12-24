@@ -13,7 +13,7 @@
 @section('content')
     <!-- Hero Section -->
     <section id="hero" class="hero section">
-        <img src="{{ asset('assets/img/hero-bg.jpg') }}" alt="" data-aos="fade-in">
+        <img src="{{ asset('assets/img/hero-bg.jpg') }}" class="hero-banner-img" alt="" data-aos="fade-in">
         <div class="container">
             <h2 data-aos="fade-up" data-aos-delay="100">Selamat datang di website Tata Usaha,<br>{{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}</h2>
             <p data-aos="fade-up" data-aos-delay="200">Website ini dibuat untuk memberikan informasi dan layanan kepada masyarakat terkait dengan tugas dan fungsi {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }}</p>
@@ -28,7 +28,7 @@
         <div class="container">
             <div class="row gy-4">
                 <div class="col-lg-6 order-1 order-lg-2" data-aos="fade-up" data-aos-delay="100">
-                    <img src="{{ asset('assets/img/about.jpg') }}" class="img-fluid" alt="">
+                    <img src="{{ asset('assets/img/about.jpg') }}" class="img-fluid content-photo" alt="">
                 </div>
                 <div class="col-lg-6 order-2 order-lg-1 content" data-aos="fade-up" data-aos-delay="200">
                     <h3>Fitur Utama</h3>

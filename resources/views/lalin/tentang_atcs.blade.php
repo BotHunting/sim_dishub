@@ -10,9 +10,9 @@
 @section('title', 'Tentang CCTV Pelayanan ' . $instansi->nama_singkat . '')
 
 @section('content')
-    <div class="banner text-white text-center py-5" style="background-color:#333;">
+    <div class="banner text-white text-center py-5" style="background: linear-gradient(120deg, #0f172a 0%, #0f4c81 100%);">
         <div class="container">
-            <h1 class="mb-3">Tentang CCTV Pelayanan {{ $instansi->nama_singkat }}</h1>
+            <h1 class="mb-3" style="color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.3);">Tentang CCTV Pelayanan {{ $instansi->nama_singkat }}</h1>
         </div>
     </div>
 

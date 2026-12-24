@@ -21,7 +21,7 @@
     @stack('styles')
 </head>
 
-<body>
+<body data-img-placeholder="{{ asset('assets/img/placeholder.svg') }}">
     <header id="header" class="header d-flex align-items-center sticky-top">
         <div class="container-fluid container-xl position-relative d-flex align-items-center">
 
@@ -158,6 +158,7 @@
     <script src="{{ asset('assets/js/vehicle-format.js') }}"></script>
     <script src="{{ asset('assets/js/main.js') }}"></script>
     <script src="{{ asset('assets/js/modern.js') }}"></script>
+    <script src="{{ asset('assets/js/img-fallback.js') }}"></script>
     @stack('scripts')
 </body>
 

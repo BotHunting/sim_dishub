@@ -67,7 +67,12 @@
                                 @if (! $isStaff)
                                     <td class="text-end text-nowrap">
                                         <a href="{{ url('/umum/admin/edit-laporan') }}?id={{ (int) $row->id }}" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
-                                        <a href="{{ url('/umum/admin/laporan') }}?aksi=hapus&csrf_token={{ csrf_token() }}&id={{ (int) $row->id }}" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus data ini?')"><i class="bi bi-trash"></i></a>
+                                        <form method="POST" action="{{ url('/umum/admin/laporan/' . (int) $row->id) }}" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <input type="hidden" name="return" value="{{ request()->getRequestUri() }}">
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="bi bi-trash"></i></button>
+                                        </form>
                                     </td>
                                 @endif
                             </tr>

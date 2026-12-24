@@ -9,7 +9,7 @@
         <p class="text-muted mb-0">Peran: <span class="badge bg-primary">{{ $role_label }}</span> — berikut hal yang perlu tindakan Anda.</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-        <a href="{{ url('/umum/admin/surat/tambah') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Tambah Surat</a>
+        <a href="{{ url('/umum/admin/tambah-surat') }}" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i> Tambah Surat</a>
         <a href="{{ url('/umum/admin/pelayanan') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i> Pelayanan</a>
         <a href="{{ url('/pkb/pengajuan') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i> Input PKB</a>
         <a href="{{ url('/lalin/cctv') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-lg me-1"></i> Upload CCTV</a>
@@ -34,7 +34,7 @@
         </a>
     </div>
     <div class="col-6 col-md-3">
-        <a href="{{ url('/umum/admin/pinjaman') }}" class="text-decoration-none">
+        <a href="{{ url('/umum/admin/peminjaman') }}" class="text-decoration-none">
             <div class="card border-info h-100"><div class="card-body text-center">
                 <h2 class="mb-0 text-info">{{ $stat['pinjaman_aktif'] }}</h2>
                 <small class="text-muted">Peminjaman Aktif</small>
@@ -56,10 +56,10 @@
     @php
         $modul = [
             ['Tata Usaha', 'Surat, disposisi, kepegawaian & inventaris', '/umum/admin', 'bi-briefcase', '#5578ff'],
-            ['Terminal & Angkutan', 'Armada, retribusi & jadwal terminal', '/terminal', 'bi-bus-front', '#e80368'],
-            ['Perparkiran & Retribusi', 'Lokasi parkir, pembayaran & laporan', '/parkir', 'bi-p-circle', '#47aeff'],
+            ['Terminal & Angkutan', 'Armada, retribusi & jadwal terminal', '/terminal/info-terminal', 'bi-bus-front', '#e80368'],
+            ['Perparkiran & Retribusi', 'Lokasi parkir, pembayaran & laporan', '/parkir/info', 'bi-p-circle', '#47aeff'],
             ['Pengujian Kendaraan (PKB)', 'Rekomendasi mutasi, numpang uji & rubah', '/pkb/dashboard', 'bi-car-front', '#e361ff'],
-            ['Lalu Lintas & CCTV', 'Live CCTV, ATCS & rekayasa lalu lintas', '/lalin', 'bi-camera-video', '#ffbb2c'],
+            ['Lalu Lintas & CCTV', 'Live CCTV, ATCS & rekayasa lalu lintas', '/lalin/cctv', 'bi-camera-video', '#ffbb2c'],
         ];
     @endphp
     @foreach($modul as [$judul, $desc, $url, $icon, $warna])

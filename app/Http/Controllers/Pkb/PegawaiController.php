@@ -199,14 +199,6 @@ class PegawaiController extends Controller
     {
         $id = (int) $request->input('id', 0);
 
-        // GET memakai csrf_token query (padanan csrf_verify_request)
-        if ($request->isMethod('get')) {
-            $token = (string) $request->query('csrf_token', '');
-            if ($token === '' || !hash_equals((string) csrf_token(), $token)) {
-                abort(419, 'Sesi kedaluwarsa atau token tidak valid. Muat ulang halaman.');
-            }
-        }
-
         if ($id > 0) {
             $pegawai = PegawaiPkb::find($id);
             try {

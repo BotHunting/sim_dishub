@@ -190,7 +190,7 @@
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
                                             @if ($foto_url !== '')
-                                                <img src="{{ $foto_url }}" alt="" class="rounded-circle border" width="40" height="40" style="object-fit:cover" onerror="this.style.display='none'">
+                                                <img src="{{ $foto_url }}" alt="" class="foto-pegawai-sm border" onerror="this.style.display='none'">
                                             @endif
                                             <span class="fw-semibold">{{ $p->nama }}</span>
                                         </div>

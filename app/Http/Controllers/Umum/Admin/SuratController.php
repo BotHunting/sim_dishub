@@ -130,7 +130,7 @@ class SuratController extends Controller
     }
 
     /** Hapus surat. */
-    public function destroy(int $id)
+    public function destroy(Request $request, int $id)
     {
         if (auth()->user()->rules === 'Staff') {
             abort(403);
@@ -140,7 +140,9 @@ class SuratController extends Controller
             AuditService::log('umum', 'hapus', 'suratmenyurat', $id, 'Hapus data suratmenyurat');
         }
 
-        return redirect()->back()->with(
+        $returnUrl = safe_return_url($request->input('return', $request->query('return', '')), '/umum/admin/surat-menyurat');
+
+        return redirect($returnUrl)->with(
             $deleted ? 'success' : 'error',
             $deleted ? 'Data berhasil dihapus.' : 'Gagal menghapus data.'
         );

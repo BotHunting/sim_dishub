@@ -68,7 +68,12 @@
                                             <span class="small fw-semibold text-truncate">{{ $video->lokasi }}</span>
                                             <span class="text-nowrap">
                                                 <a href="{{ url('/lalin/edit_video?id=' . $video->id) }}" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
-                                                <a href="{{ url('/lalin/hapus_video?id=' . $video->id . '&csrf_token=' . csrf_token()) }}" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus kamera ini?')"><i class="bi bi-trash"></i></a>
+                                                <form method="POST" action="{{ url('/lalin/hapus_video') }}" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus kamera ini?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <input type="hidden" name="id" value="{{ $video->id }}">
+                                                    <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="bi bi-trash"></i></button>
+                                                </form>
                                             </span>
                                         </div>
                                     </div>

@@ -25,24 +25,6 @@ class LaporanTuController extends Controller
     // ── Daftar laporan (laporan.php) + ekspor CSV (?ekspor=csv) ──────────
     public function laporan(Request $request)
     {
-        if ($request->query('aksi') === 'hapus') {
-            abort_unless(hash_equals(csrf_token(), (string) $request->query('csrf_token')), 419);
-            $id = (int) $request->query('id');
-            $row = Laporan::find($id);
-            $ok = false;
-            if ($row) {
-                $ok = (bool) $row->delete();
-                if ($ok) {
-                    AuditService::log('umum', 'hapus', 'laporan', $id, 'Hapus data laporan');
-                }
-            }
-            session()->flash($ok ? 'flash_success' : 'flash_error', $ok
-                ? 'Data berhasil dihapus.'
-                : 'Gagal menghapus data.');
-
-            return redirect('/umum/admin/laporan');
-        }
-
         $query = Laporan::where('status', '!=', 'Approved')->orderByDesc('tanggal');
 
         if ($request->query('ekspor') === 'csv') {
@@ -57,6 +39,27 @@ class LaporanTuController extends Controller
             'activeMenu' => 'tu-laporan',
             'pageTitle'  => 'Laporan Tata Usaha',
         ]);
+    }
+
+    /**
+     * Hapus laporan (DELETE + CSRF), kembali ke halaman asal via safe_return_url.
+     */
+    public function destroy(Request $request, int $id)
+    {
+        $returnUrl = $this->safeReturn($request, '/umum/admin/laporan');
+        $row = Laporan::find($id);
+        $ok = false;
+        if ($row) {
+            $ok = (bool) $row->delete();
+            if ($ok) {
+                AuditService::log('umum', 'hapus', 'laporan', $id, 'Hapus data laporan');
+            }
+        }
+        session()->flash($ok ? 'flash_success' : 'flash_error', $ok
+            ? 'Data berhasil dihapus.'
+            : 'Gagal menghapus data.');
+
+        return redirect($returnUrl);
     }
 
     /** Ekspor CSV — anti formula-injection + UTF-8 BOM + text/csv. */

@@ -40,7 +40,7 @@
             @forelse($petugas as $p)
                 <div class="col-lg-4 col-md-6 member" data-aos="fade-up" data-aos-delay="100">
                     <div class="member-img">
-                        <img src="{{ asset('assets/img/petugas/' . $p->nip . '.jpg') }}" class="img-fluid" alt="{{ $p->nama }}">
+                        <img src="{{ asset('assets/img/petugas/' . $p->nip . '.jpg') }}" class="img-fluid foto-pegawai" alt="{{ $p->nama }}">
                         <div class="social">
                             <a href="#"><i class="bi bi-twitter"></i></a>
                             <a href="#"><i class="bi bi-facebook"></i></a>

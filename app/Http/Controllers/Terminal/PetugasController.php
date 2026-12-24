@@ -46,13 +46,10 @@ class PetugasController extends Controller
                 ->with('flash_error', 'Data form tidak lengkap. Periksa kembali isian.');
         }
 
-        $fotoName = null;
-        if ($request->hasFile('foto') && $request->file('foto')->getSize() > 0) {
-            $fotoName = TerminalService::saveUpload($request->file('foto'), 'petugas');
-            if ($fotoName === null) {
-                return redirect('/terminal/tambah-petugas')
-                    ->with('flash_error', 'Upload foto gagal. Pastikan file gambar maksimal 5MB.');
-            }
+        $foto = trim((string) $request->input('foto', ''));
+        if ($foto !== '' && !preg_match('~^https?://~i', $foto)) {
+            return redirect('/terminal/tambah-petugas')
+                ->with('flash_error', 'Link foto tidak valid. Gunakan URL http:// atau https://.');
         }
 
         try {
@@ -62,7 +59,7 @@ class PetugasController extends Controller
                 'jabatan'      => $jabatan,
                 'jadwal_kerja' => $jadwalKerja,
                 'telepon'      => $telepon,
-                'foto'         => (string) $fotoName, // kolom BLOB NOT NULL — simpan nama file
+                'foto'         => $foto,
             ]);
         } catch (\Throwable $e) {
             report($e);
@@ -107,13 +104,10 @@ class PetugasController extends Controller
         $jadwalKerja  = trim((string) $request->input('jadwal_kerja', ''));
         $telepon      = trim((string) $request->input('telepon', ''));
 
-        $fotoName = null;
-        if ($request->hasFile('foto') && $request->file('foto')->getSize() > 0) {
-            $fotoName = TerminalService::saveUpload($request->file('foto'), 'petugas');
-            if ($fotoName === null) {
-                return redirect('/terminal/edit-petugas?id=' . $row->id)
-                    ->with('flash_error', 'Upload foto gagal. Pastikan file gambar maksimal 5MB.');
-            }
+        $foto = trim((string) $request->input('foto', ''));
+        if ($foto !== '' && !preg_match('~^https?://~i', $foto)) {
+            return redirect('/terminal/edit-petugas?id=' . $row->id)
+                ->with('flash_error', 'Link foto tidak valid. Gunakan URL http:// atau https://.');
         }
 
         $data = [
@@ -123,8 +117,8 @@ class PetugasController extends Controller
             'jadwal_kerja' => $jadwalKerja,
             'telepon'      => $telepon,
         ];
-        if ($fotoName !== null) {
-            $data['foto'] = $fotoName;
+        if ($foto !== '') {
+            $data['foto'] = $foto;
         }
 
         $ok = DB::table('petugas')->where('id', $row->id)->update($data) !== false;
@@ -138,15 +132,10 @@ class PetugasController extends Controller
                 $ok ? 'Data petugas berhasil diperbarui.' : 'Gagal memperbarui data petugas.');
     }
 
-    /** hapus_petugas.php — DELETE atau GET + ?csrf_token=. */
+    /** hapus_petugas.php — DELETE + CSRF. */
     public function destroy(Request $request)
     {
-        if ($request->isMethod('get')
-            && !hash_equals((string) csrf_token(), (string) $request->query('csrf_token', ''))) {
-            abort(419);
-        }
-
-        $id = (int) $request->input('id', $request->query('id', 0));
+        $id = (int) $request->input('id', 0);
         if ($id <= 0) {
             return redirect('/terminal/laporan?delete=error');
         }

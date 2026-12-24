@@ -32,7 +32,7 @@
                         <td>{{ $data->tahun }}</td>
                         <td>
                             @if($fotoNama !== '')
-                                <img src="{{ url('/umum/templates/pengelolaan/' . rawurlencode($fotoNama)) }}" alt="Foto Barang" style="max-width: 100px;">
+                                <img src="{{ url('/umum/templates/pengelolaan/' . rawurlencode($fotoNama)) }}" alt="Foto Barang" class="admin-thumb admin-thumb-sm" loading="lazy">
                             @else
                                 <span class="text-muted">Foto tidak tersedia</span>
                             @endif

@@ -30,32 +30,14 @@ trait ParkirCrudHelpers
      */
     private function parkirHandleUpload(Request $request, string $field, string $subdir): array
     {
-        $file = $request->file($field);
-        if (!$file instanceof UploadedFile || !$file->isValid()) {
+        $foto = trim((string) $request->input($field, ''));
+        if ($foto === '') {
             return ['attempted' => false, 'name' => null, 'error' => false];
         }
-
-        $exts = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
-        $ext = strtolower($file->getClientOriginalExtension());
-        if ($file->getSize() <= 0 || $file->getSize() > 5242880
-            || !in_array($ext, $exts, true)
-            || @getimagesize($file->getRealPath()) === false) {
+        if (!preg_match('~^https?://~i', $foto)) {
             return ['attempted' => true, 'name' => null, 'error' => true];
         }
-
-        $dir = public_path('assets/img/' . trim($subdir, '/'));
-        if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
-        }
-        $filename = bin2hex(random_bytes(8)) . '.' . $ext;
-        try {
-            $file->move($dir, $filename);
-        } catch (\Throwable $e) {
-            report($e);
-            return ['attempted' => true, 'name' => null, 'error' => true];
-        }
-
-        return ['attempted' => true, 'name' => $filename, 'error' => false];
+        return ['attempted' => true, 'name' => $foto, 'error' => false];
     }
 
     /**

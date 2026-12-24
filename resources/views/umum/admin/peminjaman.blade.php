@@ -63,7 +63,12 @@
                                 @if (! $isStaff)
                                     <td class="text-end text-nowrap">
                                         @if ($row->status === 'Belum Dikembalikan')
-                                            <a href="{{ url('/umum/admin/peminjaman') }}?aksi=kembalikan&id={{ (int) $row->id }}&csrf_token={{ csrf_token() }}" class="btn btn-warning btn-sm" title="Kembalikan" onclick="return confirm('Tandai barang sudah dikembalikan?')"><i class="bi bi-arrow-counterclockwise"></i></a>
+                                            <form method="POST" action="{{ url('/umum/admin/peminjaman/' . (int) $row->id . '/kembalikan') }}" class="d-inline" onsubmit="return confirm('Tandai barang sudah dikembalikan?')">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="return" value="{{ request()->getRequestUri() }}">
+                                                <button type="submit" class="btn btn-warning btn-sm" title="Kembalikan"><i class="bi bi-arrow-counterclockwise"></i></button>
+                                            </form>
                                         @else
                                             <span class="text-muted small">-</span>
                                         @endif

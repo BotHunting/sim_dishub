@@ -63,17 +63,26 @@
                                 <input type="text" class="form-control" id="telepon" name="telepon" value="{{ $isEdit ? $row->telepon : '' }}" required>
                             </div>
                             <div class="col-12">
-                                <label for="foto" class="form-label">Foto{{ $isEdit ? ' <small class="text-muted">(kosongkan jika tidak diganti)</small>' : '' }}</label>
-                                <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
-                                <div class="form-text">JPG/PNG maks 5MB.</div>
+                                <label for="foto" class="form-label">Link Foto (URL) — kosongkan jika tidak diganti</label>
+                                <input type="url" class="form-control" id="foto" name="foto" placeholder="https://example.com/foto.jpg" value="{{ old('foto', $row->foto ?? '') }}">
+                                <div class="form-text">Kosongkan jika tidak diganti. Wajib URL http:// atau https://.</div>
                                 @if($isEdit)
                                     @php
-                                        $fotoDb = trim((string) $row->foto);
-                                        $fotoUrl = $fotoDb !== '' ? asset('assets/img/petugas/' . basename($fotoDb)) : '';
-                                        $fotoExists = $fotoUrl !== '' && is_file(public_path('assets/img/petugas/' . basename($fotoDb)));
+                                        $fotoVal = trim((string) ($row->foto ?? ''));
+                                        $fotoSrc = '';
+                                        if ($fotoVal !== '') {
+                                            if (str_starts_with($fotoVal, 'http://') || str_starts_with($fotoVal, 'https://')) {
+                                                $fotoSrc = $fotoVal;
+                                            } else {
+                                                $p = public_path('assets/img/petugas/' . basename($fotoVal));
+                                                if (is_file($p)) {
+                                                    $fotoSrc = asset('assets/img/petugas/' . basename($fotoVal));
+                                                }
+                                            }
+                                        }
                                     @endphp
-                                    @if($fotoExists)
-                                        <div class="mt-2"><img src="{{ $fotoUrl }}" class="rounded-circle border" width="80" height="80" style="object-fit:cover"><div class="form-text">Foto saat ini</div></div>
+                                    @if($fotoSrc !== '')
+                                        <div class="mt-2"><img src="{{ $fotoSrc }}" class="foto-pegawai-sm border" onerror="this.style.display='none'"><div class="form-text">Foto saat ini</div></div>
                                     @endif
                                 @endif
                             </div>

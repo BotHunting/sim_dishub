@@ -57,12 +57,12 @@
                                    value="{{ $mode === 'edit' ? (string) $pegawai->foto : '' }}">
                             <div class="form-text">Tempel link gambar (URL) foto pegawai. Kosongkan untuk tidak memakai gambar.</div>
                             <div class="mt-2" id="fotoPreviewWrap" style="display:none">
-                                <img id="fotoPreview" src="" alt="Preview" class="rounded border" width="90" height="90" style="object-fit:cover">
+                                <img id="fotoPreview" src="" alt="Preview" class="rounded border admin-thumb" width="90" height="90">
                                 <div class="form-text">Preview gambar</div>
                             </div>
                             @if($mode === 'edit' && !empty($pegawai->foto))
                                 <div class="mt-2" id="fotoLamaWrap">
-                                    <img id="fotoLama" src="{{ \Illuminate\Support\Str::startsWith((string) $pegawai->foto, ['http://','https://']) ? e($pegawai->foto) : asset('assets/img/trainers/' . basename((string) $pegawai->foto)) }}" alt="Foto saat ini" class="rounded border" width="90" height="90" style="object-fit:cover" onerror="this.closest('#fotoLamaWrap').style.display='none'">
+                                    <img id="fotoLama" src="{{ \Illuminate\Support\Str::startsWith((string) $pegawai->foto, ['http://','https://']) ? e($pegawai->foto) : asset('assets/img/trainers/' . basename((string) $pegawai->foto)) }}" alt="Foto saat ini" class="rounded border admin-thumb" width="90" height="90" onerror="this.closest('#fotoLamaWrap').style.display='none'">
                                     <div class="form-text">Foto tersimpan saat ini</div>
                                 </div>
                             @endif
@@ -118,13 +118,22 @@
     var foto = document.getElementById('foto');
     var prevWrap = document.getElementById('fotoPreviewWrap');
     var prev = document.getElementById('fotoPreview');
+    var placeholder = @json(asset('assets/img/placeholder.svg'));
     if (foto && prevWrap && prev) {
         var updatePreview = function () {
             var v = (foto.value || '').trim();
             if (/^https?:\/\//i.test(v)) {
+                prev.classList.remove('img-fallback');
+                prev.onerror = function () {
+                    this.onerror = null;
+                    this.src = placeholder;
+                    this.classList.add('img-fallback');
+                };
                 prev.src = v;
                 prevWrap.style.display = '';
             } else {
+                prev.onerror = null;
+                prev.classList.remove('img-fallback');
                 prevWrap.style.display = 'none';
                 prev.removeAttribute('src');
             }

@@ -281,13 +281,10 @@ class KendaraanController extends Controller
         return redirect('/terminal/info-terminal?pesan=edit_sukses');
     }
 
-    /** hapus_kendaraan_masuk.php — DELETE atau GET + ?csrf_token=. */
+    /** hapus_kendaraan_masuk.php — DELETE + CSRF. */
     public function hapusMasuk(Request $request)
     {
-        if ($request->isMethod('get') && !$this->csrfQueryValid($request)) {
-            abort(419);
-        }
-        $id = (int) $request->input('id', $request->query('id', 0));
+        $id = (int) $request->input('id', 0);
         if ($id <= 0) {
             return redirect('/terminal/info-terminal');
         }
@@ -300,13 +297,10 @@ class KendaraanController extends Controller
         return redirect('/terminal/info-terminal?pesan=' . ($ok ? 'hapus_sukses' : 'hapus_gagal'));
     }
 
-    /** hapus_kendaraan_keluar.php — DELETE atau GET + ?csrf_token=. */
+    /** hapus_kendaraan_keluar.php — DELETE + CSRF. */
     public function hapusKeluar(Request $request)
     {
-        if ($request->isMethod('get') && !$this->csrfQueryValid($request)) {
-            abort(419);
-        }
-        $id = (int) $request->input('id', $request->query('id', 0));
+        $id = (int) $request->input('id', 0);
         if ($id <= 0) {
             return redirect('/terminal/info-terminal');
         }
@@ -397,11 +391,6 @@ class KendaraanController extends Controller
         sort($list);
 
         return $list;
-    }
-
-    private function csrfQueryValid(Request $request): bool
-    {
-        return hash_equals((string) csrf_token(), (string) $request->query('csrf_token', ''));
     }
 
     private function returnUrl(Request $request, string $fallback): string

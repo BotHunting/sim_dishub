@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400" role="img" aria-label="Gambar tidak tersedia">
+  <rect width="640" height="400" fill="#f1f5f9"/>
+  <rect x="1" y="1" width="638" height="398" fill="none" stroke="#cbd5e1" stroke-width="2" rx="16"/>
+  <g fill="none" stroke="#94a3b8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="238" y="132" width="164" height="136" rx="16"/>
+    <circle cx="292" cy="182" r="14" fill="#94a3b8" stroke="none"/>
+    <path d="M250 244l52-46 38 32 28-24 46 38"/>
+  </g>
+  <text x="320" y="314" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#64748b">Gambar tidak tersedia</text>
+</svg>

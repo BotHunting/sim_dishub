@@ -24,7 +24,7 @@ class DashboardController extends Controller
         $cards = [
             ['label' => 'Pelayanan Pending',  'value' => $stats['pelayanan_pending'], 'icon' => 'bi-clipboard-list',   'url' => '/umum/admin/pelayanan',       'color' => 'warning'],
             ['label' => 'Disposisi Pending',  'value' => $stats['disposisi_pending'], 'icon' => 'bi-diagram-3',        'url' => '/umum/admin/disposisi',       'color' => 'info'],
-            ['label' => 'Peminjaman Aktif',   'value' => $stats['pinjaman_aktif'],    'icon' => 'bi-arrow-left-right', 'url' => '/umum/admin/pinjaman',        'color' => 'danger'],
+            ['label' => 'Peminjaman Aktif',   'value' => $stats['pinjaman_aktif'],    'icon' => 'bi-arrow-left-right', 'url' => '/umum/admin/peminjaman',      'color' => 'danger'],
             ['label' => 'Pegawai',            'value' => $stats['pegawai'],           'icon' => 'bi-people',           'url' => '/umum/admin/pegawai',         'color' => 'primary'],
             ['label' => 'Item Inventaris',    'value' => $stats['inventaris'],        'icon' => 'bi-boxes',            'url' => '/umum/admin/pengelolaan',     'color' => 'success'],
             ['label' => 'Surat Menyurat',     'value' => $stats['surat'],             'icon' => 'bi-envelope',         'url' => '/umum/admin/surat-menyurat',  'color' => 'secondary'],

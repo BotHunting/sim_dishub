@@ -40,7 +40,7 @@
         @forelse($terminals as $t)
           <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="zoom-in" data-aos-delay="100">
             <div class="course-item">
-              <img src="{{ asset('assets/img/terminal/' . $t->lokasi . '.jpg') }}" class="img-fluid" alt="">
+              <img src="{{ asset('assets/img/terminal/' . $t->lokasi . '.jpg') }}" class="img-fluid card-photo" alt="{{ $t->lokasi }}">
               <div class="course-content">
                 <h3>{{ $t->lokasi }}</h3>
                 <p class="description">{{ $t->alamat }}</p>

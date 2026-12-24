@@ -35,12 +35,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/pkb/dashboard', [DashboardController::class, 'dashboard'])->name('pkb.dashboard');
     Route::get('/pkb/cetak', [DashboardController::class, 'cetak'])->name('pkb.cetak');
     Route::post('/pkb/status', [DashboardController::class, 'status'])->name('pkb.status');
-    Route::match(['get', 'post', 'delete'], '/pkb/hapus', [DashboardController::class, 'hapus'])->name('pkb.hapus');
+    Route::delete('/pkb/hapus', [DashboardController::class, 'hapus'])->name('pkb.hapus');
     Route::match(['get', 'post'], '/pkb/edit', [DashboardController::class, 'edit'])->name('pkb.edit');
 
     // Data Pegawai PKB (trainers.php / tambah_pegawai.php / edit_pegawai.php / proses.php)
     Route::get('/pkb/pegawai', [PegawaiController::class, 'index'])->name('pkb.pegawai');
     Route::get('/pkb/tambah-pegawai', [PegawaiController::class, 'create'])->name('pkb.tambah-pegawai');
     Route::get('/pkb/edit-pegawai', [PegawaiController::class, 'edit'])->name('pkb.edit-pegawai');
-    Route::match(['get', 'post', 'delete'], '/pkb/proses', [PegawaiController::class, 'proses'])->name('pkb.proses');
+    Route::match(['post', 'delete'], '/pkb/proses', [PegawaiController::class, 'proses'])->name('pkb.proses');
 });

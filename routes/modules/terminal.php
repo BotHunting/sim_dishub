@@ -55,19 +55,19 @@ Route::prefix('terminal')->name('terminal.')->group(function () {
         Route::match(['GET', 'POST'], '/edit-kendaraan-masuk', [KendaraanController::class, 'editMasuk'])->name('edit-kendaraan-masuk');
         Route::match(['GET', 'POST'], '/edit-kendaraan-keluar', [KendaraanController::class, 'editKeluar'])->name('edit-kendaraan-keluar');
 
-        // hapus_kendaraan_*.php — DELETE (form) atau GET + ?csrf_token= (kompat link lama)
-        Route::match(['DELETE', 'GET'], '/hapus-kendaraan-masuk', [KendaraanController::class, 'hapusMasuk'])->name('hapus-kendaraan-masuk');
-        Route::match(['DELETE', 'GET'], '/hapus-kendaraan-keluar', [KendaraanController::class, 'hapusKeluar'])->name('hapus-kendaraan-keluar');
+        // hapus_kendaraan_*.php — DELETE (form + @csrf + @method('DELETE'))
+        Route::delete('/hapus-kendaraan-masuk', [KendaraanController::class, 'hapusMasuk'])->name('hapus-kendaraan-masuk');
+        Route::delete('/hapus-kendaraan-keluar', [KendaraanController::class, 'hapusKeluar'])->name('hapus-kendaraan-keluar');
 
         // CRUD terminal (self-posting + delete)
         Route::match(['GET', 'POST'], '/tambah-terminal', [TerminalController::class, 'store'])->name('tambah-terminal');
         Route::match(['GET', 'POST'], '/edit-terminal', [TerminalController::class, 'edit'])->name('edit-terminal');
-        Route::match(['DELETE', 'GET'], '/hapus-terminal', [TerminalController::class, 'destroy'])->name('hapus-terminal');
+        Route::delete('/hapus-terminal', [TerminalController::class, 'destroy'])->name('hapus-terminal');
 
         // CRUD petugas terminal (self-posting + delete) — grup laporan
         Route::match(['GET', 'POST'], '/tambah-petugas', [PetugasController::class, 'store'])->name('tambah-petugas');
         Route::match(['GET', 'POST'], '/edit-petugas', [PetugasController::class, 'edit'])->name('edit-petugas');
-        Route::match(['DELETE', 'GET'], '/hapus-petugas', [PetugasController::class, 'destroy'])->name('hapus-petugas');
+        Route::delete('/hapus-petugas', [PetugasController::class, 'destroy'])->name('hapus-petugas');
 
         // get_*.php — endpoint AJAX (plain text / JSON)
         Route::get('/get-asal-terminal', [AjaxController::class, 'asalTerminal'])->name('get-asal-terminal');
@@ -77,7 +77,7 @@ Route::prefix('terminal')->name('terminal.')->group(function () {
         Route::post('/get-pegawai', [AjaxController::class, 'pegawai'])->name('get-pegawai');
 
         // hapus_admin.php — hapus akun admin, wajib Kepala (sim_require_kepala)
-        Route::match(['DELETE', 'GET'], '/hapus-admin', [AdminController::class, 'hapusAdmin'])
+        Route::delete('/hapus-admin', [AdminController::class, 'hapusAdmin'])
             ->middleware('kepala')->name('hapus-admin');
 
         // ── Laporan & Pengaturan (agent T2) ──
@@ -94,7 +94,8 @@ Route::prefix('terminal')->name('terminal.')->group(function () {
         // pengaturan_biaya.php — tarif retribusi terminal (self-posting + hapus)
         Route::get('/pengaturan-biaya', [TerminalPengaturanBiayaController::class, 'index'])->name('pengaturan-biaya');
         Route::post('/pengaturan-biaya', [TerminalPengaturanBiayaController::class, 'store'])->name('pengaturan-biaya.store');
-        Route::get('/pengaturan-biaya/{id}/hapus', [TerminalPengaturanBiayaController::class, 'hapus'])
+        Route::delete('/pengaturan-biaya/{id}/hapus', [TerminalPengaturanBiayaController::class, 'hapus'])
+            ->whereNumber('id')
             ->name('pengaturan-biaya.hapus');
     });
 });

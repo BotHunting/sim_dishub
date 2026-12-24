@@ -78,7 +78,7 @@
                                 <td>{{ (int) $d->tahun }}</td>
                                 <td>
                                     @if (! empty($d->foto))
-                                        <img src="{{ asset('assets/uploads/pengelolaan/' . basename($d->foto)) }}" alt="" class="img-thumbnail" style="max-height:60px;max-width:80px;object-fit:cover">
+                                        <img src="{{ asset('assets/uploads/pengelolaan/' . basename($d->foto)) }}" alt="" class="img-thumbnail admin-thumb admin-thumb-sm">
                                     @else
                                         <span class="text-muted small">-</span>
                                     @endif

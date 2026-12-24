@@ -41,7 +41,7 @@
                 <div class="col-md-6 d-flex align-items-stretch">
                     <div class="card">
                         <div class="card-img">
-                            <img src="{{ asset('assets/img/events-item-1.jpg') }}" alt="...">
+                            <img src="{{ asset('assets/img/events-item-1.jpg') }}" class="card-photo" alt="...">
                         </div>
                         <div class="card-body">
                             <h5 class="card-title"><a href="">Pelayanan Administrasi</a></h5>
@@ -53,7 +53,7 @@
                 <div class="col-md-6 d-flex align-items-stretch">
                     <div class="card">
                         <div class="card-img">
-                            <img src="{{ asset('assets/img/events-item-2.jpg') }}" alt="...">
+                            <img src="{{ asset('assets/img/events-item-2.jpg') }}" class="card-photo" alt="...">
                         </div>
                         <div class="card-body">
                             <h5 class="card-title"><a href="">Pelaksanaan Pengujian</a></h5>

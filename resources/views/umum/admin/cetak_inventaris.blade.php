@@ -104,7 +104,7 @@
             </div>
             <div class="header">
                 <h3 class="text-center">Laporan Inventaris</h3>
-                <p>Periode: {{ $periode }}
+                <p>Periode: {{ $periode }}</p>
             </div>
             <table>
                 <thead>
@@ -143,7 +143,7 @@
                 </tbody>
             </table>
             <div class="ttd">
-                <p>{{ $jabatan !== '' ? strtoupper($jabatan) : 'KEPALA {{ strtoupper($instansi->nama_dinas) }}' }}</p>
+                <p>{{ $jabatan !== '' ? strtoupper($jabatan) : 'KEPALA ' . strtoupper($instansi->nama_dinas) }}</p>
                 <p>{{ strtoupper($instansi->nama_dinas . ' ' . $instansi->nama_daerah) }}</p>
                 <br>
                 <br>

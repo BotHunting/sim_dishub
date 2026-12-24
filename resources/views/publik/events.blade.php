@@ -34,7 +34,7 @@
                     <div class="col-md-6 d-flex align-items-stretch">
                         <div class="card">
                             <div class="card-img">
-                                <img src="{{ asset('assets/img/servis/' . $p->foto) }}" alt="...">
+                                <img src="{{ asset('assets/img/servis/' . $p->foto) }}" class="card-photo" alt="{{ $p->nama }}">
                             </div>
                             <div class="card-body">
                                 <h5 class="card-title">{{ $p->nama }}</h5>

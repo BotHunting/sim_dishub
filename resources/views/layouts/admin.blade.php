@@ -29,7 +29,7 @@
         .aw-sidebar .nav-link.active { background: var(--aw-blue); color: #fff !important; }
         .aw-sidebar .nav-link i { width: 1.2rem; text-align: center; }
         .aw-sidebar .aw-group {
-            color: rgba(255,255,255,.45); font-size: .7rem; text-transform: uppercase;
+            color: rgba(255,255,255,.6); font-size: .7rem; text-transform: uppercase;
             letter-spacing: .08em; padding: .9rem 1.1rem .3rem;
         }
         .aw-sidebar .collapse .nav-link { padding-left: 2.4rem; font-size: .85rem; }
@@ -45,10 +45,24 @@
             .aw-topbar { left: 0; }
             .aw-content { margin-left: 0; }
         }
+        /* Standardisasi thumbnail & avatar admin */
+        .admin-thumb {
+            max-width: 100%; max-height: 180px; width: auto; height: auto;
+            object-fit: cover; border-radius: 8px;
+        }
+        .admin-thumb-sm { max-width: 96px; max-height: 72px; }
+        .foto-pegawai-sm {
+            flex-shrink: 0; min-width: 64px;
+            width: 64px; height: 64px; aspect-ratio: 1 / 1;
+            object-fit: cover; object-position: top center; border-radius: 50%;
+        }
+        img.img-fallback {
+            object-fit: contain !important; background: #f1f5f9;
+        }
     </style>
     @stack('styles')
 </head>
-<body>
+<body data-img-placeholder="{{ asset('assets/img/placeholder.svg') }}">
 @php
     $active = $activeMenu ?? '';
     $grpActive = function (string $prefix) use ($active): bool {
@@ -170,6 +184,7 @@
 <script src="{{ asset('assets/vendor/tom-select/tom-select.complete.min.js') }}"></script>
 <script src="{{ asset('assets/js/searchable-select.js') }}"></script>
 <script src="{{ asset('assets/js/live-clock.js') }}"></script>
+<script src="{{ asset('assets/js/img-fallback.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

@@ -100,7 +100,7 @@ class PelayananController extends Controller
     }
 
     /** Hapus data pelayanan (port tu_aksi_hapus — khusus Kepala). */
-    public function destroy(int $id)
+    public function destroy(Request $request, int $id)
     {
         if (auth()->user()->rules !== 'Kepala') {
             abort(403);
@@ -110,7 +110,9 @@ class PelayananController extends Controller
             AuditService::log('umum', 'hapus', 'pelayananumum', $id, 'Hapus data pelayananumum');
         }
 
-        return redirect()->back()->with(
+        $returnUrl = safe_return_url($request->input('return', $request->query('return', '')), '/umum/admin/pelayanan');
+
+        return redirect($returnUrl)->with(
             $deleted ? 'success' : 'error',
             $deleted ? 'Data berhasil dihapus.' : 'Gagal menghapus data.'
         );

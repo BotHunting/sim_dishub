@@ -40,13 +40,10 @@ class TerminalController extends Controller
                 ->with('flash_error', 'Data form tidak lengkap. Periksa kembali isian.');
         }
 
-        $namaFoto = null;
-        if ($request->hasFile('foto') && $request->file('foto')->getSize() > 0) {
-            $namaFoto = TerminalService::saveUpload($request->file('foto'), 'terminal');
-            if ($namaFoto === null) {
-                return redirect('/terminal/tambah-terminal')
-                    ->with('flash_error', 'Upload foto gagal. Pastikan file gambar maksimal 5MB.');
-            }
+        $foto = trim((string) $request->input('foto', ''));
+        if ($foto !== '' && !preg_match('~^https?://~i', $foto)) {
+            return redirect('/terminal/tambah-terminal')
+                ->with('flash_error', 'Link foto tidak valid. Gunakan URL http:// atau https://.');
         }
 
         try {
@@ -54,7 +51,7 @@ class TerminalController extends Controller
                 'lokasi'     => $lokasi,
                 'alamat'     => $alamat,
                 'keterangan' => $keterangan,
-                'foto'       => (string) $namaFoto, // kolom BLOB NOT NULL — simpan string kosong bila tanpa foto
+                'foto'       => $namaFoto, // kolom BLOB NOT NULL — simpan string kosong bila tanpa foto
             ]);
         } catch (\Throwable $e) {
             report($e);
@@ -95,18 +92,15 @@ class TerminalController extends Controller
         $alamat     = trim((string) $request->input('alamat', ''));
         $keterangan = trim((string) $request->input('keterangan', ''));
 
-        $fotoPath = null;
-        if ($request->hasFile('foto') && $request->file('foto')->getSize() > 0) {
-            $fotoPath = TerminalService::saveUpload($request->file('foto'), 'terminal');
-            if ($fotoPath === null) {
-                return redirect('/terminal/edit-terminal?id=' . $row->id)
-                    ->with('flash_error', 'Upload foto gagal. Pastikan file gambar maksimal 5MB.');
-            }
+        $foto = trim((string) $request->input('foto', ''));
+        if ($foto !== '' && !preg_match('~^https?://~i', $foto)) {
+            return redirect('/terminal/edit-terminal?id=' . $row->id)
+                ->with('flash_error', 'Link foto tidak valid. Gunakan URL http:// atau https://.');
         }
 
         $data = ['lokasi' => $lokasi, 'alamat' => $alamat, 'keterangan' => $keterangan];
-        if ($fotoPath !== null) {
-            $data['foto'] = $fotoPath;
+        if ($foto !== '') {
+            $data['foto'] = $foto;
         }
 
         $ok = DB::table('terminal')->where('id', $row->id)->update($data) !== false;
@@ -120,19 +114,10 @@ class TerminalController extends Controller
                 $ok ? 'Data terminal berhasil diperbarui.' : 'Gagal memperbarui data terminal.');
     }
 
-    /**
-     * hapus_terminal.php — DELETE (form) atau GET + ?csrf_token= (link lama).
-     */
+    /** hapus_terminal.php — DELETE + CSRF. */
     public function destroy(Request $request)
     {
-        if ($request->isMethod('get')) {
-            $token = (string) $request->query('csrf_token', '');
-            if (!hash_equals((string) csrf_token(), $token)) {
-                abort(419);
-            }
-        }
-
-        $id = (int) $request->input('id', $request->query('id', 0));
+        $id = (int) $request->input('id', 0);
         if ($id <= 0) {
             return redirect('/terminal/info-terminal?pesan=hapus_gagal');
         }

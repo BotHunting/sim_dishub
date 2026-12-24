@@ -71,7 +71,7 @@
                                                 <td>
                                                     <div class="d-flex align-items-center gap-2">
                                                         @if ($row->foto)
-                                                            <img src="{{ asset('assets/img/' . $fotoDir . '/' . $row->foto) }}" class="rounded" style="width:44px;height:44px;object-fit:cover" alt="">
+                                                            <img src="{{ asset('assets/img/' . $fotoDir . '/' . $row->foto) }}" class="foto-pegawai-sm" alt="">
                                                         @endif
                                                         <span class="fw-semibold">{{ $row->nama }}</span>
                                                     </div>
@@ -82,7 +82,7 @@
                                                 <td>
                                                     <div class="d-flex align-items-center gap-2">
                                                         @if ($row->foto)
-                                                            <img src="{{ asset('assets/img/' . $fotoDir . '/' . $row->foto) }}" class="rounded" style="width:38px;height:38px;object-fit:cover" alt="">
+                                                            <img src="{{ asset('assets/img/' . $fotoDir . '/' . $row->foto) }}" class="foto-pegawai-sm" alt="">
                                                         @endif
                                                         <div><div class="fw-semibold">{{ $row->nama }}</div><div class="text-muted small">{{ $row->jabatan }}</div></div>
                                                     </div>

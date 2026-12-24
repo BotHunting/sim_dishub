@@ -47,7 +47,7 @@
 
                 <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="zoom-in" data-aos-delay="100">
                     <div class="course-item">
-                        <img src="{{ asset('assets/img/course-1.jpg') }}" class="img-fluid" alt="...">
+                        <img src="{{ asset('assets/img/course-1.jpg') }}" class="img-fluid card-photo" alt="...">
                         <div class="course-content">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <p class="category">Mutasi</p>
@@ -57,7 +57,7 @@
                             <p class="description">Kami siap membantu Anda dalam mengurus semua dokumen yang diperlukan untuk mutasi kendaraan.</p>
                             <div class="trainer d-flex justify-content-between align-items-center">
                                 <div class="trainer-profile d-flex align-items-center">
-                                    <img src="{{ asset('assets/img/trainers/trainer-1-2.jpg') }}" class="img-fluid" alt="">
+                                    <img src="{{ asset('assets/img/trainers/trainer-1-2.jpg') }}" class="img-fluid foto-pegawai-sm" alt="">
                                     <a href="" class="trainer-link">Yulianto</a>
                                 </div>
                                 <div class="trainer-rank d-flex align-items-center">
@@ -72,7 +72,7 @@
 
                 <div class="col-lg-4 col-md-6 d-flex align-items-stretch mt-4 mt-md-0" data-aos="zoom-in" data-aos-delay="200">
                     <div class="course-item">
-                        <img src="{{ asset('assets/img/course-2.jpg') }}" class="img-fluid" alt="...">
+                        <img src="{{ asset('assets/img/course-2.jpg') }}" class="img-fluid card-photo" alt="...">
                         <div class="course-content">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <p class="category">Numpang Uji</p>
@@ -82,7 +82,7 @@
                             <p class="description">Manfaatkan layanan numpang uji kendaraan kami untuk menghemat waktu dan tenaga Anda.</p>
                             <div class="trainer d-flex justify-content-between align-items-center">
                                 <div class="trainer-profile d-flex align-items-center">
-                                    <img src="{{ asset('assets/img/trainers/trainer-2-2.jpg') }}" class="img-fluid" alt="">
+                                    <img src="{{ asset('assets/img/trainers/trainer-2-2.jpg') }}" class="img-fluid foto-pegawai-sm" alt="">
                                     <a href="" class="trainer-link">Silfi Maulidatur Rohmah</a>
                                 </div>
                                 <div class="trainer-rank d-flex align-items-center">
@@ -97,7 +97,7 @@
 
                 <div class="col-lg-4 col-md-6 d-flex align-items-stretch mt-4 mt-lg-0" data-aos="zoom-in" data-aos-delay="300">
                     <div class="course-item">
-                        <img src="{{ asset('assets/img/course-3.jpg') }}" class="img-fluid" alt="...">
+                        <img src="{{ asset('assets/img/course-3.jpg') }}" class="img-fluid card-photo" alt="...">
                         <div class="course-content">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <p class="category">Rubah Bentuk</p>
@@ -107,7 +107,7 @@
                             <p class="description">Kami siap membantu Anda dalam mengurus semua dokumen yang diperlukan untuk rubah bentuk kendaraan.</p>
                             <div class="trainer d-flex justify-content-between align-items-center">
                                 <div class="trainer-profile d-flex align-items-center">
-                                    <img src="{{ asset('assets/img/trainers/trainer-3-2.jpg') }}" class="img-fluid" alt="">
+                                    <img src="{{ asset('assets/img/trainers/trainer-3-2.jpg') }}" class="img-fluid foto-pegawai-sm" alt="">
                                     <a href="" class="trainer-link">Patriot Teguh</a>
                                 </div>
                                 <div class="trainer-rank d-flex align-items-center">

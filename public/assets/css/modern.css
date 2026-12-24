@@ -59,7 +59,8 @@ h1, h2, h3, h4, h5, h6 {
     font-family: var(--sim-font);
     font-weight: 700;
     letter-spacing: -0.015em;
-    color: var(--sim-text);
+    /* Ikut warna wadah (hero/overlay gelap tetap putih, konten terang tetap gelap) */
+    color: inherit;
 }
 
 ::selection {
@@ -119,7 +120,14 @@ h1, h2, h3, h4, h5, h6 {
 .hero:before {
     background: linear-gradient(120deg,
         rgba(15, 23, 42, .82) 0%,
-        rgba(15, 76, 129, .58) 100%);
+        rgba(15, 76, 129, .65) 100%);
+}
+.hero h2,
+.hero h1,
+.hero h3,
+.hero h4 {
+    color: #ffffff !important;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, .45);
 }
 .hero h2 {
     font-size: clamp(2rem, 5vw, 3.6rem);
@@ -127,13 +135,14 @@ h1, h2, h3, h4, h5, h6 {
     line-height: 1.12;
     letter-spacing: -0.02em;
     max-width: 20ch;
-    text-shadow: 0 2px 16px rgba(0, 0, 0, .35);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, .45);
 }
 .hero p {
     font-size: clamp(1rem, 1.6vw, 1.25rem);
     line-height: 1.65;
     max-width: 56ch;
-    color: rgba(255, 255, 255, .88);
+    color: #ffffff !important;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .35);
 }
 .hero .hero-actions {
     display: flex;
@@ -158,18 +167,18 @@ h1, h2, h3, h4, h5, h6 {
 }
 .hero .btn-get-started,
 .hero .btn-hero-primary {
-    background: var(--sim-accent);
-    border-color: var(--sim-accent);
-    color: #fff;
-    box-shadow: 0 8px 24px -6px rgba(14, 165, 233, .55);
-}
-.hero .btn-get-started:hover,
-.hero .btn-hero-primary:hover {
     background: var(--sim-primary);
     border-color: var(--sim-primary);
     color: #fff;
+    box-shadow: 0 8px 24px -6px rgba(15, 76, 129, .55);
+}
+.hero .btn-get-started:hover,
+.hero .btn-hero-primary:hover {
+    background: var(--sim-primary-dark);
+    border-color: var(--sim-primary-dark);
+    color: #fff;
     transform: translateY(-2px);
-    box-shadow: 0 12px 28px -6px rgba(15, 76, 129, .55);
+    box-shadow: 0 12px 28px -6px rgba(15, 76, 129, .65);
 }
 .hero .btn-hero-ghost {
     display: inline-flex;
@@ -387,20 +396,30 @@ h1, h2, h3, h4, h5, h6 {
         rgba(14, 165, 233, .25), transparent 60%);
     pointer-events: none;
 }
+.page-title h1,
+.page-title h2,
+.page-title h3,
+.page-title h4 {
+    color: #ffffff !important;
+    position: relative;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .25);
+}
 .page-title h1 {
-    color: #fff;
     font-size: clamp(1.7rem, 3.4vw, 2.4rem);
     font-weight: 800;
     letter-spacing: -0.02em;
-    position: relative;
 }
 .page-title p,
-.page-title .breadcrumb {
-    color: rgba(255, 255, 255, .78);
+.page-title .breadcrumb,
+.page-title .breadcrumbs {
+    color: #ffffff !important;
     position: relative;
 }
-.page-title .breadcrumb a { color: rgba(255, 255, 255, .85); }
-.page-title .breadcrumb-item.active { color: rgba(255, 255, 255, .65); }
+.page-title .breadcrumb a,
+.page-title .breadcrumbs a { color: #ffffff !important; }
+.page-title .breadcrumb-item.active { color: rgba(255, 255, 255, .8); }
+.page-title .breadcrumbs ol { margin: 0; padding: 0; }
+.page-title .breadcrumbs li.current { color: rgba(255, 255, 255, .8); }
 
 /* ==========================================================================
    Cards, tables & form polish global (Read/Operate surfaces)
@@ -524,11 +543,15 @@ h1, h2, h3, h4, h5, h6 {
 .footer .copyright {
     border-top: 1px solid rgba(255, 255, 255, .1);
     padding: 1.5rem 0 2rem;
-    color: #64748b;
+    color: #94a3b8;
     font-size: .85rem;
 }
-.footer .copyright a { color: #94a3b8; }
-.footer .copyright a:hover { color: var(--sim-accent); }
+.footer .copyright p,
+.footer .credits { color: #94a3b8; }
+.footer .copyright a,
+.footer .credits a { color: #cbd5e1; }
+.footer .copyright a:hover,
+.footer .credits a:hover { color: #fff; }
 
 /* ==========================================================================
    Visi & Misi / why-us — whitespace lega
@@ -567,7 +590,17 @@ h1, h2, h3, h4, h5, h6 {
     height: 100%;
     box-shadow: var(--sim-shadow-lg);
 }
-.why-box h3 { color: #fff; }
+.why-box h3,
+.why-box h4 { color: #fff; }
+/* Banner gelap statis (mis. Tentang CCTV) — teks putih tajam */
+.banner.text-white h1,
+.banner.text-white h2,
+.banner.text-white h3,
+.banner.text-white h4,
+.banner.text-white p {
+    color: #ffffff !important;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .3);
+}
 .why-box p { color: rgba(255, 255, 255, .85); line-height: 1.7; }
 .icon-box {
     background: #fff;
@@ -587,6 +620,106 @@ h1, h2, h3, h4, h5, h6 {
 }
 .icon-box h4 { font-size: 1rem; margin-bottom: .5rem; }
 .icon-box p { color: var(--sim-text-muted); font-size: .88rem; margin: 0; }
+
+/* ==========================================================================
+   Standardisasi gambar — hero, kartu, avatar & thumbnail admin
+   ========================================================================== */
+.hero-banner-img {
+    width: 100%;
+    min-height: 420px;
+    object-fit: cover;
+    object-position: center;
+}
+.hero .hero-banner-img {
+    width: 100%;
+    min-height: 420px;
+    object-fit: cover;
+    object-position: center;
+}
+.card-photo,
+.course-item img.card-photo,
+.course-item > img.card-photo,
+.courses .course-item img.card-photo,
+.courses-list .course-item img.card-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 12px 12px 0 0;
+}
+.content-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: center;
+    border-radius: var(--sim-radius-lg);
+    box-shadow: var(--sim-shadow-md);
+}
+.foto-pegawai {
+    flex-shrink: 0;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: top center;
+}
+.trainers-index .member img.foto-pegawai {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: top center;
+}
+.foto-pegawai-sm {
+    flex-shrink: 0;
+    display: inline-block;
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 50%;
+}
+.courses .trainer .trainer-profile img.foto-pegawai-sm,
+.courses-list .trainer .trainer-profile img.foto-pegawai-sm,
+.trainer-profile img.foto-pegawai-sm {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    max-width: 64px;
+    min-width: 64px;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: top center;
+}
+.testimonials .testimonial-item img.foto-pegawai,
+.testimonials .testimonial-item .testimonial-img.foto-pegawai {
+    aspect-ratio: 1 / 1;
+    height: auto;
+    min-height: 90px;
+    object-fit: cover;
+    object-position: top center;
+}
+.admin-thumb {
+    max-width: 100%;
+    max-height: 180px;
+    width: auto;
+    height: auto;
+    object-fit: cover;
+    border-radius: 8px;
+}
+.admin-thumb-sm {
+    max-width: 96px;
+    max-height: 72px;
+}
+img.img-fallback {
+    object-fit: contain !important;
+    background: var(--sim-surface-2);
+    color: var(--sim-text-muted);
+}
 
 /* ==========================================================================
    Motion halus & aksesibilitas
@@ -616,4 +749,6 @@ h1, h2, h3, h4, h5, h6 {
     .counts .stats-item span.purecounter { font-size: 1.9rem; }
     .page-title { padding: 5.5rem 0 2rem; }
     .why-box { padding: 1.75rem; }
+    .hero-banner-img,
+    .hero .hero-banner-img { min-height: 320px; }
 }

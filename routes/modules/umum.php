@@ -19,14 +19,17 @@ use App\Http\Controllers\Umum\Admin\SuratController;
 Route::middleware('auth')->prefix('umum/admin')->group(function () {
     // Inventaris & Peminjaman
     Route::match(['GET', 'POST'], '/pengelolaan', [InventarisController::class, 'pengelolaan'])->name('umum.admin.pengelolaan');
+    Route::delete('/pengelolaan/{id}', [InventarisController::class, 'destroy'])->whereNumber('id')->name('umum.admin.pengelolaan.hapus');
     Route::match(['GET', 'POST'], '/tambah-barang', [InventarisController::class, 'tambahBarang'])->name('umum.admin.tambah-barang');
     Route::match(['GET', 'POST'], '/edit-barang', [InventarisController::class, 'editBarang'])->name('umum.admin.edit-barang');
     Route::match(['GET', 'POST'], '/pinjam-barang', [InventarisController::class, 'pinjamBarang'])->name('umum.admin.pinjam-barang');
     Route::match(['GET', 'POST'], '/peminjaman', [InventarisController::class, 'peminjaman'])->name('umum.admin.peminjaman');
+    Route::patch('/peminjaman/{id}/kembalikan', [InventarisController::class, 'kembalikan'])->whereNumber('id')->name('umum.admin.peminjaman.kembalikan');
     Route::match(['GET', 'POST'], '/riwayat-pinjam', [InventarisController::class, 'riwayatPinjam'])->name('umum.admin.riwayat-pinjam');
 
     // Laporan Tata Usaha
     Route::match(['GET', 'POST'], '/laporan', [LaporanTuController::class, 'laporan'])->name('umum.admin.laporan');
+    Route::delete('/laporan/{id}', [LaporanTuController::class, 'destroy'])->whereNumber('id')->name('umum.admin.laporan.hapus');
     Route::match(['GET', 'POST'], '/tambah-laporan', [LaporanTuController::class, 'tambahLaporan'])->name('umum.admin.tambah-laporan');
     Route::match(['GET', 'POST'], '/edit-laporan', [LaporanTuController::class, 'editLaporan'])->name('umum.admin.edit-laporan');
     Route::match(['GET', 'POST'], '/laporan-inventaris', [LaporanTuController::class, 'laporanInventaris'])->name('umum.admin.laporan-inventaris');

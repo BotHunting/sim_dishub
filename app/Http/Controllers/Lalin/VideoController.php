@@ -65,15 +65,13 @@ class VideoController extends Controller
     }
 
     /**
-     * Padanan hapus_video.php — GET /lalin/hapus_video?id=&csrf_token=
-     * CSRF diverifikasi manual via hash_equals karena metode lama memakai GET.
+     * Hapus kamera CCTV — DELETE /lalin/hapus_video (form + @csrf + @method('DELETE')).
      */
     public function destroy(Request $request)
     {
-        $id = (int) $request->query('id');
-        $token = (string) $request->query('csrf_token', '');
+        $id = (int) $request->input('id', $request->query('id', 0));
 
-        if (! $id || $token === '' || ! hash_equals(csrf_token(), $token)) {
+        if ($id <= 0) {
             return redirect()->route('lalin.cctv');
         }
 

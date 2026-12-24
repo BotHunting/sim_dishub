@@ -48,25 +48,6 @@ class InventarisController extends Controller
     // ── Daftar inventaris (pengelolaan.php) ──────────────────────────────
     public function pengelolaan(Request $request)
     {
-        if ($request->query('aksi') === 'hapus') {
-            abort_unless(hash_equals(csrf_token(), (string) $request->query('csrf_token')), 419);
-            $id = (int) $request->query('id');
-            $barang = Pengelolaan::find($id);
-            $ok = false;
-            if ($barang) {
-                $this->hapusFotoDisk($barang->foto);
-                $ok = (bool) $barang->delete();
-                if ($ok) {
-                    AuditService::log('umum', 'hapus', 'pengelolaan', $id, 'Hapus data pengelolaan');
-                }
-            }
-            session()->flash($ok ? 'flash_success' : 'flash_error', $ok
-                ? 'Data berhasil dihapus.'
-                : 'Gagal menghapus data.');
-
-            return redirect('/umum/admin/pengelolaan');
-        }
-
         $rows = Pengelolaan::orderByDesc('tahun')->paginate(15);
 
         return view('umum.admin.pengelolaan', [
@@ -79,6 +60,26 @@ class InventarisController extends Controller
     }
 
     // ── Tambah barang (tambah_barang.php) ────────────────────────────────
+    /** Hapus barang inventaris (DELETE + CSRF). */
+    public function destroy(Request $request, int $id)
+    {
+        $returnUrl = $this->safeReturn($request, '/umum/admin/pengelolaan');
+        $barang = Pengelolaan::find($id);
+        $ok = false;
+        if ($barang) {
+            $this->hapusFotoDisk($barang->foto);
+            $ok = (bool) $barang->delete();
+            if ($ok) {
+                AuditService::log('umum', 'hapus', 'pengelolaan', $id, 'Hapus data pengelolaan');
+            }
+        }
+        session()->flash($ok ? 'flash_success' : 'flash_error', $ok
+            ? 'Data berhasil dihapus.'
+            : 'Gagal menghapus data.');
+
+        return redirect($returnUrl);
+    }
+
     public function tambahBarang(Request $request)
     {
         $returnUrl = $this->safeReturn($request, '/umum/admin/pengelolaan');
@@ -243,27 +244,7 @@ class InventarisController extends Controller
     // ── Daftar peminjaman (peminjaman.php) ───────────────────────────────
     public function peminjaman(Request $request)
     {
-        $returnUrl = $this->safeReturn($request, '/umum/admin/pengelolaan');
-
-        if ($request->query('aksi') === 'kembalikan') {
-            abort_unless(hash_equals(csrf_token(), (string) $request->query('csrf_token')), 419);
-            $id = (int) $request->query('id');
-            $pinjaman = Pinjaman::find($id);
-            $ok = false;
-            if ($pinjaman) {
-                $pinjaman->forceFill([
-                    'waktu_kembali' => now(),
-                    'status'        => 'Sudah Dikembalikan',
-                ])->save();
-                $ok = true;
-                AuditService::log('umum', 'kembalikan', 'pinjaman', $id, 'Pengembalian barang pinjaman');
-            }
-            session()->flash($ok ? 'flash_success' : 'flash_error', $ok
-                ? 'Barang berhasil ditandai sudah dikembalikan.'
-                : 'Gagal mengembalikan barang.');
-
-            return redirect($returnUrl);
-        }
+        $returnUrl = $this->safeReturn($request, '/umum/admin/peminjaman');
 
         $mode   = $request->query('status') === 'riwayat' ? 'riwayat' : 'aktif';
         $status = $mode === 'riwayat' ? 'Sudah Dikembalikan' : 'Belum Dikembalikan';
@@ -298,6 +279,27 @@ class InventarisController extends Controller
     }
 
     // ── Riwayat peminjaman (riwayat_pinjam.php) ──────────────────────────
+    /** Tandai pinjaman dikembalikan (PATCH + CSRF). */
+    public function kembalikan(Request $request, int $id)
+    {
+        $returnUrl = $this->safeReturn($request, '/umum/admin/peminjaman');
+        $pinjaman = Pinjaman::find($id);
+        $ok = false;
+        if ($pinjaman) {
+            $pinjaman->forceFill([
+                'waktu_kembali' => now(),
+                'status'        => 'Sudah Dikembalikan',
+            ])->save();
+            $ok = true;
+            AuditService::log('umum', 'kembalikan', 'pinjaman', $id, 'Pengembalian barang pinjaman');
+        }
+        session()->flash($ok ? 'flash_success' : 'flash_error', $ok
+            ? 'Barang berhasil ditandai sudah dikembalikan.'
+            : 'Gagal mengembalikan barang.');
+
+        return redirect($returnUrl);
+    }
+
     public function riwayatPinjam(Request $request)
     {
         $rows = Pinjaman::query()

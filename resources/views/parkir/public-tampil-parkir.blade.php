@@ -39,7 +39,7 @@
             @forelse($parkir as $p)
                 <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="zoom-in" data-aos-delay="100">
                     <div class="course-item">
-                        <img src="{{ asset('assets/img/parkir/' . $p->lokasi . '.jpg') }}" class="img-fluid" alt="{{ $p->lokasi }}">
+                        <img src="{{ asset('assets/img/parkir/' . $p->lokasi . '.jpg') }}" class="img-fluid card-photo" alt="{{ $p->lokasi }}">
                         <div class="course-content">
                             <h3>{{ $p->lokasi }}</h3>
                             <p class="description">{{ $p->alamat }}</p>

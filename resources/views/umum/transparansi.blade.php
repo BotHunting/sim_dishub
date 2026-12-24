@@ -13,7 +13,7 @@
 @section('content')
     <!-- Hero dengan gambar latar -->
     <section class="hero section">
-        <img src="{{ asset('assets/img/hero-bg.jpg') }}" alt="" data-aos="fade-in">
+        <img src="{{ asset('assets/img/hero-bg.jpg') }}" class="hero-banner-img" alt="" data-aos="fade-in">
         <div class="container">
             <h2 data-aos="fade-up" data-aos-delay="100">Data Publik &amp; Transparansi</h2>
             <p data-aos="fade-up" data-aos-delay="200">Rekapitulasi data terbuka {{ $instansi->nama_dinas . ' ' . $instansi->nama_daerah }} — kepegawaian, struktur jabatan, aset/inventaris, dan statistik pelayanan. Seluruh data bersifat <strong>read-only</strong>.</p>

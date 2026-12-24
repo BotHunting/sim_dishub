@@ -129,7 +129,7 @@ class DisposisiController extends Controller
     }
 
     /** Hapus disposisi. */
-    public function destroy(int $id)
+    public function destroy(Request $request, int $id)
     {
         if (auth()->user()->rules === 'Staff') {
             abort(403);
@@ -139,7 +139,9 @@ class DisposisiController extends Controller
             AuditService::log('umum', 'hapus', 'disposisi', $id, 'Hapus data disposisi');
         }
 
-        return redirect()->back()->with(
+        $returnUrl = safe_return_url($request->input('return', $request->query('return', '')), '/umum/admin/disposisi');
+
+        return redirect($returnUrl)->with(
             $deleted ? 'success' : 'error',
             $deleted ? 'Data berhasil dihapus.' : 'Gagal menghapus data.'
         );

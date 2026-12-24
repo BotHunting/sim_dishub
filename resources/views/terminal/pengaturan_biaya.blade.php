@@ -50,9 +50,12 @@
                                         @endforeach
                                         <td><input type="text" class="form-control form-control-sm" name="keterangan[{{ $rid }}]" value="{{ $row->keterangan }}"></td>
                                         <td class="text-center">
-                                            <a href="{{ route('terminal.pengaturan-biaya.hapus', ['id' => $rid, 'token' => csrf_token()]) }}"
-                                               class="btn btn-danger btn-sm" title="Hapus"
-                                               onclick="return confirm('Yakin ingin menghapus tarif {{ addslashes($row->jenis_kendaraan) }}?')"><i class="bi bi-trash"></i></a>
+                                            <form method="POST" action="{{ route('terminal.pengaturan-biaya.hapus', $rid) }}" class="d-inline"
+                                                  onsubmit="return confirm({{ \Illuminate\Support\Js::from('Yakin ingin menghapus tarif ' . $row->jenis_kendaraan . '?') }})">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="bi bi-trash"></i></button>
+                                            </form>
                                         </td>
                                     </tr>
                                 @empty

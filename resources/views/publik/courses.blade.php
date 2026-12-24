@@ -45,7 +45,7 @@
                     @endphp
                     <div class="col-lg-4 col-md-6 d-flex align-items-stretch" data-aos="zoom-in" data-aos-delay="100">
                         <div class="course-item">
-                            <img src="{{ asset('assets/img/pelayanan/' . $t->gambar) }}" class="img-fluid" alt="">
+                            <img src="{{ asset('assets/img/pelayanan/' . $t->gambar) }}" class="img-fluid card-photo" alt="">
                             <div class="course-content">
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <p class="category">{{ $t->sebutan }}</p>
@@ -55,7 +55,7 @@
                                 <p class="description">{{ $t->keterangan }}</p>
                                 <div class="trainer d-flex justify-content-between align-items-center">
                                     <div class="trainer-profile d-flex align-items-center">
-                                        <img src="{{ asset('assets/img/trainers/' . $t->foto) }}" class="img-fluid" alt="">
+                                        <img src="{{ asset('assets/img/trainers/' . $t->foto) }}" class="img-fluid foto-pegawai-sm" alt="">
                                         <a href="{{ url('/publik/pegawai') }}" class="trainer-link">{{ $t->pejabat }}</a>
                                     </div>
                                 </div>

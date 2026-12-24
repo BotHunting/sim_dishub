@@ -1,0 +1,747 @@
+﻿[
+    {
+        "uri":  "//",
+        "name":  "home",
+        "action":  "App\\Http\\Controllers\\Public\\HomeController@home"
+    },
+    {
+        "uri":  "/dashboard",
+        "name":  "dashboard",
+        "action":  "App\\Http\\Controllers\\Admin\\DashboardController@index"
+    },
+    {
+        "uri":  "/info/lalin",
+        "name":  "info.lalin",
+        "action":  "Illuminate\\Routing\\RedirectController"
+    },
+    {
+        "uri":  "/info/parkir",
+        "name":  "info.parkir",
+        "action":  "Illuminate\\Routing\\RedirectController"
+    },
+    {
+        "uri":  "/info/terminal",
+        "name":  "info.terminal",
+        "action":  "Illuminate\\Routing\\RedirectController"
+    },
+    {
+        "uri":  "/lalin",
+        "name":  "lalin.index",
+        "action":  "App\\Http\\Controllers\\Lalin\\PageController@index"
+    },
+    {
+        "uri":  "/lalin/cctv",
+        "name":  "lalin.cctv",
+        "action":  "App\\Http\\Controllers\\Lalin\\VideoController@index"
+    },
+    {
+        "uri":  "/lalin/edit_video",
+        "name":  "lalin.video.edit",
+        "action":  "App\\Http\\Controllers\\Lalin\\VideoController@edit"
+    },
+    {
+        "uri":  "/lalin/kontak",
+        "name":  "lalin.kontak",
+        "action":  "App\\Http\\Controllers\\Lalin\\PageController@kontak"
+    },
+    {
+        "uri":  "/lalin/layanan",
+        "name":  "lalin.layanan",
+        "action":  "App\\Http\\Controllers\\Lalin\\PageController@layanan"
+    },
+    {
+        "uri":  "/lalin/live",
+        "name":  "lalin.live",
+        "action":  "App\\Http\\Controllers\\Lalin\\PageController@live"
+    },
+    {
+        "uri":  "/lalin/tambah_video",
+        "name":  "lalin.",
+        "action":  "Closure"
+    },
+    {
+        "uri":  "/lalin/tentang_atcs",
+        "name":  "lalin.tentang",
+        "action":  "App\\Http\\Controllers\\Lalin\\PageController@tentangAtcs"
+    },
+    {
+        "uri":  "/login",
+        "name":  "login",
+        "action":  "App\\Http\\Controllers\\Auth\\LoginController@showLogin"
+    },
+    {
+        "uri":  "/parkir",
+        "name":  "parkir.index",
+        "action":  "App\\Http\\Controllers\\Parkir\\ParkirIndexController@index"
+    },
+    {
+        "uri":  "/parkir/cetak-laporan",
+        "name":  "parkir.cetak-laporan",
+        "action":  "App\\Http\\Controllers\\Parkir\\ParkirLaporanController@cetak"
+    },
+    {
+        "uri":  "/parkir/daftar-kendaraan",
+        "name":  "parkir.daftar-kendaraan",
+        "action":  "App\\Http\\Controllers\\Parkir\\DaftarKendaraanController@index"
+    },
+    {
+        "uri":  "/parkir/daftar-lokasi",
+        "name":  "parkir.daftar-lokasi",
+        "action":  "App\\Http\\Controllers\\Parkir\\LokasiParkirController@index"
+    },
+    {
+        "uri":  "/parkir/daftar-parkir",
+        "name":  "parkir.daftar-parkir",
+        "action":  "App\\Http\\Controllers\\Parkir\\DaftarParkirController@index"
+    },
+    {
+        "uri":  "/parkir/daftar-petugas",
+        "name":  "parkir.daftar-petugas",
+        "action":  "App\\Http\\Controllers\\Parkir\\PetugasParkirController@index"
+    },
+    {
+        "uri":  "/parkir/edit-lokasi",
+        "name":  "parkir.edit-lokasi",
+        "action":  "App\\Http\\Controllers\\Parkir\\LokasiParkirController@edit"
+    },
+    {
+        "uri":  "/parkir/edit-parkir",
+        "name":  "parkir.edit-parkir",
+        "action":  "App\\Http\\Controllers\\Parkir\\ParkirController@edit"
+    },
+    {
+        "uri":  "/parkir/edit-petugas",
+        "name":  "parkir.edit-petugas",
+        "action":  "App\\Http\\Controllers\\Parkir\\PetugasParkirController@edit"
+    },
+    {
+        "uri":  "/parkir/info",
+        "name":  "parkir.info",
+        "action":  "App\\Http\\Controllers\\Parkir\\ParkirInfoController@index"
+    },
+    {
+        "uri":  "/parkir/laporan",
+        "name":  "parkir.laporan",
+        "action":  "App\\Http\\Controllers\\Parkir\\ParkirLaporanController@index"
+    },
+    {
+        "uri":  "/parkir/pembayaran",
+        "name":  "parkir.pembayaran",
+        "action":  "App\\Http\\Controllers\\Parkir\\PembayaranController@create"
+    },
+    {
+        "uri":  "/parkir/pengaturan-biaya",
+        "name":  "parkir.pengaturan-biaya",
+        "action":  "App\\Http\\Controllers\\Parkir\\ParkirPengaturanBiayaController@index"
+    },
+    {
+        "uri":  "/parkir/tambah-kendaraan",
+        "name":  "parkir.tambah-kendaraan",
+        "action":  "App\\Http\\Controllers\\Parkir\\KendaraanParkirController@create"
+    },
+    {
+        "uri":  "/parkir/tambah-parkir",
+        "name":  "parkir.tambah-parkir",
+        "action":  "App\\Http\\Controllers\\Parkir\\ParkirController@create"
+    },
+    {
+        "uri":  "/parkir/tambah-petugas",
+        "name":  "parkir.tambah-petugas",
+        "action":  "App\\Http\\Controllers\\Parkir\\PetugasParkirController@create"
+    },
+    {
+        "uri":  "/parkir/tampil-parkir",
+        "name":  "parkir.tampil-parkir",
+        "action":  "App\\Http\\Controllers\\Parkir\\TampilParkirController@index"
+    },
+    {
+        "uri":  "/parkir/tampil-petugas",
+        "name":  "parkir.tampil-petugas",
+        "action":  "App\\Http\\Controllers\\Parkir\\TampilPetugasController@index"
+    },
+    {
+        "uri":  "/pengaturan",
+        "name":  "pengaturan.index",
+        "action":  "App\\Http\\Controllers\\Pengaturan\\PengaturanController@index"
+    },
+    {
+        "uri":  "/pengaturan/akun",
+        "name":  "pengaturan.akun",
+        "action":  "App\\Http\\Controllers\\Pengaturan\\PanelController@index"
+    },
+    {
+        "uri":  "/pengaturan/akun/1/edit",
+        "name":  "pengaturan.akun.edit",
+        "action":  "App\\Http\\Controllers\\Pengaturan\\PanelController@edit"
+    },
+    {
+        "uri":  "/pengaturan/audit-log",
+        "name":  "pengaturan.audit-log",
+        "action":  "App\\Http\\Controllers\\Pengaturan\\AuditLogController@index"
+    },
+    {
+        "uri":  "/pengaturan/identitas",
+        "name":  "pengaturan.identitas",
+        "action":  "App\\Http\\Controllers\\Pengaturan\\IdentitasController@edit"
+    },
+    {
+        "uri":  "/pengaturan/layanan",
+        "name":  "pengaturan.layanan",
+        "action":  "App\\Http\\Controllers\\Pengaturan\\LayananController@menu"
+    },
+    {
+        "uri":  "/pengaturan/layanan/1",
+        "name":  "pengaturan.layanan.index",
+        "action":  "App\\Http\\Controllers\\Pengaturan\\LayananController@index"
+    },
+    {
+        "uri":  "/pengaturan/layanan/1/1/edit",
+        "name":  "pengaturan.layanan.edit",
+        "action":  "App\\Http\\Controllers\\Pengaturan\\LayananController@edit"
+    },
+    {
+        "uri":  "/pkb",
+        "name":  "pkb.index",
+        "action":  "App\\Http\\Controllers\\Pkb\\PublicController@index"
+    },
+    {
+        "uri":  "/pkb/about",
+        "name":  "pkb.about",
+        "action":  "App\\Http\\Controllers\\Pkb\\PublicController@about"
+    },
+    {
+        "uri":  "/pkb/cek-status",
+        "name":  "pkb.cek-status",
+        "action":  "App\\Http\\Controllers\\Pkb\\PublicController@cekStatus"
+    },
+    {
+        "uri":  "/pkb/cetak",
+        "name":  "pkb.cetak",
+        "action":  "App\\Http\\Controllers\\Pkb\\DashboardController@cetak"
+    },
+    {
+        "uri":  "/pkb/contact",
+        "name":  "pkb.contact",
+        "action":  "App\\Http\\Controllers\\Pkb\\PublicController@contact"
+    },
+    {
+        "uri":  "/pkb/courses",
+        "name":  "pkb.courses",
+        "action":  "App\\Http\\Controllers\\Pkb\\PublicController@courses"
+    },
+    {
+        "uri":  "/pkb/dashboard",
+        "name":  "pkb.dashboard",
+        "action":  "App\\Http\\Controllers\\Pkb\\DashboardController@dashboard"
+    },
+    {
+        "uri":  "/pkb/edit",
+        "name":  "pkb.edit",
+        "action":  "App\\Http\\Controllers\\Pkb\\DashboardController@edit"
+    },
+    {
+        "uri":  "/pkb/edit-pegawai",
+        "name":  "pkb.edit-pegawai",
+        "action":  "App\\Http\\Controllers\\Pkb\\PegawaiController@edit"
+    },
+    {
+        "uri":  "/pkb/events",
+        "name":  "pkb.events",
+        "action":  "App\\Http\\Controllers\\Pkb\\PublicController@events"
+    },
+    {
+        "uri":  "/pkb/pegawai",
+        "name":  "pkb.pegawai",
+        "action":  "App\\Http\\Controllers\\Pkb\\PegawaiController@index"
+    },
+    {
+        "uri":  "/pkb/pengajuan",
+        "name":  "pkb.pengajuan",
+        "action":  "App\\Http\\Controllers\\Pkb\\PublicController@pengajuan"
+    },
+    {
+        "uri":  "/pkb/proses",
+        "name":  "pkb.proses",
+        "action":  "App\\Http\\Controllers\\Pkb\\PegawaiController@proses"
+    },
+    {
+        "uri":  "/pkb/riwayat",
+        "name":  "pkb.riwayat",
+        "action":  "App\\Http\\Controllers\\Pkb\\PublicController@riwayat"
+    },
+    {
+        "uri":  "/pkb/tambah-pegawai",
+        "name":  "pkb.tambah-pegawai",
+        "action":  "App\\Http\\Controllers\\Pkb\\PegawaiController@create"
+    },
+    {
+        "uri":  "/publik/courses",
+        "name":  "publik.courses",
+        "action":  "App\\Http\\Controllers\\Public\\PublikController@courses"
+    },
+    {
+        "uri":  "/publik/events",
+        "name":  "publik.events",
+        "action":  "App\\Http\\Controllers\\Public\\PublikController@events"
+    },
+    {
+        "uri":  "/publik/kontak",
+        "name":  "publik.kontak",
+        "action":  "App\\Http\\Controllers\\Public\\PublikController@kontak"
+    },
+    {
+        "uri":  "/publik/pegawai",
+        "name":  "publik.pegawai",
+        "action":  "App\\Http\\Controllers\\Public\\PublikController@pegawai"
+    },
+    {
+        "uri":  "/publik/tentang",
+        "name":  "publik.tentang",
+        "action":  "App\\Http\\Controllers\\Public\\PublikController@tentang"
+    },
+    {
+        "uri":  "/publik/transparansi",
+        "name":  "publik.transparansi",
+        "action":  "App\\Http\\Controllers\\Public\\PublikController@transparansi"
+    },
+    {
+        "uri":  "/register",
+        "name":  "register",
+        "action":  "App\\Http\\Controllers\\Auth\\RegisterController@showRegister"
+    },
+    {
+        "uri":  "/terminal",
+        "name":  "terminal.index",
+        "action":  "App\\Http\\Controllers\\Terminal\\PublicController@index"
+    },
+    {
+        "uri":  "/terminal/armada",
+        "name":  "terminal.armada.alias",
+        "action":  "App\\Http\\Controllers\\Terminal\\KendaraanController@index"
+    },
+    {
+        "uri":  "/terminal/cetak-laporan",
+        "name":  "terminal.cetak-laporan",
+        "action":  "App\\Http\\Controllers\\Terminal\\TerminalLaporanController@cetak"
+    },
+    {
+        "uri":  "/terminal/data-pendapatan",
+        "name":  "terminal.data-pendapatan",
+        "action":  "App\\Http\\Controllers\\Terminal\\TerminalLaporanController@dataPendapatan"
+    },
+    {
+        "uri":  "/terminal/edit-kendaraan-keluar",
+        "name":  "terminal.edit-kendaraan-keluar",
+        "action":  "App\\Http\\Controllers\\Terminal\\KendaraanController@editKeluar"
+    },
+    {
+        "uri":  "/terminal/edit-kendaraan-masuk",
+        "name":  "terminal.edit-kendaraan-masuk",
+        "action":  "App\\Http\\Controllers\\Terminal\\KendaraanController@editMasuk"
+    },
+    {
+        "uri":  "/terminal/edit-petugas",
+        "name":  "terminal.edit-petugas",
+        "action":  "App\\Http\\Controllers\\Terminal\\PetugasController@edit"
+    },
+    {
+        "uri":  "/terminal/edit-terminal",
+        "name":  "terminal.edit-terminal",
+        "action":  "App\\Http\\Controllers\\Terminal\\TerminalController@edit"
+    },
+    {
+        "uri":  "/terminal/form-tambah-kendaraan-keluar",
+        "name":  "terminal.form-tambah-kendaraan-keluar",
+        "action":  "App\\Http\\Controllers\\Terminal\\KendaraanController@formKeluar"
+    },
+    {
+        "uri":  "/terminal/form-tambah-kendaraan-masuk",
+        "name":  "terminal.form-tambah-kendaraan-masuk",
+        "action":  "App\\Http\\Controllers\\Terminal\\KendaraanController@formMasuk"
+    },
+    {
+        "uri":  "/terminal/get-asal-terminal",
+        "name":  "terminal.get-asal-terminal",
+        "action":  "App\\Http\\Controllers\\Terminal\\AjaxController@asalTerminal"
+    },
+    {
+        "uri":  "/terminal/get-kendaraan-keluar",
+        "name":  "terminal.get-kendaraan-keluar",
+        "action":  "App\\Http\\Controllers\\Terminal\\AjaxController@kendaraanKeluar"
+    },
+    {
+        "uri":  "/terminal/get-kendaraan-masuk",
+        "name":  "terminal.get-kendaraan-masuk",
+        "action":  "App\\Http\\Controllers\\Terminal\\AjaxController@kendaraanMasuk"
+    },
+    {
+        "uri":  "/terminal/get-penumpang-masuk",
+        "name":  "terminal.get-penumpang-masuk",
+        "action":  "App\\Http\\Controllers\\Terminal\\AjaxController@penumpangMasuk"
+    },
+    {
+        "uri":  "/terminal/get-trayek",
+        "name":  "terminal.get-trayek",
+        "action":  "App\\Http\\Controllers\\Terminal\\AjaxController@trayek"
+    },
+    {
+        "uri":  "/terminal/get-waktu-kedatangan",
+        "name":  "terminal.get-waktu-kedatangan",
+        "action":  "App\\Http\\Controllers\\Terminal\\AjaxController@waktuKedatangan"
+    },
+    {
+        "uri":  "/terminal/info",
+        "name":  "terminal.info.alias",
+        "action":  "App\\Http\\Controllers\\Terminal\\InfoController@index"
+    },
+    {
+        "uri":  "/terminal/info-terminal",
+        "name":  "terminal.info",
+        "action":  "App\\Http\\Controllers\\Terminal\\InfoController@index"
+    },
+    {
+        "uri":  "/terminal/laporan",
+        "name":  "terminal.laporan",
+        "action":  "App\\Http\\Controllers\\Terminal\\TerminalLaporanController@laporan"
+    },
+    {
+        "uri":  "/terminal/pengaturan-biaya",
+        "name":  "terminal.pengaturan-biaya",
+        "action":  "App\\Http\\Controllers\\Terminal\\TerminalPengaturanBiayaController@index"
+    },
+    {
+        "uri":  "/terminal/tambah-kendaraan",
+        "name":  "terminal.tambah-kendaraan",
+        "action":  "App\\Http\\Controllers\\Terminal\\KendaraanController@index"
+    },
+    {
+        "uri":  "/terminal/tambah-petugas",
+        "name":  "terminal.tambah-petugas",
+        "action":  "App\\Http\\Controllers\\Terminal\\PetugasController@store"
+    },
+    {
+        "uri":  "/terminal/tambah-terminal",
+        "name":  "terminal.tambah-terminal",
+        "action":  "App\\Http\\Controllers\\Terminal\\TerminalController@store"
+    },
+    {
+        "uri":  "/terminal/tampil-kendaraan",
+        "name":  "terminal.tampil-kendaraan",
+        "action":  "App\\Http\\Controllers\\Terminal\\PublicController@tampilKendaraan"
+    },
+    {
+        "uri":  "/terminal/tampil-petugas",
+        "name":  "terminal.tampil-petugas",
+        "action":  "App\\Http\\Controllers\\Terminal\\PublicController@tampilPetugas"
+    },
+    {
+        "uri":  "/terminal/tampil-terminal",
+        "name":  "terminal.tampil-terminal",
+        "action":  "App\\Http\\Controllers\\Terminal\\PublicController@tampilTerminal"
+    },
+    {
+        "uri":  "/transparansi",
+        "name":  "transparansi",
+        "action":  "Illuminate\\Routing\\RedirectController"
+    },
+    {
+        "uri":  "/umum",
+        "name":  "umum.index",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumPublicController@index"
+    },
+    {
+        "uri":  "/umum/admin",
+        "name":  "umum.admin.tu-dashboard",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\DashboardController@index"
+    },
+    {
+        "uri":  "/umum/admin/absensi-form",
+        "name":  "umum.admin.absensi-form",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\AbsensiController@absensiForm"
+    },
+    {
+        "uri":  "/umum/admin/bidang",
+        "name":  "umum.admin.bidang",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\BidangController@index"
+    },
+    {
+        "uri":  "/umum/admin/cetak-absensi",
+        "name":  "umum.admin.cetak-absensi",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\AbsensiController@cetakAbsensi"
+    },
+    {
+        "uri":  "/umum/admin/cetak-inventaris",
+        "name":  "umum.admin.cetak-inventaris",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\LaporanTuController@cetakInventaris"
+    },
+    {
+        "uri":  "/umum/admin/disposisi",
+        "name":  "umum.admin.disposisi",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\DisposisiController@index"
+    },
+    {
+        "uri":  "/umum/admin/edit-barang",
+        "name":  "umum.admin.edit-barang",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\InventarisController@editBarang"
+    },
+    {
+        "uri":  "/umum/admin/edit-bidang/1",
+        "name":  "umum.admin.edit-bidang",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\BidangController@edit"
+    },
+    {
+        "uri":  "/umum/admin/edit-disposisi/1",
+        "name":  "umum.admin.edit-disposisi",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\DisposisiController@edit"
+    },
+    {
+        "uri":  "/umum/admin/edit-jabatan/1",
+        "name":  "umum.admin.edit-jabatan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\JabatanController@edit"
+    },
+    {
+        "uri":  "/umum/admin/edit-laporan",
+        "name":  "umum.admin.edit-laporan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\LaporanTuController@editLaporan"
+    },
+    {
+        "uri":  "/umum/admin/edit-layanan/1",
+        "name":  "umum.admin.edit-layanan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\PelayananController@edit"
+    },
+    {
+        "uri":  "/umum/admin/edit-pegawai/1",
+        "name":  "umum.admin.edit-pegawai",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\PegawaiController@edit"
+    },
+    {
+        "uri":  "/umum/admin/edit-pengawasan/1",
+        "name":  "umum.admin.edit-pengawasan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\PengawasanController@edit"
+    },
+    {
+        "uri":  "/umum/admin/edit-seksi/1",
+        "name":  "umum.admin.edit-seksi",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\SeksiController@edit"
+    },
+    {
+        "uri":  "/umum/admin/edit-surat/1",
+        "name":  "umum.admin.edit-surat",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\SuratController@edit"
+    },
+    {
+        "uri":  "/umum/admin/get-bidang",
+        "name":  "umum.admin.get-bidang",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\PegawaiController@getBidang"
+    },
+    {
+        "uri":  "/umum/admin/get-bidang-jabatan",
+        "name":  "umum.admin.get-bidang-jabatan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\JabatanController@getBidangJabatan"
+    },
+    {
+        "uri":  "/umum/admin/get-seksi",
+        "name":  "umum.admin.get-seksi",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\PegawaiController@getSeksi"
+    },
+    {
+        "uri":  "/umum/admin/jabatan",
+        "name":  "umum.admin.jabatan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\JabatanController@index"
+    },
+    {
+        "uri":  "/umum/admin/laporan",
+        "name":  "umum.admin.laporan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\LaporanTuController@laporan"
+    },
+    {
+        "uri":  "/umum/admin/laporan-inventaris",
+        "name":  "umum.admin.laporan-inventaris",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\LaporanTuController@laporanInventaris"
+    },
+    {
+        "uri":  "/umum/admin/pegawai",
+        "name":  "umum.admin.pegawai",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\PegawaiController@index"
+    },
+    {
+        "uri":  "/umum/admin/pelayanan",
+        "name":  "umum.admin.pelayanan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\PelayananController@index"
+    },
+    {
+        "uri":  "/umum/admin/peminjaman",
+        "name":  "umum.admin.peminjaman",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\InventarisController@peminjaman"
+    },
+    {
+        "uri":  "/umum/admin/pengawasan",
+        "name":  "umum.admin.pengawasan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\PengawasanController@index"
+    },
+    {
+        "uri":  "/umum/admin/pengelolaan",
+        "name":  "umum.admin.pengelolaan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\InventarisController@pengelolaan"
+    },
+    {
+        "uri":  "/umum/admin/pinjam-barang",
+        "name":  "umum.admin.pinjam-barang",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\InventarisController@pinjamBarang"
+    },
+    {
+        "uri":  "/umum/admin/riwayat-disposisi",
+        "name":  "umum.admin.riwayat-disposisi",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\DisposisiController@riwayat"
+    },
+    {
+        "uri":  "/umum/admin/riwayat-laporan",
+        "name":  "umum.admin.riwayat-laporan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\LaporanTuController@riwayatLaporan"
+    },
+    {
+        "uri":  "/umum/admin/riwayat-pelayanan",
+        "name":  "umum.admin.riwayat-pelayanan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\PelayananController@riwayat"
+    },
+    {
+        "uri":  "/umum/admin/riwayat-pinjam",
+        "name":  "umum.admin.riwayat-pinjam",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\InventarisController@riwayatPinjam"
+    },
+    {
+        "uri":  "/umum/admin/riwayat-spt",
+        "name":  "umum.admin.riwayat-spt",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\PengawasanController@riwayat"
+    },
+    {
+        "uri":  "/umum/admin/riwayat-surat",
+        "name":  "umum.admin.riwayat-surat",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\SuratController@riwayat"
+    },
+    {
+        "uri":  "/umum/admin/sdm",
+        "name":  "umum.admin.sdm",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\SdmController@index"
+    },
+    {
+        "uri":  "/umum/admin/seksi",
+        "name":  "umum.admin.seksi",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\SeksiController@index"
+    },
+    {
+        "uri":  "/umum/admin/surat-menyurat",
+        "name":  "umum.admin.surat-menyurat",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\SuratController@index"
+    },
+    {
+        "uri":  "/umum/admin/tambah-barang",
+        "name":  "umum.admin.tambah-barang",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\InventarisController@tambahBarang"
+    },
+    {
+        "uri":  "/umum/admin/tambah-bidang",
+        "name":  "umum.admin.tambah-bidang",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\BidangController@create"
+    },
+    {
+        "uri":  "/umum/admin/tambah-disposisi",
+        "name":  "umum.admin.tambah-disposisi",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\DisposisiController@create"
+    },
+    {
+        "uri":  "/umum/admin/tambah-jabatan",
+        "name":  "umum.admin.tambah-jabatan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\JabatanController@create"
+    },
+    {
+        "uri":  "/umum/admin/tambah-laporan",
+        "name":  "umum.admin.tambah-laporan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\LaporanTuController@tambahLaporan"
+    },
+    {
+        "uri":  "/umum/admin/tambah-pegawai",
+        "name":  "umum.admin.tambah-pegawai",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\PegawaiController@create"
+    },
+    {
+        "uri":  "/umum/admin/tambah-pengawasan",
+        "name":  "umum.admin.tambah-pengawasan",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\PengawasanController@create"
+    },
+    {
+        "uri":  "/umum/admin/tambah-seksi",
+        "name":  "umum.admin.tambah-seksi",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\SeksiController@create"
+    },
+    {
+        "uri":  "/umum/admin/tambah-surat",
+        "name":  "umum.admin.tambah-surat",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\SuratController@create"
+    },
+    {
+        "uri":  "/umum/admin/view-file",
+        "name":  "umum.admin.view-file",
+        "action":  "App\\Http\\Controllers\\Umum\\Admin\\FileController@viewFile"
+    },
+    {
+        "uri":  "/umum/disposisi",
+        "name":  "umum.disposisi",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumAdminController@disposisi"
+    },
+    {
+        "uri":  "/umum/jabatan",
+        "name":  "umum.jabatan",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumAdminController@jabatan"
+    },
+    {
+        "uri":  "/umum/laporan",
+        "name":  "umum.laporan",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumAdminController@laporan"
+    },
+    {
+        "uri":  "/umum/pelayanan",
+        "name":  "umum.pelayanan",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumPublicController@pelayanan"
+    },
+    {
+        "uri":  "/umum/pengawasan",
+        "name":  "umum.pengawasan",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumAdminController@pengawasan"
+    },
+    {
+        "uri":  "/umum/pengelolaan",
+        "name":  "umum.pengelolaan",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumAdminController@pengelolaan"
+    },
+    {
+        "uri":  "/umum/sdm",
+        "name":  "umum.sdm",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumAdminController@sdm"
+    },
+    {
+        "uri":  "/umum/surat-menyurat",
+        "name":  "umum.surat-menyurat",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumAdminController@suratMenyurat"
+    },
+    {
+        "uri":  "/umum/tambah-pelayanan",
+        "name":  "umum.tambah-pelayanan",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumPublicController@tambahPelayanan"
+    },
+    {
+        "uri":  "/umum/templates/1/1",
+        "name":  "umum.template-file",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumFileController@templateFile"
+    },
+    {
+        "uri":  "/umum/transparansi",
+        "name":  "umum.transparansi",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumPublicController@transparansi"
+    },
+    {
+        "uri":  "/umum/view-file",
+        "name":  "umum.view-file",
+        "action":  "App\\Http\\Controllers\\Umum\\UmumFileController@viewFile"
+    }
+]

@@ -52,7 +52,7 @@
                             <td>
                                 <div class="d-flex align-items-center gap-2">
                                     @if($foto_url !== '')
-                                        <img src="{{ $foto_url }}" alt="" class="rounded-circle border" width="40" height="40" style="object-fit:cover" onerror="this.style.display='none'">
+                                        <img src="{{ $foto_url }}" alt="" class="foto-pegawai-sm border" onerror="this.style.display='none'">
                                     @endif
                                     <span class="fw-semibold">{{ $p->nama }}</span>
                                 </div>
@@ -63,7 +63,12 @@
                             <td>{{ $p->telepon }}</td>
                             <td class="text-end text-nowrap">
                                 <a href="{{ url('/terminal/edit-petugas?id=' . $p->id . '&return=' . urlencode(request()->fullUrl())) }}" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
-                                <a href="{{ url('/terminal/hapus-petugas?id=' . $p->id . '&csrf_token=' . csrf_token()) }}" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus petugas ini?')"><i class="bi bi-trash"></i></a>
+                                <form method="POST" action="{{ url('/terminal/hapus-petugas') }}" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus petugas ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <input type="hidden" name="id" value="{{ $p->id }}">
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
                             </td>
                         </tr>
                     @empty

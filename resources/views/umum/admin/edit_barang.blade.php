@@ -46,7 +46,7 @@
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Foto Saat Ini</label>
                                 @if ($fotoUrl)
-                                    <div><img src="{{ $fotoUrl }}" alt="" class="img-thumbnail" style="max-height:110px;object-fit:cover"></div>
+                                    <div><img src="{{ $fotoUrl }}" alt="" class="img-thumbnail admin-thumb"></div>
                                 @else
                                     <span class="text-muted small">Tidak ada foto.</span>
                                 @endif

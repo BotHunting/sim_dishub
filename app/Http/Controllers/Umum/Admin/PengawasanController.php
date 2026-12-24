@@ -120,7 +120,7 @@ class PengawasanController extends Controller
     }
 
     /** Hapus SPT. */
-    public function destroy(int $id)
+    public function destroy(Request $request, int $id)
     {
         if (auth()->user()->rules === 'Staff') {
             abort(403);
@@ -130,7 +130,9 @@ class PengawasanController extends Controller
             AuditService::log('umum', 'hapus', 'pengawasan', $id, 'Hapus data pengawasan');
         }
 
-        return redirect()->back()->with(
+        $returnUrl = safe_return_url($request->input('return', $request->query('return', '')), '/umum/admin/pengawasan');
+
+        return redirect($returnUrl)->with(
             $deleted ? 'success' : 'error',
             $deleted ? 'Data berhasil dihapus.' : 'Gagal menghapus data.'
         );

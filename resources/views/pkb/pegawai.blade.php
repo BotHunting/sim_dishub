@@ -9,8 +9,8 @@
         if (str_contains($j, 'pensiun')) return 'secondary';
         if (str_contains($j, 'kepala') || str_contains($j, 'kadis') || str_contains($j, 'upt')) return 'primary';
         if (str_contains($j, 'penguji') || str_contains($j, ' teknisi') || str_contains($j, 'teknis')) return 'success';
-        if (str_contains($j, 'administrasi') || str_contains($j, 'tata usaha') || str_contains($j, 'tu')) return 'info';
-        return 'warning';
+        if (str_contains($j, 'administrasi') || str_contains($j, 'tata usaha') || str_contains($j, 'tu')) return 'info text-dark';
+        return 'warning text-dark';
     };
     // foto bisa berupa URL http(s) (input link gambar) atau nama file lokal legacy
     $resolveFoto = function ($foto) {
@@ -64,7 +64,7 @@
                             <td>{{ $i + 1 }}</td>
                             <td>
                                 @if($fotoUrl !== '')
-                                    <img src="{{ $fotoUrl }}" alt="" class="rounded-circle border" width="45" height="45" style="object-fit:cover">
+                                    <img src="{{ $fotoUrl }}" alt="" class="foto-pegawai-sm border" onerror="this.onerror=null;this.src='{{ asset('assets/img/placeholder.svg') }}';this.classList.add('img-fallback');">
                                 @else
                                     <span class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width:45px;height:45px">{{ $inisial }}</span>
                                 @endif
@@ -76,7 +76,12 @@
                             <td><span class="badge bg-{{ $warnaJabatan((string) $p->jabatan) }}">{{ $p->jabatan }}</span></td>
                             <td class="text-end text-nowrap">
                                 <a href="{{ url('/pkb/edit-pegawai') }}?id={{ (int) $p->id }}" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
-                                <a href="{{ url('/pkb/proses') }}?aksi=hapus&id={{ (int) $p->id }}&csrf_token={{ csrf_token() }}" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus pegawai ini?')"><i class="bi bi-trash"></i></a>
+                                <form method="POST" action="{{ url('/pkb/proses') }}?aksi=hapus" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus pegawai ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <input type="hidden" name="id" value="{{ (int) $p->id }}">
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
                             </td>
                         </tr>
                     @endforeach

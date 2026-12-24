@@ -66,7 +66,7 @@
                                 <td>
                                     @if ($fotoUrl)
                                         <a href="{{ $fotoUrl }}" target="_blank" rel="noopener" class="d-inline-block" title="{{ $fotoAlt }}">
-                                            <img src="{{ $fotoUrl }}" alt="{{ $fotoAlt }}" class="img-thumbnail" style="max-height:60px;max-width:80px;object-fit:cover;cursor:zoom-in" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                                            <img src="{{ $fotoUrl }}" alt="{{ $fotoAlt }}" class="img-thumbnail admin-thumb admin-thumb-sm" style="cursor:zoom-in" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
                                         </a>
                                         <span class="text-muted small d-none">-</span>
                                     @else
@@ -77,7 +77,12 @@
                                     <td class="text-end text-nowrap">
                                         <a href="{{ url('/umum/admin/pinjam-barang') }}?id={{ (int) $row->id }}&return={{ $ret }}" class="btn btn-info btn-sm" title="Pinjam"><i class="bi bi-box-arrow-in-right"></i></a>
                                         <a href="{{ url('/umum/admin/edit-barang') }}?id={{ (int) $row->id }}&return={{ $ret }}" class="btn btn-warning btn-sm" title="Edit"><i class="bi bi-pencil"></i></a>
-                                        <a href="{{ url('/umum/admin/pengelolaan') }}?aksi=hapus&csrf_token={{ csrf_token() }}&id={{ (int) $row->id }}" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Yakin ingin menghapus barang ini?')"><i class="bi bi-trash"></i></a>
+                                        <form method="POST" action="{{ url('/umum/admin/pengelolaan/' . (int) $row->id) }}" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus barang ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <input type="hidden" name="return" value="{{ request()->getRequestUri() }}">
+                                            <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="bi bi-trash"></i></button>
+                                        </form>
                                     </td>
                                 @endif
                             </tr>
